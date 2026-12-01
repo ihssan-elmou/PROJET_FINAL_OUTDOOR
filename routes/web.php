@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+require __DIR__.'/recherche.php';
+require __DIR__.'/auth.php';
+require __DIR__.'/annonces.php';
+require __DIR__.'/reservations.php';
+require __DIR__.'/admin.php';

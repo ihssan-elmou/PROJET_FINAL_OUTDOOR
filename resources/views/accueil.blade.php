@@ -1,3 +1,2 @@
-<div>
-    <!-- It is quality rather than quantity that matters. - Lucius Annaeus Seneca -->
-</div>
+<h1>Outdoor</h1>
+<p>Plateforme de location de matériel de camping, bivouac et caravaning.</p>
