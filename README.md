@@ -1,58 +1,150 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Outdoor
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plateforme web de location de matériel de **Camping, Bivouac & Caravaning** entre particuliers.
 
-## About Laravel
+Projet final du module Programmation Web Avancée, ENSA Tétouan, GI2, année 2026/2027.
+Encadrant : Pr. AL ACHHAB Mohammed.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Équipe
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Membre | Rôle |
+|---|---|
+| Ihssan El Moudni | Cheffe de projet |
+| Yassmina El Bakkach | Responsable front-end |
+| Afnan Daoud | Responsable back-end |
+| Fatimazahrae Hammad | Responsable sécurité et tests |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Technologies
 
-## Learning Laravel
+- Laravel (architecture MVC, Eloquent qui utilise PDO en interne), PHP, MySQL
+- Blade (vues), HTML, CSS, JavaScript (AJAX), Leaflet (carte interactive)
+- Git et GitHub, Trello (tâches), Slack (communication), Figma et Balsamiq (maquettes)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Prérequis
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP (version minimale indiquée dans la documentation de Laravel) via XAMPP
+- Composer, Node.js et npm, Git
+- Extensions PHP activées dans `php.ini` : `mbstring`, `openssl`, `pdo_mysql`, `fileinfo`, `zip`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/ihssan-elmoudni/PROJET_FINAL_OUTDOOR.git
+cd PROJET_FINAL_OUTDOOR
+git checkout develop
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+1. Créer une base de données `outdoor` dans phpMyAdmin (interclassement `utf8mb4_unicode_ci`).
+2. Vérifier les paramètres de base de données dans `.env` (le fichier `.env` n'est **jamais** envoyé sur GitHub).
+3. Lancer :
 
-## Contributing
+```bash
+php artisan migrate:fresh --seed
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+L'application est accessible sur `http://127.0.0.1:8000`.
 
-## Code of Conduct
+## Commandes utiles
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate:fresh --seed   # recrée la base avec les données de test
+php artisan route:list             # liste des routes
+php artisan make:model Nom -m      # modèle + migration
+php artisan make:controller NomController --resource
+php artisan make:request NomRequest
+php artisan make:policy NomPolicy
+php artisan test                   # tests
+```
 
-## Security Vulnerabilities
+## Workflow Git
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `main` : version stable, rendue aux jalons (alpha, bêta, finale).
+- `develop` : branche d'intégration. **Ne jamais travailler directement dessus.**
+- `feature/nom-de-la-tache` : une branche par tâche Trello.
 
-## License
+```bash
+git checkout develop
+git pull
+git checkout -b feature/nom-de-la-tache
+# ... travail ...
+git add .
+git commit -m "feat: description courte"
+git push -u origin feature/nom-de-la-tache
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Puis ouvrir une **pull request vers `develop`**, relue par un autre membre avant la fusion.
+Avant de commencer une tâche : `git pull origin develop`.
+
+Préfixes de commit : `feat:` (fonctionnalité), `fix:` (correction), `docs:` (documentation), `refactor:`, `test:`, `chore:`.
+
+Une tâche est **terminée** quand : elle est relue par un autre membre, fusionnée dans `develop`, et `php artisan migrate:fresh --seed` fonctionne chez tout le monde sans erreur.
+
+## Conventions de nommage
+
+| Élément | Convention | Exemple |
+|---|---|---|
+| Variables, méthodes | camelCase | `$prixJour`, `getAnnoncesParVille()` |
+| Classes, modèles, contrôleurs | PascalCase | `Annonce`, `AnnonceController` |
+| Constantes | MAJUSCULES | `DUREE_PREMIUM_7J` |
+| Tables SQL | minuscules, pluriel, en français | `annonces`, `reservations` |
+| Colonnes SQL | snake_case | `date_debut`, `prix_jour` |
+| Branches Git | type/nom | `feature/recherche-ville` |
+
+## Décisions de conception
+
+| Sujet | Décision |
+|---|---|
+| Table des utilisateurs | `utilisateurs` (et non `users`), déclarée dans le modèle `Utilisateur` et dans la configuration d'authentification |
+| Dates de création | colonnes `created_at` et `updated_at` de Laravel |
+| Clés étrangères | noms du dictionnaire de données (`partenaire_id`, `client_id`, `annonce_id`), précisés dans les relations Eloquent |
+| Suppression d'annonce | archivage (`archivee`), pas de suppression réelle |
+| Langue | tables, colonnes et interface en français |
+| 2FA | code à 6 chiffres envoyé par email, haché, valable 10 minutes, 5 essais maximum |
+| Emails en développement | `MAIL_MAILER=log` (les emails s'écrivent dans `storage/logs/laravel.log`) |
+| Paiement | hors plateforme ; le paiement du premium est simulé |
+| Services métier | dossier `app/Services/` (`ReservationService`, `AgentService`, ...) |
+
+## Structure du projet
+
+```text
+app/
+  Http/Controllers/    contrôleurs
+  Models/              modèles Eloquent
+  Services/            logique métier (règles de gestion, agent)
+database/
+  migrations/          une migration par table
+  seeders/             données de test
+resources/views/       vues Blade
+routes/                web.php, api.php
+public/                CSS, JS, images
+tests/                 tests PHPUnit
+```
+
+## Répartition des tâches
+
+| Membre | Responsabilités |
+|---|---|
+| Ihssan | Coordination, dépôt, Trello, recherche et liste des annonces, espace partenaire, rapport |
+| Yassmina | Maquettes, layout Blade, pages, carte Leaflet, JavaScript |
+| Afnan | Migrations, seeders, modèles, dépôt d'annonce, réservation, agent |
+| Fatimazahrae | Authentification, 2FA, sécurité, tests, hébergement |
+
+## Planning
+
+| Date | Livrable |
+|---|---|
+| 27 nov. 2026 | Conception et maquette |
+| 4 déc. 2026 | Version alpha |
+| 11 déc. 2026 | Version bêta |
+| 16 déc. 2026 | Version finale, rapport et lien d'hébergement |
+| 18 déc. 2026 | Présentation |
+
+## Règles
+
+- Ne jamais envoyer sur GitHub : `.env`, mots de passe, clés, photos téléversées.
+- Le contenu de ce dépôt est écrit par l'équipe ; l'IA est réservée au débogage du code (consigne de l'énoncé).
