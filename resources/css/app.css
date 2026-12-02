@@ -225,3 +225,198 @@ a {
     justify-content: space-between;
     align-items: center;
 }
+
+/* ===== Page des annonces (maquette 7.3) ===== */
+main {
+    padding: 2rem 0;
+}
+
+.entete-resultats h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+}
+
+.entete-resultats p {
+    margin: 0 0 1.5rem;
+    color: var(--gris);
+    font-size: 0.9rem;
+}
+
+.texte-vert {
+    color: var(--vert);
+}
+
+.page-annonces {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.filtres {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.filtres-titre {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+.filtres-titre h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.lien-reinit {
+    font-size: 0.85rem;
+    color: var(--vert);
+    font-weight: 600;
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.9rem;
+}
+
+.champ label {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.champ input,
+.champ select {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.champ input[type="range"] {
+    padding: 0;
+    accent-color: var(--vert);
+}
+
+.interrupteur {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.interrupteur input {
+    appearance: none;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--bordure);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.interrupteur input::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+}
+
+.interrupteur input:checked {
+    background: var(--vert);
+}
+
+.interrupteur input:checked::after {
+    transform: translateX(18px);
+}
+
+.filtres .btn {
+    width: 100%;
+}
+
+.barre-resultats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.tri {
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.tri select {
+    margin-left: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+}
+
+.resultats .grille-cartes {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.aucun-resultat {
+    padding: 2rem;
+    text-align: center;
+    color: var(--gris);
+}
+
+.pagination-zone {
+    margin-top: 1.5rem;
+}
+
+.pagination {
+    display: flex;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    justify-content: center;
+}
+
+.pagination li > a,
+.pagination li > span {
+    display: block;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pagination li.active > span {
+    background: var(--vert);
+    border-color: var(--vert);
+    color: #fff;
+}
+
+.pagination li.disabled > span {
+    color: var(--gris);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+    .page-annonces {
+        grid-template-columns: 1fr;
+    }
+
+    .resultats .grille-cartes {
+        grid-template-columns: 1fr;
+    }
+}
