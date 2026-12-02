@@ -8,4 +8,5 @@ return [
     'jours_commentaire_unilateral' => 7,        // R10
     'frais_service'                => 5,
     'premium'                      => [7 => 9, 15 => 16, 30 => 25],
+    'expiration_demande_heures'    => 48,
 ];
