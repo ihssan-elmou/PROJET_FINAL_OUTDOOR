@@ -620,3 +620,254 @@ main {
         position: static;
     }
 }
+
+/* ===== Pages d'authentification (maquettes 7.7 à 7.9) ===== */
+.auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-visuel {
+    background-color: #1f4a1f;
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-logo {
+    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+.auth-slogan small {
+    color: #b9e0b9;
+    font-weight: 600;
+}
+
+.auth-slogan h2 {
+    margin: 0.4rem 0;
+    font-size: 2.2rem;
+    line-height: 1.15;
+}
+
+.auth-slogan p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.auth-formulaire {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: #fff;
+}
+
+.auth-carte {
+    width: 100%;
+    max-width: 380px;
+}
+
+.auth-carte-large {
+    max-width: 520px;
+}
+
+.auth-carte h1 {
+    margin: 0.2rem 0;
+    font-size: 1.8rem;
+}
+
+.auth-retour {
+    display: block;
+    margin-bottom: 1.2rem;
+    font-size: 0.8rem;
+    color: var(--gris);
+}
+
+.erreur-champ {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--rouge);
+}
+
+.case {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+    font-size: 0.85rem;
+}
+
+.auth-bas {
+    margin-top: 1.2rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.auth-bas a {
+    color: var(--vert);
+    font-weight: 600;
+}
+
+.champs-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+}
+
+.choix-compte {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin: 1rem 0;
+}
+
+.choix {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.8rem;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.choix input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.choix span {
+    font-size: 0.8rem;
+    color: var(--gris);
+}
+
+.choix:has(input:checked) {
+    border-color: var(--vert);
+    background: var(--vert-clair);
+}
+
+.auth-centre {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: var(--fond);
+}
+
+.auth-boite {
+    width: 100%;
+    max-width: 440px;
+    padding: 2rem;
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+}
+
+.auth-logo-sombre {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--vert);
+}
+
+.icone-verif {
+    width: 48px;
+    height: 48px;
+    margin: 1rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--vert-clair);
+    color: var(--vert);
+    font-size: 1.3rem;
+}
+
+.code-cases {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.case-code {
+    width: 46px;
+    height: 52px;
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+}
+
+.case-code:focus {
+    outline: 2px solid var(--vert);
+}
+
+.renvoi {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.lien-bouton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--vert);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.lien-bouton:disabled {
+    color: var(--gris);
+    cursor: not-allowed;
+}
+
+.note-securite {
+    margin: 1.2rem 0 0;
+    padding: 0.6rem;
+    border-radius: 8px;
+    background: var(--fond);
+    font-size: 0.8rem;
+    color: var(--gris);
+}
+
+@media (max-width: 800px) {
+    .auth {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visuel {
+        min-height: 200px;
+    }
+
+    .auth-slogan h2 {
+        font-size: 1.5rem;
+    }
+
+    .champs-2,
+    .choix-compte {
+        grid-template-columns: 1fr;
+    }
+}
+
+.menu-nom {
+    color: var(--gris);
+    font-size: 0.9rem;
+}
+
+.menu form {
+    margin: 0;
+}
