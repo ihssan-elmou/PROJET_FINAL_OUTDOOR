@@ -9,10 +9,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            CategorieSeeder::class,    // Yassmina
-            UtilisateurSeeder::class,  // Fatimazahrae
-            AnnonceSeeder::class,      // Afnan
-            ReservationSeeder::class,  // Ihssan
+            CategorieSeeder::class,
+            UtilisateurSeeder::class,
+            AnnonceSeeder::class,
+            ReservationSeeder::class,
         ]);
     }
 }
