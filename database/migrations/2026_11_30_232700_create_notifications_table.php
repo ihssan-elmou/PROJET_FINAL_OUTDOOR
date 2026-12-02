@@ -10,22 +10,18 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('notifications', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('type');
-            $table->morphs('notifiable');
-            $table->text('data');
-            $table->timestamp('read_at')->nullable();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('notifications', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
+        $table->string('message', 255);
+        $table->boolean('lue')->default(false);
+        $table->dateTime('date_envoi')->useCurrent();
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('notifications');
-    }
+public function down(): void
+{
+    Schema::dropIfExists('notifications');
+}
 };

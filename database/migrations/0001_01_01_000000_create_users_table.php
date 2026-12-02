@@ -12,13 +12,13 @@ return new class extends Migration
             $table->id();
             $table->string('nom', 50);
             $table->string('prenom', 50);
-            $table->string('surnom', 50)->unique();          // R12
-            $table->string('email', 150)->unique();          // R12
-            $table->string('password');                      // haché (Hash::make)
+            $table->string('surnom', 50)->unique();            
+            $table->string('email', 150)->unique();            
+            $table->string('password');                      
             $table->string('telephone', 20)->nullable();
             $table->string('adresse')->nullable();
             $table->string('ville', 60)->nullable();
-            $table->boolean('est_partenaire')->default(false); // R14
+            $table->boolean('est_partenaire')->default(false);
             $table->boolean('est_admin')->default(false);
             $table->timestamp('date_inscription')->useCurrent();
             $table->rememberToken();
