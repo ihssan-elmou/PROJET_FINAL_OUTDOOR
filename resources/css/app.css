@@ -420,3 +420,203 @@ main {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Fiche annonce (maquette 7.4) ===== */
+.fil-ariane {
+    font-size: 0.8rem;
+    color: var(--gris);
+    margin-bottom: 1rem;
+}
+
+.fil-ariane a:hover {
+    color: var(--vert);
+}
+
+.fiche-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.fiche-entete h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.6rem;
+}
+
+.fiche-lieu,
+.texte-gris {
+    margin: 0;
+    color: var(--gris);
+    font-size: 0.9rem;
+}
+
+.fiche-badges {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.badge-fixe {
+    position: static;
+}
+
+.badge-statut {
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-ok {
+    background: var(--vert-clair);
+    color: var(--vert);
+}
+
+.badge-ko {
+    background: var(--rouge-clair);
+    color: var(--rouge);
+}
+
+.fiche-colonnes {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.galerie {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.5rem;
+}
+
+.galerie-grande {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.galerie-petites {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.galerie-petites img {
+    width: 100%;
+    height: 166px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.caracteristiques {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.caracteristiques div {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    padding: 0.7rem;
+    text-align: center;
+}
+
+.caracteristiques strong {
+    display: block;
+}
+
+.caracteristiques span {
+    font-size: 0.8rem;
+    color: var(--gris);
+}
+
+.fiche-bloc {
+    margin-bottom: 1.25rem;
+}
+
+.fiche-bloc h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem;
+}
+
+.proprietaire {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 0.9rem;
+}
+
+.proprietaire small {
+    display: block;
+    color: var(--gris);
+    font-size: 0.7rem;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--vert-clair);
+    color: var(--vert);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.reservation-bloc {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    padding: 1rem;
+    position: sticky;
+    top: 1rem;
+}
+
+.prix-jour {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+}
+
+.estimation {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+.btn-large {
+    width: 100%;
+    margin-top: 0.8rem;
+    padding: 0.7rem;
+    text-align: center;
+}
+
+/* ===== Responsive : fiche annonce ===== */
+@media (max-width: 800px) {
+    .fiche-colonnes {
+        grid-template-columns: 1fr;
+    }
+
+    .galerie {
+        grid-template-columns: 1fr;
+    }
+
+    .galerie-petites {
+        flex-direction: row;
+    }
+
+    .caracteristiques {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .reservation-bloc {
+        position: static;
+    }
+}
