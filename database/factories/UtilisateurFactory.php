@@ -20,7 +20,7 @@ class UtilisateurFactory extends Factory
             'surnom'         => fake()->unique()->userName(),
             'email'          => fake()->unique()->safeEmail(),
             'password'       => 'password',   // haché automatiquement par le cast 'hashed'
-            'telephone'      => fake()->phoneNumber(),
+                        'telephone'      => fake()->numerify('06########'),
             'ville'          => fake()->city(),
             'est_partenaire' => false,
             'est_admin'      => false,
