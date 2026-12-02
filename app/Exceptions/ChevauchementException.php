@@ -1,10 +1,4 @@
 <?php
-
 namespace App\Exceptions;
 
-use Exception;
-
-class ChevauchementException extends Exception
-{
-    //
-}
+class ChevauchementException extends \DomainException {}
