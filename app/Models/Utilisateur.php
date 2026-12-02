@@ -13,10 +13,10 @@ class Utilisateur extends Authenticatable
 
     protected $table = 'utilisateurs';
 
-    // Les tables n'ont pas created_at / updated_at
+    
     public $timestamps = false;
 
-    // est_admin n'est volontairement PAS ici : un formulaire ne doit jamais pouvoir le modifier.
+    
     protected $fillable = [
         'nom', 'prenom', 'surnom', 'email', 'password',
         'telephone', 'adresse', 'ville', 'est_partenaire',
@@ -65,10 +65,7 @@ class Utilisateur extends Authenticatable
         return $this->hasMany(Message::class, 'expediteur_id');
     }
 
-    /**
-     * Remplace la relation du trait Notifiable (qui vise le format Laravel standard)
-     * par notre table "notifications". Ne pas utiliser le canal "database".
-     */
+
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class, 'utilisateur_id');
