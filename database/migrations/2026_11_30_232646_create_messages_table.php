@@ -21,6 +21,7 @@ return new class extends Migration
         $table->boolean('lu')->default(false);
 
         $table->index(['annonce_id', 'client_id']);               // une conversation
+        $table->timestamps();
     });
 }
 

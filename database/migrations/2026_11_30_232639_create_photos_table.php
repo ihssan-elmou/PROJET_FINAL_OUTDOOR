@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('annonce_id')->constrained('annonces')->cascadeOnDelete();
             $table->string('chemin', 255);
+            $table->boolean('est_principale')->default(false);
         });
     }
 

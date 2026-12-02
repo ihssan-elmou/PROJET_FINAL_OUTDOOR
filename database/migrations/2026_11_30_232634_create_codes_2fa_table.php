@@ -18,6 +18,7 @@ return new class extends Migration
         $table->dateTime('expire_le');
         $table->boolean('utilise')->default(false);
         $table->unsignedTinyInteger('tentatives')->default(0);   // 5 maximum
+        $table->timestamps();
     });
 }
 
