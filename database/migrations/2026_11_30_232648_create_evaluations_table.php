@@ -22,6 +22,7 @@ return new class extends Migration
         $table->dateTime('date_reponse')->nullable();
 
         $table->unique(['reservation_id', 'auteur_id', 'cible']); // R16
+        $table->timestamps();
     });
 }
 

@@ -20,6 +20,7 @@ return new class extends Migration
         $table->enum('statut', ['en_attente', 'paye', 'echoue', 'rembourse'])->default('en_attente');
         $table->string('reference', 50)->unique();
         $table->dateTime('date_paiement')->nullable();
+        $table->timestamps();
     });
 }
 
