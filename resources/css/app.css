@@ -148,3 +148,80 @@ a {
 /* ===== 8. Étoiles ===== */
 .etoile-pleine { color: #f5a623; }
 .etoile-vide { color: var(--bordure); }
+
+/* ===== Cartes d'annonces ===== */
+.grille-cartes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.carte {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.carte-image {
+    position: relative;
+    display: block;
+}
+
+.carte-image img,
+.carte-sans-photo {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+}
+
+.carte-sans-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vert-clair);
+    color: var(--gris);
+}
+
+.badge-premium {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--vert);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.carte-corps {
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+}
+
+.carte-lieu,
+.carte-proprio,
+.carte-note {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.carte-titre {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.carte-pied {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
