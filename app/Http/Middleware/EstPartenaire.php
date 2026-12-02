@@ -15,6 +15,11 @@ class EstPartenaire
      */
     public function handle(Request $request, Closure $next): Response
     {
-        return $next($request);
+        $utilisateur = $request->user();
+        if (! $utilisateur || ! $utilisateur->est_partenaire) {
+             abort(403, 'Accès réservé aux partenaires.');
+        }
+         return $next($request);
+
     }
 }
