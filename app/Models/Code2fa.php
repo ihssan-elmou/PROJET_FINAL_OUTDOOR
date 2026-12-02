@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class Code2fa extends Model
 {
         protected $table = 'codes_2fa';
-        public $timestamps = false;
 
         protected $fillable = [
         'utilisateur_id',
