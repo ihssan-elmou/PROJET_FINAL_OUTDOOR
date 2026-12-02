@@ -2,16 +2,27 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Categorie;
 use Illuminate\Database\Seeder;
 
 class CategorieSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        $parent = Categorie::firstOrCreate(['nom' => 'Camping, Bivouac & Caravaning']);
+
+        $sousCategories = [
+            'Tentes',
+            'Couchage',
+            'Cuisine',
+            'Éclairage et énergie',
+            'Mobilier',
+            'Caravaning',
+            'Randonnée et bivouac',
+        ];
+
+        foreach ($sousCategories as $nom) {
+            Categorie::firstOrCreate(['nom' => $nom], ['parent_id' => $parent->id]);
+        }
     }
 }
