@@ -1,2 +1,7 @@
-<h1>Outdoor</h1>
-<p>Plateforme de location de matériel de camping, bivouac et caravaning.</p>
+@extends('layouts.app')
+
+@section('titre', 'Accueil | OutDoor')
+
+@section('contenu')
+    <h1>Louez le matériel de camping près de chez vous</h1>
+@endsection
