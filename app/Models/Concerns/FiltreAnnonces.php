@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models\Concerns;
+
+use Illuminate\Database\Eloquent\Builder;
+
+trait FiltreAnnonces
+{
+    /** Annonces non archivées */
+    public function scopeActives(Builder $query): Builder
+    {
+        return $query->where('archivee', false);
+    }
+
+    /** Filtre par ville (recherche partielle) */
+    public function scopeDansVille(Builder $query, $ville): Builder
+    {
+        if (blank($ville)) {
+            return $query;
+        }
+
+        return $query->where('ville', 'like', '%' . $ville . '%');
+    }
+
+    /** Filtre par catégorie */
+    public function scopeDeCategorie(Builder $query, $categorieId): Builder
+    {
+        if (blank($categorieId)) {
+            return $query;
+        }
+
+        return $query->where('categorie_id', $categorieId);
+    }
+
+    /** Filtre par prix par jour (minimum et/ou maximum) */
+    public function scopeParPrix(Builder $query, $min, $max): Builder
+    {
+        if (! blank($min)) {
+            $query->where('prix_jour', '>=', $min);
+        }
+        if (! blank($max)) {
+            $query->where('prix_jour', '<=', $max);
+        }
+
+        return $query;
+    }
+
+    /** Annonces premium en cours (R7) */
+    public function scopePremium(Builder $query): Builder
+    {
+        return $query->where('premium_debut', '<=', today())
+                     ->where('premium_fin', '>=', today());
+    }
+
+    /** Disponible sur toute la période demandée (dates de l'annonce) */
+    public function scopeDisponible(Builder $query, $debut, $fin): Builder
+    {
+        if (blank($debut) || blank($fin)) {
+            return $query;
+        }
+
+        return $query->where('date_dispo', '<=', $debut)
+                     ->where(function (Builder $q) use ($fin) {
+                         $q->whereNull('date_fin_dispo')
+                           ->orWhere('date_fin_dispo', '>=', $fin);
+                     });
+    }
+}

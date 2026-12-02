@@ -1,5 +1,9 @@
-@if (session('succes'))
-    <div class="alerte alerte-succes">{{ session('succes') }}</div>
+@php
+    $messageSucces = session('succes') ?? session('status');
+@endphp
+
+@if ($messageSucces)
+    <div class="alerte alerte-succes">{{ $messageSucces }}</div>
 @endif
 
 @if (session('erreur'))
