@@ -10,18 +10,21 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('reclamations', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('reclamations', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('reservation_id')->constrained('reservations')->cascadeOnDelete();
+        $table->foreignId('auteur_id')->constrained('utilisateurs');
+        $table->enum('motif', ['materiel_endommage', 'materiel_manquant', 'non_conforme', 'autre']);
+        $table->text('description');
+        $table->enum('statut', ['ouverte', 'en_cours', 'cloturee'])->default('ouverte');
+        $table->dateTime('date_creation')->useCurrent();
+        $table->timestamps();
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('reclamations');
-    }
+public function down(): void
+{
+    Schema::dropIfExists('reclamations');
+}
 };

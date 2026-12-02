@@ -10,18 +10,20 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('codes_2fa', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('codes_2fa', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
+        $table->string('code_hash', 255);
+        $table->dateTime('expire_le');
+        $table->boolean('utilise')->default(false);
+        $table->unsignedTinyInteger('tentatives')->default(0);   // 5 maximum
+        $table->timestamps();
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('codes_2fa');
-    }
+public function down(): void
+{
+    Schema::dropIfExists('codes_2fa');
+}
 };

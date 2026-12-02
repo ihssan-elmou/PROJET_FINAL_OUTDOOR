@@ -10,18 +10,17 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('photos_reclamation', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('photos_reclamation', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('reclamation_id')->constrained('reclamations')->cascadeOnDelete();
+        $table->string('chemin', 255);
+        $table->timestamps();
+    });
+}
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('photos_reclamation');
-    }
+public function down(): void
+{
+    Schema::dropIfExists('photos_reclamation');
+}
 };
