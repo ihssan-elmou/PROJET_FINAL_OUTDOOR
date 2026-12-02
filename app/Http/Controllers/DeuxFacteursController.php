@@ -3,8 +3,56 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Utilisateur;
+use App\Services\DeuxFacteursService;
+use Illuminate\Support\Facades\Auth;
 
 class DeuxFacteursController extends Controller
 {
-    //
+    public function show(Request $request)
+    {
+        if (! $request->session()->has('2fa_utilisateur_id')) {
+            return redirect()->route('connexion');
+        }
+
+        return view('auth.code2fa');
+    }
+    
+    public function verify(Request $request, DeuxFacteursService $deuxFacteurs)
+    {
+        $request->validate([
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        $id = $request->session()->get('2fa_utilisateur_id');
+        $utilisateur = $id ? Utilisateur::find($id) : null;
+
+        if (! $utilisateur) {
+            return redirect()->route('connexion');
+        }
+
+        if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'))) {
+            return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
+        }
+                Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
+
+        $request->session()->forget(['2fa_utilisateur_id', '2fa_remember']);
+        $request->session()->regenerate();
+
+        return redirect()->intended('/');
+    }
+
+    public function resend(Request $request, DeuxFacteursService $deuxFacteurs)
+    {
+        $id = $request->session()->get('2fa_utilisateur_id');
+        $utilisateur = $id ? Utilisateur::find($id) : null;
+
+        if (! $utilisateur) {
+            return redirect()->route('connexion');
+        }
+
+        $deuxFacteurs->envoyer($utilisateur);
+
+        return back()->with('status', 'Un nouveau code vous a été envoyé par email.');
+    }
 }
