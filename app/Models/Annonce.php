@@ -12,7 +12,6 @@ class Annonce extends Model
 {
     use HasFactory;
     
-
     protected $table = 'annonces';
     public $timestamps = false;
 
@@ -39,7 +38,7 @@ class Annonce extends Model
         'archivee'           => 'boolean',
     ];
 
-    // ---- Relations ------
+    //  Relations 
 
     public function partenaire(): BelongsTo
     {
@@ -71,7 +70,6 @@ class Annonce extends Model
         return $this->hasMany(Paiement::class, 'annonce_id');
     }
 
-    
     protected function estPremium(): Attribute
     {
         return Attribute::get(fn () => $this->premium_debut !== null
@@ -80,7 +78,7 @@ class Annonce extends Model
             && $this->premium_fin->gte(today()));
     }
 
-    
+   
     protected function photoPrincipale(): Attribute
     {
         return Attribute::get(fn () => $this->photos->first());
