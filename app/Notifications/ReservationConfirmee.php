@@ -2,53 +2,29 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use App\Models\Reservation;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Models\Utilisateur;
 
 class ReservationConfirmee extends Notification
 {
-    use Queueable;
+    public function __construct(public Reservation $reservation) {}
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
-    {
-        //
-    }
-
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
-    public function via(object $notifiable): array
+    public function via($notifiable): array
     {
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail($notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
-    }
+        $r = $this->reservation;
 
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
-    public function toArray(object $notifiable): array
-    {
-        return [
-            //
-        ];
+        return (new MailMessage)
+            ->subject('Réservation confirmée')
+            ->greeting('Bonjour ' . $notifiable->surnom . ',')
+            ->line("Votre réservation de « {$r->annonce->titre} » est confirmée.")
+            ->line("Du {$r->date_debut->format('d/m/Y')} au {$r->date_fin->format('d/m/Y')}.")
+            ->action('Mes réservations', route('reservations.index'));
     }
 }

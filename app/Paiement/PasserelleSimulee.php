@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Paiement;
+namespace App\Paiement;
 
 class PasserelleSimulee
 {
