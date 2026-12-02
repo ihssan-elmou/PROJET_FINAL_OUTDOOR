@@ -10,13 +10,17 @@ return new class extends Migration
     {
         Schema::create('utilisateurs', function (Blueprint $table) {
             $table->id();
-            $table->string('nom');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->string('telephone')->nullable();
-            $table->string('role')->default('utilisateur');   // utilisateur, admin
-            $table->boolean('est_partenaire')->default(false);
+            $table->string('nom', 50);
+            $table->string('prenom', 50);
+            $table->string('surnom', 50)->unique();          // R12
+            $table->string('email', 150)->unique();          // R12
+            $table->string('password');                      // haché (Hash::make)
+            $table->string('telephone', 20)->nullable();
+            $table->string('adresse')->nullable();
+            $table->string('ville', 60)->nullable();
+            $table->boolean('est_partenaire')->default(false); // R14
+            $table->boolean('est_admin')->default(false);
+            $table->timestamp('date_inscription')->useCurrent();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -39,8 +43,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('utilisateurs');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('utilisateurs');
     }
 };
