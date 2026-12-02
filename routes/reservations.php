@@ -8,7 +8,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
     // Client
     Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::get('/annonces/{annonce}/reserver', [ReservationController::class, 'create'])->name('reservations.create');
-    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::post('/annonces/{annonce}/reserver', [ReservationController::class, 'store'])->name('reservations.store');
 
     // Partenaire : accepter ou refuser
     Route::middleware('partenaire')->prefix('partenaire')->name('partenaire.')->group(function () {

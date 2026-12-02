@@ -1,65 +1,68 @@
 <?php
-
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreReservationRequest;
+use App\Models\Annonce;
 use App\Models\Reservation;
-use Illuminate\Http\Request;
+use App\Notifications\DemandeReservation;
+use App\Notifications\ReservationConfirmee;
+use App\Services\ReservationService;
+use Illuminate\Support\Facades\Gate;
 
 class ReservationController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(private ReservationService $service) {}
+
     public function index()
     {
-        //
+        $reservations = Reservation::with('annonce')
+            ->where('client_id', auth()->id())
+            ->latest()->get();
+
+        return view('reservations.index', compact('reservations'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(Annonce $annonce)
     {
-        //
+        return view('reservations.create', compact('annonce'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreReservationRequest $request, Annonce $annonce)
     {
-        //
+        try {
+            $reservation = $this->service->creerDemande(auth()->user(), $annonce, $request->validated());
+        } catch (\DomainException $e) { // couvre aussi ChevauchementException
+            return back()->withInput()->withErrors(['date_debut' => $e->getMessage()]);
+        }
+
+        $annonce->partenaire->notify(new DemandeReservation($reservation));
+
+        return redirect()->route('reservations.index')
+            ->with('succes', 'Demande envoyée au partenaire.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Reservation $reservation)
+    public function confirmer(Reservation $reservation)
     {
-        //
+        Gate::authorize('decider', $reservation);
+        try {
+            $reservation = $this->service->confirmer($reservation);
+        } catch (\DomainException $e) {
+            return back()->withErrors(['reservation' => $e->getMessage()]);
+        }
+
+        $reservation->client->notify(new ReservationConfirmee($reservation));
+
+        return back()->with('succes', 'Réservation confirmée.');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Reservation $reservation)
+    public function refuser(Reservation $reservation)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Reservation $reservation)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Reservation $reservation)
-    {
-        //
+        Gate::authorize('decider', $reservation);
+        try {
+            $this->service->refuser($reservation);
+        } catch (\DomainException $e) {
+            return back()->withErrors(['reservation' => $e->getMessage()]);
+        }
+        return back()->with('succes', 'Demande refusée.');
     }
 }

@@ -2,13 +2,138 @@
 
 namespace App\Services;
 
+use App\Enums\ModeRecuperation;
+use App\Enums\StatutReservation;
+use App\Exceptions\ChevauchementException;
+use App\Models\Annonce;
+use App\Models\Reservation;
+use App\Models\Utilisateur;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+
 class ReservationService
 {
     /**
-     * Create a new class instance.
+     * Crée une demande de réservation (statut en attente).
+     * Règles : R5 (dates), R6 (chevauchement), R14 (pas sa propre annonce), R15 (expiration 48 h).
      */
-    public function __construct()
+    public function creerDemande(Utilisateur $client, Annonce $annonce, array $donnees): Reservation
     {
-        //
+        $debut = Carbon::parse($donnees['date_debut'])->startOfDay();
+        $fin   = Carbon::parse($donnees['date_fin'])->startOfDay();
+        $mode  = ModeRecuperation::from($donnees['mode_recuperation'] ?? 'retrait');
+
+        // R14
+        if ($annonce->partenaire_id === $client->id) {
+            throw new \DomainException('Vous ne pouvez pas réserver votre propre annonce.');
+        }
+        if ($annonce->archivee) {
+            throw new \DomainException("Cette annonce n'est plus disponible.");
+        }
+        // R5
+        if ($debut->lt(today())) {
+            throw new \DomainException('La date de début ne peut pas être dans le passé.');
+        }
+        if ($fin->lt($debut)) {
+            throw new \DomainException('La date de fin doit être postérieure ou égale à la date de début.');
+        }
+        if ($annonce->date_dispo && $debut->lt($annonce->date_dispo)) {
+            throw new \DomainException("L'objet n'est disponible qu'à partir du {$annonce->date_dispo->format('d/m/Y')}.");
+        }
+        if ($annonce->date_fin_dispo && $fin->gt($annonce->date_fin_dispo)) {
+            throw new \DomainException("L'objet n'est plus disponible après le {$annonce->date_fin_dispo->format('d/m/Y')}.");
+        }
+        if ($mode === ModeRecuperation::Livraison && ! $annonce->livraison_possible) {
+            throw new \DomainException("La livraison n'est pas proposée pour cet objet.");
+        }
+
+        return DB::transaction(function () use ($client, $annonce, $debut, $fin, $mode, $donnees) {
+            // Verrou sur la ligne de l'annonce : deux demandes simultanées
+            // sur le même objet passent l'une après l'autre.
+            Annonce::whereKey($annonce->id)->lockForUpdate()->firstOrFail();
+
+            $conflit = Reservation::where('annonce_id', $annonce->id)
+                ->bloquantes()
+                ->chevauchant($debut, $fin)
+                ->exists();
+
+            if ($conflit) {
+                throw new ChevauchementException('Cette période est déjà réservée pour cet objet.');
+            }
+
+            [$frais, $total] = $this->calculerPrix($annonce, $debut, $fin, $mode);
+
+            return Reservation::create([
+                'client_id'         => $client->id,
+                'annonce_id'        => $annonce->id,
+                'date_debut'        => $debut,
+                'date_fin'          => $fin,
+                'statut'            => StatutReservation::EnAttente,
+                'mode_recuperation' => $mode,
+                'adresse_livraison' => $mode === ModeRecuperation::Livraison ? ($donnees['adresse_livraison'] ?? null) : null,
+                'frais_livraison'   => $frais,
+                'prix_total'        => $total,
+                'date_expiration'   => now()->addHours(config('outdoor.expiration_demande_heures', 48)),
+            ]);
+        });
+    }
+
+    /** Prix = nombre de jours (bornes incluses) x prix par jour + frais de livraison. */
+    public function calculerPrix(Annonce $annonce, Carbon $debut, Carbon $fin, ModeRecuperation $mode): array
+    {
+        $jours = $debut->diffInDays($fin) + 1;
+        $frais = $mode === ModeRecuperation::Livraison ? (float) $annonce->frais_livraison : 0.0;
+
+        return [$frais, round($jours * (float) $annonce->prix_jour + $frais, 2)];
+    }
+
+    /** Le partenaire confirme (R15 : dans les 48 h). */
+public function confirmer(Reservation $reservation): Reservation
+{
+    $r = DB::transaction(function () use ($reservation) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+
+        if ($r->statut !== StatutReservation::EnAttente) {
+            throw new \DomainException("Cette demande n'est plus en attente.");
+        }
+        if ($r->date_expiration && $r->date_expiration->isPast()) {
+            $r->update(['statut' => StatutReservation::Expiree]);
+            return $r; // pas d'exception : le statut est enregistré
+        }
+
+        $r->update(['statut' => StatutReservation::Confirmee]);
+        return $r;
+    });
+
+    if ($r->statut === StatutReservation::Expiree) {
+        throw new \DomainException('Cette demande a expiré.');
+    }
+    return $r;
+}
+
+public function refuser(Reservation $reservation): Reservation
+{
+    return DB::transaction(function () use ($reservation) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+
+        if ($r->statut !== StatutReservation::EnAttente) {
+            throw new \DomainException("Cette demande n'est plus en attente.");
+        }
+        $r->update(['statut' => StatutReservation::Refusee]);
+        return $r;
+    });
+}
+
+    /** R13 : le client annule sa réservation, avant son début. */
+    public function annuler(Reservation $reservation, Utilisateur $client): Reservation
+    {
+        if ($reservation->client_id !== $client->id) {
+            throw new \DomainException('Vous ne pouvez annuler que vos propres réservations.');
+        }
+        if ($reservation->date_debut->lte(today())) {
+            throw new \DomainException('Une réservation commencée ne peut plus être annulée.');
+        }
+        $reservation->update(['statut' => StatutReservation::Annulee]);
+        return $reservation;
     }
 }
