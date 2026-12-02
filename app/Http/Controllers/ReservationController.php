@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreReservationRequest;
 use App\Models\Annonce;
 use App\Models\Reservation;
+use App\Notifications\DemandeReservation;
+use App\Notifications\ReservationConfirmee;
 use App\Services\ReservationService;
 use Illuminate\Support\Facades\Gate;
 
@@ -28,10 +30,12 @@ class ReservationController extends Controller
     public function store(StoreReservationRequest $request, Annonce $annonce)
     {
         try {
-            $this->service->creerDemande(auth()->user(), $annonce, $request->validated());
+            $reservation = $this->service->creerDemande(auth()->user(), $annonce, $request->validated());
         } catch (\DomainException $e) { // couvre aussi ChevauchementException
             return back()->withInput()->withErrors(['date_debut' => $e->getMessage()]);
         }
+
+        $annonce->partenaire->notify(new DemandeReservation($reservation));
 
         return redirect()->route('reservations.index')
             ->with('succes', 'Demande envoyée au partenaire.');
@@ -41,10 +45,13 @@ class ReservationController extends Controller
     {
         Gate::authorize('decider', $reservation);
         try {
-            $this->service->confirmer($reservation);
+            $reservation = $this->service->confirmer($reservation);
         } catch (\DomainException $e) {
             return back()->withErrors(['reservation' => $e->getMessage()]);
         }
+
+        $reservation->client->notify(new ReservationConfirmee($reservation));
+
         return back()->with('succes', 'Réservation confirmée.');
     }
 
