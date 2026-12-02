@@ -88,32 +88,41 @@ class ReservationService
     }
 
     /** Le partenaire confirme (R15 : dans les 48 h). */
-    public function confirmer(Reservation $reservation): Reservation
-    {
-        return DB::transaction(function () use ($reservation) {
-            $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+public function confirmer(Reservation $reservation): Reservation
+{
+    $r = DB::transaction(function () use ($reservation) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
 
-            if ($r->statut !== StatutReservation::EnAttente) {
-                throw new \DomainException("Cette demande n'est plus en attente.");
-            }
-            if ($r->date_expiration && $r->date_expiration->isPast()) {
-                $r->update(['statut' => StatutReservation::Expiree]);
-                throw new \DomainException('Cette demande a expiré.');
-            }
-
-            $r->update(['statut' => StatutReservation::Confirmee]);
-            return $r;
-        });
-    }
-
-    public function refuser(Reservation $reservation): Reservation
-    {
-        if ($reservation->statut !== StatutReservation::EnAttente) {
+        if ($r->statut !== StatutReservation::EnAttente) {
             throw new \DomainException("Cette demande n'est plus en attente.");
         }
-        $reservation->update(['statut' => StatutReservation::Refusee]);
-        return $reservation;
+        if ($r->date_expiration && $r->date_expiration->isPast()) {
+            $r->update(['statut' => StatutReservation::Expiree]);
+            return $r; // pas d'exception : le statut est enregistré
+        }
+
+        $r->update(['statut' => StatutReservation::Confirmee]);
+        return $r;
+    });
+
+    if ($r->statut === StatutReservation::Expiree) {
+        throw new \DomainException('Cette demande a expiré.');
     }
+    return $r;
+}
+
+public function refuser(Reservation $reservation): Reservation
+{
+    return DB::transaction(function () use ($reservation) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+
+        if ($r->statut !== StatutReservation::EnAttente) {
+            throw new \DomainException("Cette demande n'est plus en attente.");
+        }
+        $r->update(['statut' => StatutReservation::Refusee]);
+        return $r;
+    });
+}
 
     /** R13 : le client annule sa réservation, avant son début. */
     public function annuler(Reservation $reservation, Utilisateur $client): Reservation

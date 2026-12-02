@@ -53,4 +53,14 @@ class Reservation extends Model
     {
         return $query->where('date_debut', '<=', $fin)->where('date_fin', '>=', $debut);
     }
+
+    /** Demandes encore ouvertes : en attente et non expirées. */
+    public function scopeEnAttente(Builder $query): Builder
+    {
+        return $query->where('statut', StatutReservation::EnAttente)
+            ->where(function ($q) {
+                $q->whereNull('date_expiration')
+                    ->orWhere('date_expiration', '>', now());
+            });
+    }
 }
