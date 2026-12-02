@@ -10,18 +10,23 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('evaluations', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('evaluations', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('reservation_id')->constrained('reservations')->cascadeOnDelete();
+        $table->foreignId('auteur_id')->constrained('utilisateurs');
+        $table->enum('cible', ['objet', 'partenaire', 'client']);
+        $table->unsignedTinyInteger('note');                      // 1 à 5, validé dans le code
+        $table->text('commentaire')->nullable();
+        $table->boolean('visible')->default(false);               // R9, R10
+        $table->dateTime('date_reponse')->nullable();
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::dropIfExists('evaluations');
-    }
+        $table->unique(['reservation_id', 'auteur_id', 'cible']); // R16
+    });
+}
+
+public function down(): void
+{
+    Schema::dropIfExists('evaluations');
+}
 };
