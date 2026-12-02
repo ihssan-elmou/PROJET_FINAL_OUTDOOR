@@ -6,18 +6,14 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Services\DeuxFacteursService;
 
 class CodeDeuxFacteurs extends Notification
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
-    {
-        //
-    }
+       public function __construct(public string $code){}
+    
 
     /**
      * Get the notification's delivery channels.
@@ -29,15 +25,15 @@ class CodeDeuxFacteurs extends Notification
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+    
+      public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+            ->subject('Votre code de vérification Outdoor')
+            ->greeting('Bonjour ' . $notifiable->prenom . ',')
+            ->line('Votre code de vérification est : ' . $this->code)
+            ->line('Il expire dans ' . DeuxFacteursService::DUREE_MINUTES . ' minutes.')
+            ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.");
     }
 
     /**
