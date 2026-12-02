@@ -20,6 +20,7 @@ return new class extends Migration
         $table->enum('statut', ['en_attente', 'executee', 'annulee', 'echec'])->default('en_attente');
         $table->unsignedTinyInteger('nb_tentatives')->default(0);
         $table->dateTime('date_execution')->nullable();
+        $table->timestamps();
     });
 }
 

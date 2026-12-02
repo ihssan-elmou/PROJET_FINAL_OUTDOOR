@@ -19,6 +19,7 @@ return new class extends Migration
         $table->text('description');
         $table->enum('statut', ['ouverte', 'en_cours', 'cloturee'])->default('ouverte');
         $table->dateTime('date_creation')->useCurrent();
+        $table->timestamps();
     });
 }
 

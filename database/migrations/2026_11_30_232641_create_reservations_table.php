@@ -26,6 +26,7 @@ return new class extends Migration
         $table->dateTime('date_expiration')->nullable();          // 48 h (R15)
 
         $table->index(['annonce_id', 'date_debut', 'date_fin']);  // contrôle des chevauchements (R6)
+        $table->timestamps();
     });
 }
 

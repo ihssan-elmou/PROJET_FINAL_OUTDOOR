@@ -36,6 +36,7 @@ return new class extends Migration
             $table->boolean('archivee')->default(false);
 
             $table->index('premium_fin');                       // page d'accueil
+            $table->timestamps();
         });
     }
 

@@ -22,6 +22,7 @@ return new class extends Migration
             $table->boolean('est_admin')->default(false);
             $table->timestamp('date_inscription')->useCurrent();
             $table->rememberToken();
+            $table->timestamps();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

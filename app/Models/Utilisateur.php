@@ -14,7 +14,7 @@ class Utilisateur extends Authenticatable
     protected $table = 'utilisateurs';
 
     
-    public $timestamps = false;
+
 
     
     protected $fillable = [

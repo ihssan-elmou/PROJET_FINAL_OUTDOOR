@@ -15,6 +15,7 @@ return new class extends Migration
         $table->id();
         $table->foreignId('reclamation_id')->constrained('reclamations')->cascadeOnDelete();
         $table->string('chemin', 255);
+        $table->timestamps();
     });
 }
 

@@ -13,6 +13,7 @@ return new class extends Migration
             $table->string('nom', 60)->unique();
             $table->foreignId('parent_id')->nullable()
                   ->constrained('categories')->nullOnDelete();   // sous-catégorie
+            $table->timestamps();
         });
     }
 
