@@ -144,3 +144,7 @@ a {
     background: var(--rouge-clair);
     color: var(--rouge);
 }
+
+/* ===== 8. Étoiles ===== */
+.etoile-pleine { color: #f5a623; }
+.etoile-vide { color: var(--bordure); }
