@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Utilisateur;
+use App\Notifications\CodeDeuxFacteurs;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -68,5 +69,21 @@ class AuthTest extends TestCase
         $response->assertSessionHasErrors('conditions');
         $this->assertDatabaseCount('utilisateurs', 0);
         Notification::assertNothingSent();
+    }
+    
+    public function test_connexion_bon_mot_de_passe_envoie_un_code_sans_connecter(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+
+        $response = $this->post('/connexion', [
+            'email' => $utilisateur->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('2fa.afficher'));
+        $response->assertSessionHas('2fa_utilisateur_id', $utilisateur->id);
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
     }
 }
