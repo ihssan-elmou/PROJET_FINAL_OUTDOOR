@@ -20,10 +20,18 @@ class Photo extends Model
     }
 
     
-    protected function url(): Attribute
-    {
-        return Attribute::get(fn () => Str::startsWith($this->chemin, ['http://', 'https://'])
-            ? $this->chemin
-            : asset('storage/' . ltrim($this->chemin, '/')));
-    }
+protected function url(): Attribute
+{
+    return Attribute::get(function () {
+        $chemin = ltrim($this->chemin, '/');
+
+        if (Str::startsWith($chemin, ['http://', 'https://'])) {
+            return $chemin;
+        }
+
+        return Str::startsWith($chemin, 'images/')
+            ? asset($chemin)
+            : asset('storage/' . $chemin);
+    });
+}
 }
