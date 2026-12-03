@@ -9,16 +9,18 @@ class AccueilController extends Controller
 {
     public function index()
     {
-        $premium = Annonce::actives()->premium()
+        // Récupérer uniquement les annonces Premium actives
+        $premium = Annonce::actives()
+            ->premium()
             ->with(['photos', 'categorie', 'partenaire'])
-            ->latest('id')->take(3)->get();
+            ->latest('id')
+            ->take(6)
+            ->get();
 
-        $recentes = Annonce::actives()
-            ->with(['photos', 'categorie', 'partenaire'])
-            ->latest('id')->take(6)->get();
+        $categories = Categorie::whereNotNull('parent_id')
+            ->orderBy('nom')
+            ->get();
 
-        $categories = Categorie::whereNotNull('parent_id')->orderBy('nom')->get();
-
-        return view('accueil', compact('premium', 'recentes', 'categories'));
+        return view('accueil', compact('premium', 'categories'));
     }
 }

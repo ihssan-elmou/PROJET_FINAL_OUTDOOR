@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('titre', 'Accueil | OutDoor')
@@ -7,10 +8,13 @@
 <section class="hero" style="background-image: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.55)), url('{{ asset('images/montagne.jpg') }}');">
     <div class="conteneur hero-contenu">
         <span class="hero-pastille">L'AVENTURE COMMENCE ICI</span>
+
         <h1>Louez le matériel de camping <em>près de chez vous</em></h1>
+
         <p>Tout ce qu'il faut pour partir, sans avoir besoin de tout acheter.</p>
 
         <form method="GET" action="{{ route('annonces.index') }}" class="hero-recherche">
+
             <div class="hero-champ">
                 <label for="h-ville">OÙ ?</label>
                 <input type="text" id="h-ville" name="ville" placeholder="Ville...">
@@ -28,32 +32,102 @@
                 <label for="h-categorie">QUOI ?</label>
                 <select id="h-categorie" name="categorie">
                     <option value="">Catégorie</option>
+
                     @foreach ($categories as $categorie)
-                        <option value="{{ $categorie->id }}">{{ $categorie->nom }}</option>
+                        <option value="{{ $categorie->id }}">
+                            {{ $categorie->nom }}
+                        </option>
                     @endforeach
                 </select>
             </div>
 
             <button type="submit" class="btn">Rechercher</button>
+
         </form>
     </div>
 </section>
 
+
+{{-- ANNONCES PREMIUM UNIQUEMENT --}}
+
 <section class="conteneur section-accueil">
+
     <div class="section-entete">
         <div>
-            <small class="texte-vert">PRÈS DE CHEZ VOUS</small>
-            <h2>Partez à l'aventure <span class="texte-vert">dès demain</span></h2>
-            <p class="texte-gris">Du matériel vérifié, des propriétaires passionnés.</p>
+            <small class="texte-vert">LES PÉPITES DU MOMENT</small>
+            <h2>Annonces Premium</h2>
+            <p class="texte-gris">
+                Des équipements plébiscités par la communauté.
+            </p>
         </div>
-        <a href="{{ route('annonces.index') }}" class="lien-section">Voir toutes les annonces →</a>
+
+        <a href="{{ route('annonces.index') }}" class="lien-section">
+            Voir toutes les annonces →
+        </a>
     </div>
 
-    <div class="grille-cartes">
-        @foreach ($recentes->take(3) as $annonce)
-            @include('partials.carte-annonce', ['annonce' => $annonce])
-        @endforeach
+    @if ($premium->isNotEmpty())
+
+        <div class="grille-cartes">
+            @foreach ($premium as $annonce)
+                @include('partials.carte-annonce', ['annonce' => $annonce])
+            @endforeach
+        </div>
+
+    @else
+
+        <p class="texte-gris">
+            Aucune annonce Premium disponible pour le moment.
+        </p>
+
+    @endif
+
+</section>
+
+
+{{-- IMAGES DES CATÉGORIES --}}
+
+@php
+    $images = [
+        'Tentes'               => 'camping1.jpg',
+        'Couchage'             => 'camping2.jpg',
+        'Cuisine'              => 'camping3.jpg',
+        'Mobilier'             => 'camping4.jpg',
+        'Caravaning'           => 'camping5.jpg',
+        'Randonnée et bivouac' => 'camping6.jpg',
+    ];
+@endphp
+
+
+{{-- CATÉGORIES --}}
+
+<section class="conteneur section-accueil">
+
+    <div class="section-entete">
+        <div>
+            <small class="texte-vert">TROUVEZ VOTRE ÉQUIPEMENT</small>
+            <h2>Une catégorie pour chaque aventure</h2>
+        </div>
     </div>
+
+    <div class="grille-categories">
+
+        @foreach ($categories->whereIn('nom', array_keys($images)) as $categorie)
+
+            <a href="{{ route('annonces.index', ['categorie' => $categorie->id]) }}"
+               class="categorie-tuile"
+               style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.65)), url('{{ asset('images/seed/' . $images[$categorie->nom]) }}');">
+
+                <strong>{{ $categorie->nom }}</strong>
+
+                <span>Découvrir →</span>
+
+            </a>
+
+        @endforeach
+
+    </div>
+
 </section>
 
 @endsection
