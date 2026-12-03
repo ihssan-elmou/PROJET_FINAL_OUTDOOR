@@ -6,7 +6,7 @@
 
         @auth
             @if (auth()->user()->est_partenaire)
-                <a href="{{ route('partenaire.annonces.create') }}">Déposer une annonce</a>
+                <a href="{{ route('annonces.create') }}">Déposer une annonce</a>
             @endif
 
             <span class="menu-nom">{{ auth()->user()->prenom }}</span>
@@ -16,7 +16,7 @@
                 <button type="submit" class="btn btn-contour">Déconnexion</button>
             </form>
         @else
-            <a href="{{ route('partenaire.annonces.create') }}">Devenir loueur</a>
+            <a href="{{ route('annonces.create') }}">Devenir loueur</a>
             <a href="{{ route('inscription') }}" class="btn btn-contour">Inscription</a>
             <a href="{{ route('connexion') }}" class="btn">Connexion</a>
         @endauth
