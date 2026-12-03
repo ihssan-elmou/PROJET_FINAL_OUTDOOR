@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Utilisateur;
 use App\Notifications\CodeDeuxFacteurs;
+use App\Services\DeuxFacteursService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -84,6 +85,76 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('2fa.afficher'));
         $response->assertSessionHas('2fa_utilisateur_id', $utilisateur->id);
         Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
+    }
+    
+    public function test_connexion_mauvais_mot_de_passe_est_refusee(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+
+        $response = $this->post('/connexion', [
+            'email' => $utilisateur->email,
+            'password' => 'mauvais-mot-de-passe',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $response->assertSessionMissing('2fa_utilisateur_id');
+        Notification::assertNothingSent();
+        $this->assertGuest();
+    }
+    
+    public function test_inscription_partenaire_cree_un_compte_partenaire(): void
+    {
+        Notification::fake();
+
+        $this->post('/inscription', [
+            'nom' => 'Alaoui',
+            'prenom' => 'Karim',
+            'surnom' => 'karim_a',
+            'email' => 'karim@example.com',
+            'password' => 'motdepasse1',
+            'password_confirmation' => 'motdepasse1',
+            'type_compte' => 'partenaire',
+            'conditions' => '1',
+        ]);
+
+        $this->assertDatabaseHas('utilisateurs', [
+            'email' => 'karim@example.com',
+            'est_partenaire' => true,
+        ]);
+    }
+
+    public function test_2fa_mauvais_code_ne_connecte_pas(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        app(DeuxFacteursService::class)->envoyer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => '000000']);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
+    public function test_2fa_renvoi_envoie_un_code(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+
+        $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.renvoyer'));
+
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+    }
+
+    public function test_deconnexion_deconnecte_l_utilisateur(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+
+        $this->actingAs($utilisateur)->post('/deconnexion');
+
         $this->assertGuest();
     }
 }
