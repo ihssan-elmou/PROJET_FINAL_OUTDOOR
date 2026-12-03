@@ -33,7 +33,8 @@ class CodeDeuxFacteurs extends Notification
             ->greeting('Bonjour ' . $notifiable->prenom . ',')
             ->line('Votre code de vérification est : ' . $this->code)
             ->line('Il expire dans ' . DeuxFacteursService::DUREE_MINUTES . ' minutes.')
-            ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.");
+            ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.")
+            ->salutation("Cordialement,\nL'équipe OutDoor");
     }
 
     /**
