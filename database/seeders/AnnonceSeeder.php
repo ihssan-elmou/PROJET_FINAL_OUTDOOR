@@ -70,9 +70,9 @@ class AnnonceSeeder extends Seeder
             [2, 'Tentes', 'Tente de bivouac légère 1 personne',
              "Tente ultralégère pour la randonnée et le bivouac, résiste au vent. Livrée avec sardines et tendeurs de rechange. Idéale pour le Toubkal ou le Rif.",
              70, 'Casablanca', 1, 'toutes_saisons', 1.6, 250, false, 0, false],
-            [4, 'Tentes', 'Tente berbère 4 places pour le désert',
-             "Tente robuste adaptée au sable et aux grandes chaleurs, bien ventilée. Utilisée plusieurs fois à Merzouga, très bon état. Tapis de sol inclus.",
-             150, 'Marrakech', 4, 'ete', 9.8, 500, true, 100, true],
+            [4, 'Couchage', 'Sac de couchage été léger (+10°C)',
+             "Sac de couchage compact et léger, parfait pour les nuits douces de printemps et d'été, sur la côte ou en plaine. Se range dans un petit sac de compression. Lavé et désinfecté entre chaque location.",
+              40, 'Marrakech', 1, 'ete', 0.9, 150, false, 0, true],
 
             // ----- Couchage -----
             [0, 'Couchage', 'Sac de couchage grand froid (-10°C)',
