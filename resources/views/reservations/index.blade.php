@@ -30,7 +30,7 @@
                     </div>
                     <div class="ligne-corps">
                         <a href="{{ route('annonces.show', $r->annonce) }}"><strong>{{ $r->annonce->titre }}</strong></a>
-                        <small class="texte-gris">{{ $r->annonce->ville }} · Total {{ number_format($r->prix_total, 2, ',', ' ') }} €</small>
+                        <small class="texte-gris">{{ $r->annonce->ville }} · Total {{ number_format($r->prix_total, 2, ',', ' ') }} MAD</small>
                     </div>
                     <span class="badge-statut {{ $classe }}">{{ $texte }}</span>
                 </article>

@@ -49,10 +49,10 @@
 
                 <div class="champ">
                     <label for="prix_max">
-                        Prix par jour : jusqu'à <output id="valeur-prix">{{ request('prix_max', 500) }}</output> €
+                        Prix par jour : jusqu'à <output id="valeur-prix">{{ request('prix_max', 5000) }}</output> MAD
                     </label>
-                    <input type="range" id="prix_max" name="prix_max" min="5" max="500" step="5"
-                           value="{{ request('prix_max', 500) }}"
+                    <input type="range" id="prix_max" name="prix_max" min="50" max="5000" step="50"
+                           value="{{ request('prix_max', 5000) }}"
                            oninput="document.getElementById('valeur-prix').textContent = this.value">
                 </div>
 
@@ -90,23 +90,20 @@
                 </label>
             </div>
 
-
-
-@if ($annonces->isNotEmpty())
-    <div
-        id="carte-resultats"
-        class="carte-resultats"
-        data-annonces="{{ $annonces->getCollection()->filter(fn ($a) => $a->latitude !== null && $a->longitude !== null)->map(fn ($a) => [
-            'titre' => $a->titre,
-            'ville' => $a->ville,
-            'lat' => (float) $a->latitude,
-            'lng' => (float) $a->longitude,
-            'url' => route('annonces.show', $a),
-            'prix' => number_format($a->prix_jour, 2, '.', '')
-        ])->values()->toJson() }}"
-    ></div>
-@endif
-
+            @if ($annonces->isNotEmpty())
+                <div
+                    id="carte-resultats"
+                    class="carte-resultats"
+                    data-annonces="{{ $annonces->getCollection()->filter(fn ($a) => $a->latitude !== null && $a->longitude !== null)->map(fn ($a) => [
+                        'titre' => $a->titre,
+                        'ville' => $a->ville,
+                        'lat'   => (float) $a->latitude,
+                        'lng'   => (float) $a->longitude,
+                        'url'   => route('annonces.show', $a),
+                        'prix'  => number_format($a->prix_jour, 0, '.', ''),
+                    ])->values()->toJson() }}"
+                ></div>
+            @endif
 
             @if ($annonces->isEmpty())
                 <p class="aucun-resultat">Aucune annonce ne correspond à votre recherche.</p>
@@ -119,7 +116,7 @@
             @endif
 
             <div class="pagination-zone">
-               {{ $annonces->links('partials.pagination') }}
+                {{ $annonces->links('partials.pagination') }}
             </div>
         </section>
 

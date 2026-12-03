@@ -17,7 +17,7 @@ class DeuxFacteursController extends Controller
 
         return view('auth.code2fa');
     }
-    
+
     public function verify(Request $request, DeuxFacteursService $deuxFacteurs)
     {
         $request->validate([
@@ -34,11 +34,19 @@ class DeuxFacteursController extends Controller
         if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'))) {
             return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
         }
-                Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
+
+        Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
 
         $request->session()->forget(['2fa_utilisateur_id', '2fa_remember']);
         $request->session()->regenerate();
         $request->session()->put('2fa_verifie', true);
+
+        // Un partenaire arrive sur son tableau de bord, un client sur l'accueil.
+        // Si l'utilisateur voulait ouvrir une page précise avant de se connecter,
+        // il y retourne (intended).
+        if ($utilisateur->est_partenaire) {
+            return redirect()->intended(route('partenaire.tableau'));
+        }
 
         return redirect()->intended('/');
     }

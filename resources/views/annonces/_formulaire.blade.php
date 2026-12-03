@@ -1,4 +1,3 @@
-
 @php
     $annonce = $annonce ?? null;
     $val = fn ($champ, $defaut = '') => old($champ, $annonce?->{$champ} ?? $defaut);
@@ -38,12 +37,12 @@
 
 <div class="grille-formulaire">
     <div class="champ">
-        <label for="prix_jour">Prix par jour (DH) *</label>
+        <label for="prix_jour">Prix par jour (MAD) *</label>
         <input id="prix_jour" name="prix_jour" type="number"
                min="0.01" step="0.01" required value="{{ $val('prix_jour') }}">
     </div>
     <div class="champ">
-        <label for="caution">Caution (DH)</label>
+        <label for="caution">Caution (MAD)</label>
         <input id="caution" name="caution" type="number"
                min="0" step="0.01" value="{{ $val('caution', 0) }}">
     </div>
@@ -57,8 +56,8 @@
     </div>
     <div class="champ">
         <label for="date_dispo">Disponible à partir du *</label>
-        <input id="date_dispo" name="date_dispo" type="date"
-               required min="{{ today()->toDateString() }}"
+        <input id="date_dispo" name="date_dispo" type="date" required
+               @unless ($annonce) min="{{ today()->toDateString() }}" @endunless
                value="{{ $val('date_dispo') ? \Illuminate\Support\Carbon::parse($val('date_dispo'))->format('Y-m-d') : '' }}">
     </div>
 </div>
@@ -66,7 +65,7 @@
 <div class="champ">
     <label for="date_fin_dispo">Disponible jusqu'au</label>
     <input id="date_fin_dispo" name="date_fin_dispo" type="date"
-           min="{{ today()->toDateString() }}"
+           @unless ($annonce) min="{{ today()->toDateString() }}" @endunless
            value="{{ $val('date_fin_dispo') ? \Illuminate\Support\Carbon::parse($val('date_fin_dispo'))->format('Y-m-d') : '' }}">
 </div>
 
@@ -120,7 +119,7 @@
 </div>
 
 <div class="champ">
-    <label for="frais_livraison">Frais de livraison (DH)</label>
+    <label for="frais_livraison">Frais de livraison (MAD)</label>
     <input id="frais_livraison" name="frais_livraison"
            type="number" min="0" step="0.01"
            value="{{ $val('frais_livraison', 0) }}">

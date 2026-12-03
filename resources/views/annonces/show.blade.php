@@ -57,7 +57,7 @@
                 <div><strong>{{ $annonce->capacite ?? '—' }}</strong><span>Personnes</span></div>
                 <div><strong>{{ $annonce->poids_kg ? $annonce->poids_kg . ' kg' : '—' }}</strong><span>Poids</span></div>
                 <div><strong>{{ $nomsSaison[$saison] ?? '—' }}</strong><span>Saison</span></div>
-                <div><strong>{{ number_format($annonce->caution, 0, ',', ' ') }} €</strong><span>Caution</span></div>
+                <div><strong>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD</strong><span>Caution</span></div>
             </div>
 
             <section class="fiche-bloc">
@@ -80,14 +80,20 @@
             <section class="fiche-bloc">
                 <h2>Localisation</h2>
                 <p>{{ $annonce->ville }} · L'adresse exacte sera communiquée après confirmation.</p>
+
+                @if ($annonce->latitude && $annonce->longitude)
+                    <div id="carte-fiche" class="carte-leaflet"
+                         data-lat="{{ $annonce->latitude }}" data-lng="{{ $annonce->longitude }}"></div>
+                @endif
             </section>
         </div>
 
         <aside class="reservation-bloc">
-            <p class="prix-jour"><strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} €</strong> / jour</p>
+            <p class="prix-jour"><strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} MAD</strong> / jour</p>
 
             <form id="form-reservation" method="GET" action="{{ route('reservations.create', $annonce) }}"
-                  data-prix="{{ $annonce->prix_jour }}">
+                  data-prix="{{ $annonce->prix_jour }}"
+                  data-frais="{{ $annonce->frais_livraison ?? 0 }}">
                 <div class="champ">
                     <label for="date_debut">Arrivée</label>
                     <input type="date" id="date_debut" name="date_debut" min="{{ today()->toDateString() }}" required>
@@ -103,7 +109,7 @@
                     <select id="mode_recuperation" name="mode_recuperation">
                         <option value="retrait">Retrait chez le propriétaire</option>
                         @if ($annonce->livraison_possible)
-                            <option value="livraison">Livraison (+ {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} €)</option>
+                            <option value="livraison">Livraison (+ {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} MAD)</option>
                         @endif
                     </select>
                 </div>
@@ -112,7 +118,7 @@
                     <span id="detail-prix">Choisissez vos dates</span><br>
                     <strong>Total estimé : <span id="total-prix">—</span></strong>
                 </p>
-                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} € (non débitée)</small>
+                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} MAD (non débitée)</small>
 
                 <button type="submit" class="btn btn-large">Réserver maintenant</button>
             </form>
@@ -126,17 +132,44 @@
 <script>
     const formulaire = document.getElementById('form-reservation');
     const prixJour = parseFloat(formulaire.dataset.prix);
+    const frais = parseFloat(formulaire.dataset.frais);
     const debut = document.getElementById('date_debut');
     const fin = document.getElementById('date_fin');
+    const mode = document.getElementById('mode_recuperation');
+    const detail = document.getElementById('detail-prix');
+    const total = document.getElementById('total-prix');
+    const bouton = formulaire.querySelector('button[type=submit]');
 
     function mettreAJour() {
-        if (!debut.value || !fin.value) return;
-        const jours = Math.max(1, Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000));
-        document.getElementById('detail-prix').textContent = prixJour + ' € × ' + jours + ' jour(s)';
-        document.getElementById('total-prix').textContent = (prixJour * jours) + ' €';
+        fin.min = debut.value || '{{ today()->toDateString() }}';
+
+        detail.style.color = '';
+        detail.style.fontWeight = '';
+        bouton.disabled = false;
+
+        if (!debut.value || !fin.value) {
+            detail.textContent = 'Choisissez vos dates';
+            total.textContent = '—';
+            return;
+        }
+
+        if (fin.value < debut.value) {
+            detail.textContent = 'Dates invalides : le retour ne peut pas être avant l\'arrivée.';
+            detail.style.color = '#c0392b';
+            detail.style.fontWeight = '600';
+            total.textContent = '—';
+            bouton.disabled = true;
+            return;
+        }
+
+        const jours = Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000) + 1;
+        const livraison = mode.value === 'livraison' ? frais : 0;
+        detail.textContent = prixJour + ' MAD × ' + jours + ' jour(s)';
+        total.textContent = (prixJour * jours + livraison) + ' MAD';
     }
 
     debut.addEventListener('change', mettreAJour);
     fin.addEventListener('change', mettreAJour);
+    mode.addEventListener('change', mettreAJour);
 </script>
 @endpush

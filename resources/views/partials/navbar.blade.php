@@ -1,13 +1,18 @@
 <header class="entete">
     <a href="{{ route('accueil') }}" class="logo">OutDoor</a>
 
+    <button type="button" class="burger" aria-label="Menu" aria-expanded="false">☰</button>
+
     <nav class="menu">
         <a href="{{ route('annonces.index') }}">Explorer</a>
 
         @auth
             @if (auth()->user()->est_partenaire)
+                <a href="{{ route('partenaire.tableau') }}">Mon espace</a>
                 <a href="{{ route('annonces.create') }}">Déposer une annonce</a>
             @endif
+
+            <a href="{{ route('reservations.index') }}">Mes réservations</a>
 
             <span class="menu-nom">{{ auth()->user()->prenom }}</span>
 

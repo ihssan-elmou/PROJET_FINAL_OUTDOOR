@@ -27,7 +27,7 @@
         <p class="carte-proprio">Proposé par {{ $annonce->partenaire->surnom }}</p>
 
         <div class="carte-pied">
-            <strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} € / jour</strong>
+            <strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} MAD / jour</strong>
             <a href="{{ route('annonces.show', $annonce) }}" class="btn btn-contour">Voir l'annonce</a>
         </div>
     </div>
