@@ -29,7 +29,9 @@
                 </div>
                 <div class="ligne-corps">
                     <strong>{{ $r->annonce->titre }}</strong>
-                    <small class="texte-gris">{{ $r->client->surnom }} · Total {{ number_format($r->prix_total, 2, ',', ' ') }} €</small>
+                    <small class="texte-gris">
+    {{ $r->client->surnom }} · Total {{ number_format($r->prix_total, 2, ',', ' ') }} DH
+</small>
                 </div>
                 <div class="ligne-actions">
                     <form method="POST" action="{{ route('reservations.confirmer', $r) }}">
@@ -68,7 +70,7 @@
                             <h3 class="carte-titre">{{ $annonce->titre }}</h3>
                             @if ($annonce->archivee) <small class="texte-gris">Archivée</small> @endif
                             <div class="carte-pied">
-                                <strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} € / jour</strong>
+                                <strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} DH / jour</strong>
                                 <span class="ligne-actions">
                                     <a class="btn btn-contour" href="{{ route('annonces.edit', $annonce) }}">Modifier</a>
                                     @unless ($annonce->archivee)

@@ -1,16 +1,26 @@
+
 @extends('layouts.app')
 
-@section('titre', 'Déposer une annonce | OutDoor')
+@section('titre', 'Modifier une annonce | OutDoor')
 
 @section('contenu')
-<div class="conteneur conteneur-etroit">
-    <h1>Ajouter une annonce</h1>
-    <p class="texte-gris">Présentez votre matériel aux aventuriers.</p>
+<div class="conteneur conteneur-etroit formulaire-annonce">
+    <h1>Modifier l'annonce</h1>
+    <p class="texte-gris">Mettez à jour les informations de votre équipement.</p>
 
-    <form method="POST" action="{{ route('annonces.store') }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ route('annonces.update', $annonce) }}" enctype="multipart/form-data">
         @csrf
-        @include('annonces._formulaire')
-        <button type="submit" class="btn btn-large">Publier l'annonce</button>
+        @method('PUT')
+
+        @include('annonces._formulaire', ['annonce' => $annonce])
+
+        <button type="submit" class="btn btn-large">
+            Enregistrer les modifications
+        </button>
+
+        <a href="{{ route('partenaire.tableau') }}" class="btn btn-contour">
+            Annuler
+        </a>
     </form>
 </div>
 @endsection
