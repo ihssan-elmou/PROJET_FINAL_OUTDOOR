@@ -33,7 +33,7 @@ class AnnonceSeeder extends Seeder
 
     public function run(): void
     {
-        // ---------- Partenaires marocains ----------
+        // ---------- Partenaires ----------
         $profils = [
             ['Benali',     'Youssef', 'youssef.benali',  'Tétouan',    '+212 661 23 45 67'],
             ['El Idrissi', 'Salma',   'salma.elidrissi', 'Tanger',     '+212 662 34 56 78'],
