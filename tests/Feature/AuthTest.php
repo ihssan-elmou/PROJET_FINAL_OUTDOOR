@@ -157,4 +157,47 @@ class AuthTest extends TestCase
 
         $this->assertGuest();
     }
+    
+    public function test_2fa_bon_code_connecte_l_utilisateur(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => $code]);
+
+        $response->assertRedirect('/');
+        $response->assertSessionHas('2fa_verifie', true);
+        $this->assertAuthenticatedAs($utilisateur);
+    }
+
+    public function test_2fa_code_expire_est_refuse(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $this->travel(11)->minutes();
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => $code]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
+
+    public function test_2fa_bloque_apres_5_essais(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+        $this->withSession(['2fa_utilisateur_id' => $utilisateur->id]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('2fa.verifier'), ['code' => '000000']);
+        }
+
+        $response = $this->post(route('2fa.verifier'), ['code' => $code]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertGuest();
+    }
 }
