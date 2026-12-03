@@ -41,3 +41,55 @@ if (carteFiche && carteFiche.dataset.lat) {
     L.tileLayer(tuiles, { attribution }).addTo(carte);
     L.circle(pos, { radius: 800, color: '#2f6b2f' }).addTo(carte);
 }
+
+
+const carteResultats = document.getElementById('carte-resultats');
+
+if (carteResultats) {
+    let annonces = [];
+
+    try {
+        annonces = JSON.parse(carteResultats.dataset.annonces || '[]');
+    } catch (e) {
+        annonces = [];
+    }
+
+    const localisees = annonces.filter(
+        a => Number.isFinite(a.lat) && Number.isFinite(a.lng)
+    );
+
+    if (localisees.length) {
+        const carte = L.map(carteResultats).setView(
+            [localisees[0].lat, localisees[0].lng],
+            6
+        );
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            { attribution: '© OpenStreetMap' }
+        ).addTo(carte);
+
+        const marqueurs = [];
+
+        localisees.forEach(a => {
+            const marqueur = L.marker([a.lat, a.lng]).addTo(carte);
+
+            marqueur.bindPopup(`
+                <strong>${a.titre}</strong><br>
+                ${a.ville}<br>
+                ${a.prix} € / jour<br>
+                <a href="${a.url}">Voir l'annonce</a>
+            `);
+
+            marqueurs.push(marqueur);
+        });
+
+        if (marqueurs.length > 1) {
+            carte.fitBounds(
+                L.featureGroup(marqueurs).getBounds().pad(0.15)
+            );
+        }
+    } else {
+        carteResultats.hidden = true;
+    }
+}
