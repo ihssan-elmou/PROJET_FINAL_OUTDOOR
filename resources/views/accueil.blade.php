@@ -89,12 +89,13 @@
 
 @php
     $images = [
-        'Tentes'               => 'camping1.jpg',
-        'Couchage'             => 'camping2.jpg',
-        'Cuisine'              => 'camping3.jpg',
-        'Mobilier'             => 'camping4.jpg',
-        'Caravaning'           => 'camping5.jpg',
-        'Randonnée et bivouac' => 'camping6.jpg',
+        'Tentes' => 'tentes.jpg',
+        'Couchage' => 'couchage.jpg',
+        'Cuisine' => 'cuisine.jpg',
+        'Éclairage et énergie'  => 'eclairage-et-energie.jpg',
+        'Mobilier' => 'mobilier.jpg',
+        'Caravaning' => 'caravaning.jpg',
+        'Randonnée et bivouac' => 'randonnee-et-bivouac.jpg',
     ];
 @endphp
 
@@ -116,7 +117,7 @@
 
             <a href="{{ route('annonces.index', ['categorie' => $categorie->id]) }}"
                class="categorie-tuile"
-               style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.65)), url('{{ asset('images/seed/' . $images[$categorie->nom]) }}');">
+               style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.65)), url('{{ asset('images/categories/' . $images[$categorie->nom]) }}');">
 
                 <strong>{{ $categorie->nom }}</strong>
 

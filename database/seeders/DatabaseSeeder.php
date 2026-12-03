@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             UtilisateurSeeder::class,
             AnnonceSeeder::class,
             ReservationSeeder::class,
+            EvaluationSeeder::class,
         ]);
     }
 }
