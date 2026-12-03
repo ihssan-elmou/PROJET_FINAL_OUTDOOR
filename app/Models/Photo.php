@@ -19,19 +19,18 @@ class Photo extends Model
         return $this->belongsTo(Annonce::class, 'annonce_id');
     }
 
-    
-protected function url(): Attribute
-{
-    return Attribute::get(function () {
-        $chemin = ltrim($this->chemin, '/');
+    protected function url(): Attribute
+    {
+        return Attribute::get(function () {
+            $chemin = ltrim($this->chemin, '/');
 
-        if (Str::startsWith($chemin, ['http://', 'https://'])) {
-            return $chemin;
-        }
+            if (Str::startsWith($chemin, ['http://', 'https://'])) {
+                return $chemin;
+            }
 
-        return Str::startsWith($chemin, 'images/')
-            ? asset($chemin)
-            : asset('storage/' . $chemin);
-    });
-}
+            return Str::startsWith($chemin, ['images/', 'storage/'])
+                ? asset($chemin)
+                : asset('storage/' . $chemin);
+        });
+    }
 }
