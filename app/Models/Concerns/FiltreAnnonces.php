@@ -65,4 +65,10 @@ trait FiltreAnnonces
                            ->orWhere('date_fin_dispo', '>=', $fin);
                      });
     }
+
+        /** Annonces avec livraison possible (si la case est cochée) */
+    public function scopeAvecLivraison(Builder $query, $actif): Builder
+    {
+        return $actif ? $query->where('livraison_possible', true) : $query;
+    }
 }

@@ -8,17 +8,26 @@ use Illuminate\Http\Request;
 
 class CatalogueController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
-        $annonces = Annonce::actives()
+        $requete = Annonce::actives()
             ->dansVille($request->input('ville'))
             ->deCategorie($request->input('categorie'))
             ->parPrix($request->input('prix_min'), $request->input('prix_max'))
             ->disponible($request->input('date_debut'), $request->input('date_fin'))
-            ->with(['photos', 'categorie', 'partenaire'])
-            ->latest('id')
-            ->paginate(9)
-            ->withQueryString();
+            ->avecLivraison($request->boolean('livraison'))
+            ->with(['photos', 'categorie', 'partenaire']);
+
+        match ($request->input('tri')) {
+            'prix_asc'  => $requete->orderBy('prix_jour'),
+            'prix_desc' => $requete->orderByDesc('prix_jour'),
+            'recentes'  => $requete->latest('id'),
+            default     => $requete
+                ->orderByRaw('COALESCE(premium_debut <= CURDATE() AND premium_fin >= CURDATE(), 0) DESC')
+                ->latest('id'),
+        };
+
+        $annonces = $requete->paginate(8)->withQueryString();
 
         $categories = Categorie::whereNotNull('parent_id')->orderBy('nom')->get();
 
