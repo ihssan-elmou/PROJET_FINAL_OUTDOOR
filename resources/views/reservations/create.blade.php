@@ -54,7 +54,7 @@
                         <label class="choix">
                             <input type="radio" name="mode_recuperation" value="livraison" @checked($mode === 'livraison')>
                             <strong>Livraison</strong>
-                            <span>{{ number_format($annonce->frais_livraison, 0, ',', ' ') }} € · à votre adresse</span>
+                            <span>{{ number_format($annonce->frais_livraison, 0, ',', ' ') }} DH · à votre adresse</span>
                         </label>
                     @endif
                 </div>
@@ -70,7 +70,16 @@
                 <div class="champ">
                     <textarea name="message" rows="4" placeholder="Présentez votre projet, posez vos questions...">{{ old('message') }}</textarea>
                 </div>
-                <small class="texte-gris">Vos coordonnées ne seront transmises qu'après confirmation.</small>
+                <small class="texte-gris">Le propriétaire dispose de 48 heures pour répondre à votre demande.</small>
+            </section>
+
+            <section class="panneau">
+                <h2>4. Vos coordonnées</h2>
+                <p><strong>{{ auth()->user()->prenom }} {{ auth()->user()->nom }}</strong></p>
+                <p class="texte-gris">
+                    {{ auth()->user()->email }}@if (auth()->user()->telephone) · {{ auth()->user()->telephone }}@endif
+                </p>
+                <small class="texte-gris">Transmises au propriétaire uniquement après confirmation.</small>
             </section>
 
             <label class="case">
@@ -84,7 +93,7 @@
             <p class="estimation"><span id="detail-prix">Choisissez vos dates</span></p>
             <p class="estimation" id="ligne-livraison" hidden></p>
             <p class="estimation"><strong>Total : <span id="total-prix">—</span></strong></p>
-            <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} € (non débitée)</small>
+            <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} DH (non débitée)</small>
             <button type="submit" class="btn btn-large">Envoyer la demande</button>
             <small class="texte-gris">Vous ne serez débité qu'après confirmation du propriétaire.</small>
         </aside>
@@ -104,11 +113,11 @@
         adresse.hidden = !livraison;
         const ligne = document.getElementById('ligne-livraison');
         ligne.hidden = !livraison;
-        ligne.textContent = 'Livraison : ' + frais + ' €';
+        ligne.textContent = 'Livraison : ' + frais + ' DH';
         if (!debut.value || !fin.value) return;
         const jours = Math.max(1, Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000));
-        document.getElementById('detail-prix').textContent = prix + ' € × ' + jours + ' jour(s)';
-        document.getElementById('total-prix').textContent = (prix * jours + (livraison ? frais : 0)) + ' €';
+        document.getElementById('detail-prix').textContent = prix + ' DH × ' + jours + ' jour(s)';
+        document.getElementById('total-prix').textContent = (prix * jours + (livraison ? frais : 0)) + ' DH';
     }
     f.addEventListener('change', maj);
     maj();

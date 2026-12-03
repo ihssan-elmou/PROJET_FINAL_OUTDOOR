@@ -1,5 +1,16 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+// Icônes des marqueurs (sinon elles sont cassées avec Vite)
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconUrl: markerIcon,
+    iconRetinaUrl: markerIcon2x,
+    shadowUrl: markerShadow,
+});
 
 // ----- Menu mobile -----
 const burger = document.querySelector('.burger');
@@ -42,9 +53,8 @@ if (carteFiche && carteFiche.dataset.lat) {
     L.circle(pos, { radius: 800, color: '#2f6b2f' }).addTo(carte);
 }
 
-
+// ----- Carte des résultats de recherche -----
 const carteResultats = document.getElementById('carte-resultats');
-
 if (carteResultats) {
     let annonces = [];
 
@@ -55,7 +65,7 @@ if (carteResultats) {
     }
 
     const localisees = annonces.filter(
-        a => Number.isFinite(a.lat) && Number.isFinite(a.lng)
+        (a) => Number.isFinite(a.lat) && Number.isFinite(a.lng)
     );
 
     if (localisees.length) {
@@ -64,20 +74,17 @@ if (carteResultats) {
             6
         );
 
-        L.tileLayer(
-            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            { attribution: '© OpenStreetMap' }
-        ).addTo(carte);
+        L.tileLayer(tuiles, { attribution }).addTo(carte);
 
         const marqueurs = [];
 
-        localisees.forEach(a => {
+        localisees.forEach((a) => {
             const marqueur = L.marker([a.lat, a.lng]).addTo(carte);
 
             marqueur.bindPopup(`
                 <strong>${a.titre}</strong><br>
                 ${a.ville}<br>
-                ${a.prix} € / jour<br>
+                ${a.prix} DH / jour<br>
                 <a href="${a.url}">Voir l'annonce</a>
             `);
 

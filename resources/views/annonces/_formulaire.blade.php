@@ -1,4 +1,3 @@
-
 @php
     $annonce = $annonce ?? null;
     $val = fn ($champ, $defaut = '') => old($champ, $annonce?->{$champ} ?? $defaut);
@@ -57,8 +56,8 @@
     </div>
     <div class="champ">
         <label for="date_dispo">Disponible à partir du *</label>
-        <input id="date_dispo" name="date_dispo" type="date"
-               required min="{{ today()->toDateString() }}"
+        <input id="date_dispo" name="date_dispo" type="date" required
+               @unless ($annonce) min="{{ today()->toDateString() }}" @endunless
                value="{{ $val('date_dispo') ? \Illuminate\Support\Carbon::parse($val('date_dispo'))->format('Y-m-d') : '' }}">
     </div>
 </div>
@@ -66,7 +65,7 @@
 <div class="champ">
     <label for="date_fin_dispo">Disponible jusqu'au</label>
     <input id="date_fin_dispo" name="date_fin_dispo" type="date"
-           min="{{ today()->toDateString() }}"
+           @unless ($annonce) min="{{ today()->toDateString() }}" @endunless
            value="{{ $val('date_fin_dispo') ? \Illuminate\Support\Carbon::parse($val('date_fin_dispo'))->format('Y-m-d') : '' }}">
 </div>
 
