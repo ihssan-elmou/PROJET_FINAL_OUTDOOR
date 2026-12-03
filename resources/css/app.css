@@ -871,3 +871,92 @@ main {
 .menu form {
     margin: 0;
 }
+
+/* ===== Accueil : hero ===== */
+.hero {
+    margin-top: -2rem;
+    background-color: #1f4a1f;
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    padding: 5rem 0 4rem;
+    text-align: center;
+}
+
+.hero-pastille {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.hero h1 {
+    margin: 1rem 0 0.5rem;
+    font-size: 2.8rem;
+    line-height: 1.15;
+}
+
+.hero h1 em {
+    display: block;
+    font-style: italic;
+    color: #9fe0a0;
+}
+
+.hero p {
+    margin: 0 0 2rem;
+}
+
+.hero-recherche {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1rem;
+    background: #fff;
+    border-radius: 14px;
+    color: var(--texte);
+    text-align: left;
+}
+
+.hero-champ {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 160px;
+}
+
+.hero-champ label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gris);
+}
+
+.hero-champ input,
+.hero-champ select {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    font: inherit;
+    width: 100%;
+}
+
+.hero-dates {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.section-test {
+    margin-top: 2rem;
+}
+
+@media (max-width: 800px) {
+    .hero h1 {
+        font-size: 1.9rem;
+    }
+}
