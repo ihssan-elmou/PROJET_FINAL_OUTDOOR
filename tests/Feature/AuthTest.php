@@ -29,4 +29,25 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('2fa.afficher'));
         $this->assertDatabaseHas('utilisateurs', ['email' => 'sara@example.com']);
     }
+    
+    public function test_inscription_refuse_un_email_deja_utilise(): void
+    {
+        Notification::fake();
+        Utilisateur::factory()->create(['email' => 'sara@example.com']);
+
+        $response = $this->post('/inscription', [
+            'nom' => 'Alaoui',
+            'prenom' => 'Sara',
+            'surnom' => 'sara_b',
+            'email' => 'sara@example.com',
+            'password' => 'motdepasse1',
+            'password_confirmation' => 'motdepasse1',
+            'type_compte' => 'client',
+            'conditions' => '1',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('utilisateurs', 1);
+        Notification::assertNothingSent();
+    }
 }
