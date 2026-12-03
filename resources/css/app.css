@@ -988,3 +988,40 @@ main {
     font-weight: 600;
     white-space: nowrap;
 }
+
+/* ===== Accueil : catégories ===== */
+.grille-categories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.categorie-tuile {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 170px;
+    padding: 1rem;
+    border-radius: 12px;
+    background-color: #1f4a1f;
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    text-decoration: none;
+    transition: transform 0.15s;
+}
+
+.categorie-tuile:hover {
+    transform: translateY(-3px);
+}
+
+.categorie-tuile span {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+@media (max-width: 800px) {
+    .grille-categories {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

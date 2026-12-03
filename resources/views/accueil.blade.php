@@ -56,4 +56,53 @@
     </div>
 </section>
 
+@if ($premium->isNotEmpty())
+<section class="conteneur section-accueil">
+    <div class="section-entete">
+        <div>
+            <small class="texte-vert">LES PÉPITES DU MOMENT</small>
+            <h2>Annonces premium</h2>
+            <p class="texte-gris">Des équipements plébiscités par la communauté.</p>
+        </div>
+        <a href="{{ route('annonces.index') }}" class="lien-section">Voir toutes les annonces →</a>
+    </div>
+
+        <div class="grille-cartes">
+        @foreach ($premium as $annonce)
+            @include('partials.carte-annonce', ['annonce' => $annonce])
+        @endforeach
+    </div>
+</section>
+@endif
+
+@php
+    $images = [
+        'Tentes'               => 'camping1.jpg',
+        'Couchage'             => 'camping2.jpg',
+        'Cuisine'              => 'camping3.jpg',
+        'Mobilier'             => 'camping4.jpg',
+        'Caravaning'           => 'camping5.jpg',
+        'Randonnée et bivouac' => 'camping6.jpg',
+    ];
+@endphp
+
+<section class="conteneur section-accueil">
+    <div class="section-entete">
+        <div>
+            <small class="texte-vert">TROUVEZ VOTRE ÉQUIPEMENT</small>
+            <h2>Une catégorie pour chaque aventure</h2>
+        </div>
+    </div>
+
+    <div class="grille-categories">
+        @foreach ($categories->whereIn('nom', array_keys($images)) as $categorie)
+            <a href="{{ route('annonces.index', ['categorie' => $categorie->id]) }}"
+               class="categorie-tuile"
+               style="background-image: linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.65)), url('{{ asset('images/seed/' . $images[$categorie->nom]) }}');">
+                <strong>{{ $categorie->nom }}</strong>
+                <span>Découvrir →</span>
+            </a>
+        @endforeach
+    </div>
+</section>
 @endsection
