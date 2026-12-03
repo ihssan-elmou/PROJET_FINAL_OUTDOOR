@@ -50,4 +50,23 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('utilisateurs', 1);
         Notification::assertNothingSent();
     }
+    
+    public function test_inscription_refuse_sans_accepter_les_conditions(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/inscription', [
+            'nom' => 'Alaoui',
+            'prenom' => 'Sara',
+            'surnom' => 'sara_a',
+            'email' => 'sara@example.com',
+            'password' => 'motdepasse1',
+            'password_confirmation' => 'motdepasse1',
+            'type_compte' => 'client',
+        ]);
+
+        $response->assertSessionHasErrors('conditions');
+        $this->assertDatabaseCount('utilisateurs', 0);
+        Notification::assertNothingSent();
+    }
 }
