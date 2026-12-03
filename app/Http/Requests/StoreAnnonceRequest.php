@@ -33,9 +33,9 @@ class StoreAnnonceRequest extends FormRequest
             'livraison_possible' => ['nullable', 'boolean'],
             'frais_livraison'    => ['nullable', 'numeric', 'min:0'],
 
-            
+            // Photos : obligatoires à la création, facultatives à la modification
             'photos'             => [$creation ? 'required' : 'nullable', 'array', 'max:6'],
-            'photos.*'           => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   
+            'photos.*'           => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   // 2 Mo
         ];
     }
 
