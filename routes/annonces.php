@@ -5,7 +5,7 @@ use App\Http\Controllers\PartenaireController;
 use Illuminate\Support\Facades\Route;
 
 // Espace partenaire
-Route::middleware(['auth', 'partenaire'])->prefix('partenaire')->group(function () {
+Route::middleware(['auth', '2fa', 'partenaire'])->prefix('partenaire')->group(function () {
     Route::get('/tableau', [PartenaireController::class, 'tableau'])->name('partenaire.tableau');
 
     Route::get('/annonces/creer', [AnnonceController::class, 'create'])->name('annonces.create');
