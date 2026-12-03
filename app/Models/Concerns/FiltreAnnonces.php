@@ -71,4 +71,15 @@ trait FiltreAnnonces
     {
         return $actif ? $query->where('livraison_possible', true) : $query;
     }
+
+        /** Annonces qui ne sont pas premium en ce moment */
+    public function scopeNonPremium(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereNull('premium_debut')
+              ->orWhereNull('premium_fin')
+              ->orWhere('premium_debut', '>', today())
+              ->orWhere('premium_fin', '<', today());
+        });
+    }
 }

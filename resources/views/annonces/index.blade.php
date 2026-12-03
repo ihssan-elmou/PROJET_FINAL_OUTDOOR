@@ -90,6 +90,24 @@
                 </label>
             </div>
 
+
+
+@if ($annonces->isNotEmpty())
+    <div
+        id="carte-resultats"
+        class="carte-resultats"
+        data-annonces="{{ $annonces->getCollection()->filter(fn ($a) => $a->latitude !== null && $a->longitude !== null)->map(fn ($a) => [
+            'titre' => $a->titre,
+            'ville' => $a->ville,
+            'lat' => (float) $a->latitude,
+            'lng' => (float) $a->longitude,
+            'url' => route('annonces.show', $a),
+            'prix' => number_format($a->prix_jour, 2, '.', '')
+        ])->values()->toJson() }}"
+    ></div>
+@endif
+
+
             @if ($annonces->isEmpty())
                 <p class="aucun-resultat">Aucune annonce ne correspond à votre recherche.</p>
             @else
