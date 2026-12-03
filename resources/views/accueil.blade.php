@@ -39,12 +39,21 @@
     </div>
 </section>
 
-<div class="conteneur section-test">
+<section class="conteneur section-accueil">
+    <div class="section-entete">
+        <div>
+            <small class="texte-vert">PRÈS DE CHEZ VOUS</small>
+            <h2>Partez à l'aventure <span class="texte-vert">dès demain</span></h2>
+            <p class="texte-gris">Du matériel vérifié, des propriétaires passionnés.</p>
+        </div>
+        <a href="{{ route('annonces.index') }}" class="lien-section">Voir toutes les annonces →</a>
+    </div>
+
     <div class="grille-cartes">
-        @foreach ($recentes as $annonce)
+        @foreach ($recentes->take(3) as $annonce)
             @include('partials.carte-annonce', ['annonce' => $annonce])
         @endforeach
     </div>
-</div>
+</section>
 
 @endsection

@@ -960,3 +960,31 @@ main {
         font-size: 1.9rem;
     }
 }
+/* ===== Accueil : sections ===== */
+.section-accueil {
+    margin-top: 3rem;
+}
+
+.section-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-entete h2 {
+    margin: 0.2rem 0;
+    font-size: 1.6rem;
+}
+
+.section-entete p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.lien-section {
+    color: var(--vert);
+    font-weight: 600;
+    white-space: nowrap;
+}
