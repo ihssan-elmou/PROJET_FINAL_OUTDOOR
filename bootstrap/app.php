@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
           'partenaire' => \App\Http\Middleware\EstPartenaire::class,
           'admin'      => \App\Http\Middleware\EstAdmin::class,
     ]);
+    
+        $middleware->redirectGuestsTo(fn (Request $request) => route('connexion'));
+
 })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
