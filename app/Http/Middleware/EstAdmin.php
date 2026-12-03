@@ -15,6 +15,12 @@ class EstAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $utilisateur = $request->user();
+
+        if (! $utilisateur || ! $utilisateur->est_admin) {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         return $next($request);
     }
 }

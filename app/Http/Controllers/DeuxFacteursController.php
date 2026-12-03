@@ -38,6 +38,7 @@ class DeuxFacteursController extends Controller
 
         $request->session()->forget(['2fa_utilisateur_id', '2fa_remember']);
         $request->session()->regenerate();
+        $request->session()->put('2fa_verifie', true);
 
         return redirect()->intended('/');
     }
