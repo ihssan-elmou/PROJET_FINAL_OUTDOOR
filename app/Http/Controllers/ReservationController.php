@@ -8,6 +8,7 @@ use App\Notifications\DemandeReservation;
 use App\Notifications\ReservationConfirmee;
 use App\Services\ReservationService;
 use Illuminate\Support\Facades\Gate;
+use App\Notifications\ReservationRefusee;
 
 class ReservationController extends Controller
 {
@@ -69,15 +70,22 @@ try {
     }
 
     public function refuser(Reservation $reservation)
-    {
-        Gate::authorize('decider', $reservation);
-        try {
-            $this->service->refuser($reservation);
-        } catch (\DomainException $e) {
-            return back()->withErrors(['reservation' => $e->getMessage()]);
-        }
-        return back()->with('succes', 'Demande refusée.');
+{
+    Gate::authorize('decider', $reservation);
+    try {
+        $reservation = $this->service->refuser($reservation);
+    } catch (\DomainException $e) {
+        return back()->withErrors(['reservation' => $e->getMessage()]);
     }
+
+    try {
+        $reservation->client->notify(new ReservationRefusee($reservation));
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    return back()->with('succes', 'Demande refusée.');
+}
 
     public function annuler(Reservation $reservation)
 {
