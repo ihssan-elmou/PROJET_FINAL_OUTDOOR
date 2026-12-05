@@ -12,6 +12,12 @@ L.Icon.Default.mergeOptions({
     shadowUrl: markerShadow,
 });
 
+// Échappe le HTML : les titres viennent des partenaires, on ne doit jamais les injecter tels quels (XSS)
+const echapper = (texte) =>
+    String(texte).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+
 // ----- Menu mobile -----
 const burger = document.querySelector('.burger');
 const menu = document.querySelector('.menu');
@@ -21,6 +27,13 @@ if (burger && menu) {
         burger.setAttribute('aria-expanded', ouvert);
     });
 }
+
+// ----- Menu de l'avatar : se ferme quand on clique ailleurs -----
+document.addEventListener('click', (e) => {
+    document.querySelectorAll('.menu-avatar[open]').forEach((d) => {
+        if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+});
 
 const tuiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const attribution = '© OpenStreetMap';
@@ -53,50 +66,80 @@ if (carteFiche && carteFiche.dataset.lat) {
     L.circle(pos, { radius: 800, color: '#2f6b2f' }).addTo(carte);
 }
 
-// ----- Carte des résultats de recherche -----
-const carteResultats = document.getElementById('carte-resultats');
-if (carteResultats) {
+// ----- Carte d'annonces (résultats de recherche et accueil) -----
+// Lit le JSON de data-annonces et pose un marqueur par annonce géolocalisée.
+function afficherAnnonces(element) {
     let annonces = [];
-
     try {
-        annonces = JSON.parse(carteResultats.dataset.annonces || '[]');
+        annonces = JSON.parse(element.dataset.annonces || '[]');
     } catch (e) {
         annonces = [];
     }
 
-    const localisees = annonces.filter(
-        (a) => Number.isFinite(a.lat) && Number.isFinite(a.lng)
+    const localisees = annonces.filter((a) => Number.isFinite(a.lat) && Number.isFinite(a.lng));
+    if (!localisees.length) return null;
+
+    const carte = L.map(element).setView([localisees[0].lat, localisees[0].lng], 6);
+    L.tileLayer(tuiles, { attribution }).addTo(carte);
+
+    const marqueurs = localisees.map((a) =>
+        L.marker([a.lat, a.lng]).addTo(carte).bindPopup(`
+            <strong>${echapper(a.titre)}</strong><br>
+            ${echapper(a.ville)}<br>
+            ${echapper(a.prix)} MAD / jour<br>
+            <a href="${echapper(a.url)}">Voir l'annonce</a>
+        `)
     );
 
-    if (localisees.length) {
-        const carte = L.map(carteResultats).setView(
-            [localisees[0].lat, localisees[0].lng],
-            6
-        );
-
-        L.tileLayer(tuiles, { attribution }).addTo(carte);
-
-        const marqueurs = [];
-
-        localisees.forEach((a) => {
-            const marqueur = L.marker([a.lat, a.lng]).addTo(carte);
-
-            marqueur.bindPopup(`
-                <strong>${a.titre}</strong><br>
-                ${a.ville}<br>
-                ${a.prix} MAD / jour<br>
-                <a href="${a.url}">Voir l'annonce</a>
-            `);
-
-            marqueurs.push(marqueur);
-        });
-
-        if (marqueurs.length > 1) {
-            carte.fitBounds(
-                L.featureGroup(marqueurs).getBounds().pad(0.15)
-            );
-        }
-    } else {
-        carteResultats.hidden = true;
+    if (marqueurs.length > 1) {
+        carte.fitBounds(L.featureGroup(marqueurs).getBounds().pad(0.15));
     }
+    return carte;
 }
+
+// Page des résultats : la carte est affichée en permanence, cachée s'il n'y a rien à montrer
+const carteResultats = document.getElementById('carte-resultats');
+if (carteResultats && !afficherAnnonces(carteResultats)) {
+    carteResultats.hidden = true;
+}
+
+// ----- Accueil : bascule Mosaïque / Carte / Liste -----
+const bascule = document.querySelector('[data-bascule]');
+if (bascule) {
+    const grille = document.getElementById('vue-grille');
+    const zoneCarte = document.getElementById('vue-carte');
+    let carteAccueil = null;
+
+    bascule.querySelectorAll('button').forEach((bouton) => {
+        bouton.addEventListener('click', () => {
+            const vue = bouton.dataset.vue;
+
+            bascule.querySelectorAll('button').forEach((b) => b.classList.toggle('actif', b === bouton));
+
+            grille.hidden = vue === 'carte';
+            grille.classList.toggle('vue-liste', vue === 'liste');
+            zoneCarte.hidden = vue !== 'carte';
+
+            if (vue === 'carte') {
+                // Leaflet doit être créé quand la zone est visible, sinon sa taille est nulle
+                if (!carteAccueil) {
+                    carteAccueil = afficherAnnonces(zoneCarte);
+                    if (!carteAccueil) zoneCarte.textContent = "Aucune annonce n'est géolocalisée pour le moment.";
+                } else {
+                    carteAccueil.invalidateSize();
+                }
+            }
+        });
+    });
+}
+
+// ----- Bouton « œil » : afficher / masquer un mot de passe -----
+document.addEventListener('click', (e) => {
+    const oeil = e.target.closest('[data-oeil]');
+    if (!oeil) return;
+
+    const champ = document.getElementById(oeil.dataset.oeil);
+    const visible = champ.type === 'text';
+    champ.type = visible ? 'password' : 'text';
+    oeil.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
+});
