@@ -16,6 +16,13 @@
 <div class="conteneur">
     <h1>Mes réservations</h1>
 
+    @if (session('succes'))
+    <div class="alerte alerte-ok">{{ session('succes') }}</div>
+@endif
+@if ($errors->has('reservation'))
+    <div class="alerte alerte-ko">{{ $errors->first('reservation') }}</div>
+@endif
+
     @if ($reservations->isEmpty())
         <p class="aucun-resultat">Vous n'avez pas encore de réservation.
             <a href="{{ route('annonces.index') }}" class="texte-vert">Explorer les annonces</a></p>
@@ -33,6 +40,14 @@
                         <small class="texte-gris">{{ $r->annonce->ville }} · Total {{ number_format($r->prix_total, 2, ',', ' ') }} MAD</small>
                     </div>
                     <span class="badge-statut {{ $classe }}">{{ $texte }}</span>
+
+@if (in_array($r->statut->value, ['en_attente', 'confirmee']) && $r->date_debut->gt(today()))
+    <form method="POST" action="{{ route('reservations.annuler', $r) }}">
+        @csrf
+        <button type="submit" class="btn btn-contour"
+                onclick="return confirm('Annuler cette réservation ?')">Annuler</button>
+    </form>
+@endif
                 </article>
             @endforeach
         </div>

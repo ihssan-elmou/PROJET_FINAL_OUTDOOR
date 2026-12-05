@@ -125,15 +125,33 @@ public function refuser(Reservation $reservation): Reservation
 }
 
     /** R13 : le client annule sa réservation, avant son début. */
-    public function annuler(Reservation $reservation, Utilisateur $client): Reservation
-    {
-        if ($reservation->client_id !== $client->id) {
+public function annuler(Reservation $reservation, Utilisateur $client): Reservation
+{
+    return DB::transaction(function () use ($reservation, $client) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+
+        if ((int) $r->client_id !== (int) $client->id) {
             throw new \DomainException('Vous ne pouvez annuler que vos propres réservations.');
         }
-        if ($reservation->date_debut->lte(today())) {
+        if (! in_array($r->statut, [StatutReservation::EnAttente, StatutReservation::Confirmee], true)) {
+            throw new \DomainException('Cette réservation ne peut plus être annulée.');
+        }
+        if ($r->date_debut->lte(today())) {
             throw new \DomainException('Une réservation commencée ne peut plus être annulée.');
         }
-        $reservation->update(['statut' => StatutReservation::Annulee]);
-        return $reservation;
-    }
+
+        // R24 : tardive = confirmée et début dans moins de 48 h
+        $tardive = $r->statut === StatutReservation::Confirmee
+            && $r->date_debut->copy()->startOfDay()->lt(now()->addHours(48));
+
+        $r->update([
+            'statut'          => StatutReservation::Annulee,
+            'annulee_par'     => 'client',
+            'tardive'         => $tardive,
+            'date_annulation' => now(),
+        ]);
+
+        return $r;
+    });
+}
 }

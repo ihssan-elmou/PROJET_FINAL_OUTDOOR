@@ -6,21 +6,21 @@
 <div class="auth">
 
     <div class="auth-visuel"
-         style="background-image: linear-gradient(rgba(0,0,0,.30), rgba(0,0,0,.60)), url('{{ asset('images/montagne.jpg') }}');">
+         style="background-image: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.65)), url('{{ asset('images/montagne.jpg') }}');">
         <a href="{{ route('accueil') }}" class="auth-logo">OutDoor</a>
         <div class="auth-slogan">
-            <small>DES ÉCHAPPÉES PLUS SIMPLES</small>
+            <small>VOTRE PROCHAINE AVENTURE</small>
             <h2>La montagne n'attend que vous.</h2>
-            <p>Rejoignez une communauté qui partage plus que du matériel.</p>
+            <p>Rejoignez la communauté marocaine qui préfère partager plutôt qu'acheter.</p>
         </div>
     </div>
 
     <div class="auth-formulaire">
         <div class="auth-carte">
             <a href="{{ route('accueil') }}" class="auth-retour">← Retour à l'accueil</a>
-            <small class="texte-vert">HEUREUX DE VOUS REVOIR</small>
-            <h1>Connexion</h1>
-            <p class="texte-gris">Continuez votre prochaine aventure.</p>
+            <small class="surtitre">HEUREUX DE VOUS REVOIR</small>
+            <h1>Connectez-vous</h1>
+            <p class="texte-gris">Accédez à vos réservations et à vos échanges.</p>
 
             @include('partials.messages-flash')
 
@@ -28,27 +28,31 @@
                 @csrf
 
                 <div class="champ">
-                    <label for="email">Adresse email</label>
+                    <label for="email">Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}"
-                           placeholder="vous@exemple.fr" autocomplete="email" required autofocus>
+                           placeholder="sarah@email.ma" autocomplete="email" required autofocus>
                     @error('email')
                         <p class="erreur-champ">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="champ">
-                    <label for="password">Mot de passe</label>
-                    <input type="password" id="password" name="password"
-                           autocomplete="current-password" required>
-                    @error('password')
-                        <p class="erreur-champ">{{ $message }}</p>
-                    @enderror
-                </div>
+                @include('partials.champ-mot-de-passe', [
+                    'id' => 'password',
+                    'name' => 'password',
+                    'label' => 'Mot de passe',
+                    'autocomplete' => 'current-password',
+                ])
 
-                <label class="case">
-                    <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-                    Se souvenir de moi
-                </label>
+                <div class="auth-ligne">
+                    <label class="case">
+                        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                        Se souvenir de moi
+                    </label>
+
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+                    @endif
+                </div>
 
                 <button type="submit" class="btn btn-large">Se connecter →</button>
             </form>

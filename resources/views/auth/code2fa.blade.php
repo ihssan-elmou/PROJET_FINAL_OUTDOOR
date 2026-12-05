@@ -3,15 +3,27 @@
 @section('titre', 'Vérification | OutDoor')
 
 @section('plein-ecran')
+@php
+    // À l'inscription, l'utilisateur vient de saisir son email : on l'affiche pour qu'il vérifie.
+    $emailCode = auth()->user()?->email ?? session('email_2fa');
+@endphp
 <div class="auth-centre">
     <div class="auth-boite">
 
-        <a href="{{ route('accueil') }}" class="auth-logo-sombre">OutDoor</a>
-        <p class="texte-gris">Partagez, explorez, profitez !</p>
+        <div class="icone-verif">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+        </div>
 
-        <div class="icone-verif">✓</div>
+        <small class="auth-eyebrow">SÉCURITÉ DU COMPTE</small>
         <h1>Vérifiez votre identité</h1>
-        <p class="texte-gris">Nous avons envoyé un code à 6 chiffres à votre adresse email.</p>
+        <p class="texte-gris">
+            Nous avons envoyé un code à 6 chiffres à
+            @if ($emailCode)
+                <strong>{{ $emailCode }}</strong>.
+            @else
+                votre adresse email.
+            @endif
+        </p>
 
         @include('partials.messages-flash')
 
@@ -33,12 +45,17 @@
 
         <form method="POST" action="{{ route('2fa.renvoyer') }}" class="renvoi">
             @csrf
-            Vous n'avez rien reçu ?
             <button type="submit" id="btn-renvoyer" class="lien-bouton">Renvoyer le code</button>
-            <small id="compte"></small>
+            <span id="compte"></span>
         </form>
 
-        <p class="note-securite">Cette étape protège votre compte et vos réservations.</p>
+        {{-- Visible seulement quand Fatimazahrae aura créé la route (nom proposé : 2fa.modifier) --}}
+        @if (Route::has('2fa.modifier'))
+            <p class="lien-aide">
+                Vous n'avez pas accès à cet email ?
+                <a href="{{ route('2fa.modifier') }}">Modifier l'adresse</a>
+            </p>
+        @endif
     </div>
 </div>
 @endsection
@@ -72,18 +89,29 @@
 
     document.getElementById('form-code').addEventListener('submit', assembler);
 
+    // Minuteur du bouton « Renvoyer le code »
     const bouton = document.getElementById('btn-renvoyer');
-    let reste = 60;
     const compte = document.getElementById('compte');
+    let reste = 45;
+
+    function afficherReste() {
+        const m = String(Math.floor(reste / 60)).padStart(2, '0');
+        const s = String(reste % 60).padStart(2, '0');
+        compte.textContent = 'dans ' + m + ':' + s;
+    }
+
     bouton.disabled = true;
+    afficherReste();
+
     const minuteur = setInterval(() => {
         reste--;
-        compte.textContent = 'Nouveau code disponible dans 00:' + String(reste).padStart(2, '0');
         if (reste <= 0) {
             clearInterval(minuteur);
             bouton.disabled = false;
             compte.textContent = '';
+            return;
         }
+        afficherReste();
     }, 1000);
 </script>
 @endpush
