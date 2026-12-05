@@ -34,6 +34,10 @@ class DeuxFacteursController extends Controller
         if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'))) {
             return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
         }
+        if ($request->session()->get('2fa_type') === 'inscription' && ! $utilisateur->email_verifie_le) {
+            $utilisateur->email_verifie_le = now();
+            $utilisateur->save();
+        }
 
         Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
 
