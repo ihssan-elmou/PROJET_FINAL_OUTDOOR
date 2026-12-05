@@ -2,33 +2,36 @@
 
 namespace App\Models;
 
+use App\Enums\StatutAnnonce;
 use App\Models\Concerns\FiltreAnnonces;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Annonce extends Model
 {
     use HasFactory, FiltreAnnonces;
-    
+
     protected $table = 'annonces';
     public $timestamps = false;
 
+    protected $with = ['objet'];
+
     protected $fillable = [
-        'partenaire_id', 'categorie_id', 'titre', 'description', 'prix_jour',
+        'objet_id', 'titre', 'description', 'prix_jour',
         'ville', 'latitude', 'longitude', 'date_dispo', 'date_fin_dispo',
-        'capacite', 'saison', 'poids_kg', 'caution',
-        'livraison_possible', 'frais_livraison',
-        'premium_debut', 'premium_fin', 'archivee',
+        'caution', 'livraison_possible', 'frais_livraison',
+        'premium_debut', 'premium_fin', 'statut',
     ];
 
     protected $casts = [
         'prix_jour'          => 'decimal:2',
         'latitude'           => 'decimal:6',
         'longitude'          => 'decimal:6',
-        'poids_kg'           => 'decimal:2',
         'caution'            => 'decimal:2',
         'frais_livraison'    => 'decimal:2',
         'date_dispo'         => 'date',
@@ -36,24 +39,32 @@ class Annonce extends Model
         'premium_debut'      => 'date',
         'premium_fin'        => 'date',
         'livraison_possible' => 'boolean',
-        'archivee'           => 'boolean',
+        'statut'             => StatutAnnonce::class,
     ];
 
-    //  Relations 
+    // ---------- Relations ----------
 
-    public function partenaire(): BelongsTo
+    public function objet(): BelongsTo
     {
-        return $this->belongsTo(Utilisateur::class, 'partenaire_id');
+        return $this->belongsTo(Objet::class, 'objet_id');
     }
 
-    public function categorie(): BelongsTo
+
+    public function partenaire(): HasOneThrough
     {
-        return $this->belongsTo(Categorie::class, 'categorie_id');
+        return $this->hasOneThrough(Utilisateur::class, Objet::class, 'id', 'id', 'objet_id', 'proprietaire_id');
     }
 
-    public function photos(): HasMany
+    public function categorie(): HasOneThrough
     {
-        return $this->hasMany(Photo::class, 'annonce_id');
+        return $this->hasOneThrough(Categorie::class, Objet::class, 'id', 'id', 'objet_id', 'categorie_id');
+    }
+
+    public function photos(): HasManyThrough
+    {
+        return $this->hasManyThrough(Photo::class, Objet::class, 'id', 'objet_id', 'objet_id', 'id')
+            ->orderByDesc('photos.est_principale')
+            ->orderBy('photos.id');
     }
 
     public function reservations(): HasMany
@@ -71,6 +82,40 @@ class Annonce extends Model
         return $this->hasMany(Paiement::class, 'annonce_id');
     }
 
+    // ---------- Compatibilité : champs désormais portés par l'objet ----------
+
+    protected function partenaireId(): Attribute
+    {
+        return Attribute::get(fn () => $this->objet?->proprietaire_id);
+    }
+
+    protected function categorieId(): Attribute
+    {
+        return Attribute::get(fn () => $this->objet?->categorie_id);
+    }
+
+    protected function capacite(): Attribute
+    {
+        return Attribute::get(fn () => $this->objet?->capacite);
+    }
+
+    protected function poidsKg(): Attribute
+    {
+        return Attribute::get(fn () => $this->objet?->poids_kg);
+    }
+
+    protected function saison(): Attribute
+    {
+        return Attribute::get(fn () => $this->objet?->saison);
+    }
+
+    /** Archivée = annonce indisponible ou objet archivé */
+    protected function archivee(): Attribute
+    {
+        return Attribute::get(fn () => $this->statut === StatutAnnonce::Indisponible
+            || (bool) $this->objet?->archive);
+    }
+
     protected function estPremium(): Attribute
     {
         return Attribute::get(fn () => $this->premium_debut !== null
@@ -79,7 +124,6 @@ class Annonce extends Model
             && $this->premium_fin->gte(today()));
     }
 
-   
     protected function photoPrincipale(): Attribute
     {
         return Attribute::get(fn () => $this->photos->first());
