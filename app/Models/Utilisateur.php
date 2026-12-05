@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -12,9 +13,6 @@ class Utilisateur extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $table = 'utilisateurs';
-
-    
-
 
     
     protected $fillable = [
@@ -33,11 +31,21 @@ class Utilisateur extends Authenticatable
 
     // ---------- Relations ----------
 
-    /** Annonces déposées (rôle partenaire) */
-    public function annonces(): HasMany
+    
+    public function objets(): HasMany
     {
-        return $this->hasMany(Annonce::class, 'partenaire_id');
+    return $this->hasMany(Objet::class, 'proprietaire_id');
     }
+
+    public function annonces(): HasManyThrough
+   {
+    return $this->hasManyThrough(Annonce::class, Objet::class, 'proprietaire_id', 'objet_id');
+   }
+
+    public function appareilsConfiance(): HasMany
+   {
+    return $this->hasMany(AppareilConfiance::class, 'utilisateur_id');
+   }
 
     /** Réservations faites (rôle client) */
     public function reservations(): HasMany

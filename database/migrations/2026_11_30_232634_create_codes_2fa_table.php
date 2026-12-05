@@ -16,6 +16,7 @@ return new class extends Migration
         $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
         $table->string('code_hash', 255);
         $table->dateTime('expire_le');
+        $table->enum('type', ['inscription', 'connexion', 'partenaire'])->default('inscription');
         $table->boolean('utilise')->default(false);
         $table->unsignedTinyInteger('tentatives')->default(0);   // 5 maximum
         $table->timestamps();

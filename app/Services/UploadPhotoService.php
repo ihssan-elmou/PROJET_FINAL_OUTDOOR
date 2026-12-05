@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Annonce;
+use App\Models\Objet;
 use App\Models\Photo;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -11,20 +11,21 @@ class UploadPhotoService
 {
     private const DOSSIER = 'annonces';
 
-    /** Enregistre les fichiers et crée les lignes dans la table photos. */
-    public function store(Annonce $annonce, array $fichiers): void
+    public function store(Objet $objet, array $fichiers): void
     {
-        foreach ($fichiers as $fichier) {
-            $chemin = $fichier->store(self::DOSSIER, 'public');   
+        $aDejaPrincipale = $objet->photos()->where('est_principale', true)->exists();
+
+        foreach (array_values($fichiers) as $i => $fichier) {
+            $chemin = $fichier->store(self::DOSSIER, 'public');
 
             Photo::create([
-                'annonce_id' => $annonce->id,
-                'chemin'     => 'storage/' . $chemin,              
+                'objet_id' => $objet->id,
+                'chemin' => 'storage/' . $chemin,
+                'est_principale' => ! $aDejaPrincipale && $i === 0,
             ]);
         }
     }
 
-    
     public function delete(Photo $photo): void
     {
         if (Str::startsWith($photo->chemin, 'storage/' . self::DOSSIER . '/')) {

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Objet;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Photo;
@@ -149,40 +150,45 @@ class AnnonceSeeder extends Seeder
         foreach ($annonces as $idx => [$p, $catNom, $titre, $desc, $prix, $ville, $capacite, $saison, $poids,
                                $caution, $livraison, $frais, $premium]) {
 
-            [$lat, $lng] = self::VILLES[$ville];
+                [$lat, $lng] = self::VILLES[$ville];
 
-            $annonce = Annonce::factory()->create([
-                'partenaire_id'      => $partenaires[$p]->id,
-                'categorie_id'       => $cat[$catNom],
-                'titre'              => $titre,
-                'description'        => $desc,
-                'prix_jour'          => $prix,
-                'ville'              => $ville,
-                'latitude'           => $lat + mt_rand(-40, 40) / 10000,
-                'longitude'          => $lng + mt_rand(-40, 40) / 10000,
-                'date_dispo'         => $debut,
-                'date_fin_dispo'     => $debut->copy()->addMonths(6),
-                'capacite'           => $capacite,
-                'saison'             => $saison,
-                'poids_kg'           => $poids,
-                'caution'            => $caution,
-                'livraison_possible' => $livraison,
-                'frais_livraison'    => $frais,
-                'premium_debut'      => $premium ? $debut : null,
-                'premium_fin'        => $premium ? $debut->copy()->addDays(15) : null,
-                'archivee'           => false,
-            ]);
+      $objet = Objet::create([
+        'proprietaire_id' => $partenaires[$p]->id,
+        'categorie_id'    => $cat[$catNom],
+        'libelle'         => $titre,
+        'description'     => $desc,
+        'etat'            => 'bon',
+        'capacite'        => $capacite,
+        'saison'          => $saison,
+        'poids_kg'        => $poids,
+    ]);
 
-            // Photos de l'annonce n° $n : public/images/seed/{n}.jpg (photo principale),
-            // puis {n}-2.jpg et {n}-3.jpg si ces fichiers existent.
-            $n = $idx + 1;
-            Photo::create(['annonce_id' => $annonce->id, 'chemin' => "images/seed/{$n}.jpg"]);
+    Annonce::factory()->create([
+        'objet_id'           => $objet->id,
+        'titre'              => $titre,
+        'description'        => $desc,
+        'prix_jour'          => $prix,
+        'ville'              => $ville,
+        'latitude'           => $lat + mt_rand(-40, 40) / 10000,
+        'longitude'          => $lng + mt_rand(-40, 40) / 10000,
+        'date_dispo'         => $debut,
+        'date_fin_dispo'     => $debut->copy()->addMonths(6),
+        'caution'            => $caution,
+        'livraison_possible' => $livraison,
+        'frais_livraison'    => $frais,
+        'premium_debut'      => $premium ? $debut : null,
+        'premium_fin'        => $premium ? $debut->copy()->addDays(15) : null,
+        'statut'             => 'disponible',
+    ]);
 
-            foreach ([2, 3] as $k) {
-                if (file_exists(public_path("images/seed/{$n}-{$k}.jpg"))) {
-                    Photo::create(['annonce_id' => $annonce->id, 'chemin' => "images/seed/{$n}-{$k}.jpg"]);
-                }
-            }
-        }
+         $n = $idx + 1;
+          Photo::create(['objet_id' => $objet->id, 'chemin' => "images/seed/{$n}.jpg", 'est_principale' => true]);
+
+    foreach ([2, 3] as $k) {
+        if (file_exists(public_path("images/seed/{$n}-{$k}.jpg"))) {
+            Photo::create(['objet_id' => $objet->id, 'chemin' => "images/seed/{$n}-{$k}.jpg"]);
+          }
+       }
     }
+  }
 }

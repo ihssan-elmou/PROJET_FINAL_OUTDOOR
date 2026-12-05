@@ -14,11 +14,11 @@ class AnnoncePolicy
 
     public function update(Utilisateur $user, Annonce $annonce): bool
     {
-        return $user->id === $annonce->partenaire_id;
+        return (int) $user->id === (int) $annonce->objet->proprietaire_id;
     }
 
     public function delete(Utilisateur $user, Annonce $annonce): bool
     {
-        return $user->id === $annonce->partenaire_id;
+        return (int) $user->id === (int) $annonce->objet->proprietaire_id;
     }
 }

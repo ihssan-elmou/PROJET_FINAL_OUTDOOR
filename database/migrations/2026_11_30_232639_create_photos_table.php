@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('photos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('annonce_id')->constrained('annonces')->cascadeOnDelete();
+            $table->foreignId('objet_id')->constrained('objets')->cascadeOnDelete();
             $table->string('chemin', 255);
             $table->boolean('est_principale')->default(false);
         });

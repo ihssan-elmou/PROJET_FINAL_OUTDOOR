@@ -1,6 +1,7 @@
 <?php
 namespace Tests\Feature;
 
+use App\Models\Objet;
 use App\Exceptions\ChevauchementException;
 use App\Models\Annonce;
 use App\Models\Utilisateur;
@@ -13,15 +14,16 @@ class ReservationChevauchementTest extends TestCase
     use RefreshDatabase;
 
     private function annonce(Utilisateur $partenaire): Annonce
-    {
-        return Annonce::factory()->create([
-            'partenaire_id' => $partenaire->id,
-            'date_dispo'    => today(),
-            'date_fin_dispo'=> null,
-            'archivee'      => false,
-            'prix_jour'     => 100,
-        ]);
-    }
+{
+    $objet = Objet::factory()->create(['proprietaire_id' => $partenaire->id]);
+
+    return Annonce::factory()->create([
+        'objet_id'       => $objet->id,
+        'date_dispo'     => today(),
+        'date_fin_dispo' => null,
+        'prix_jour'      => 100,
+    ]);
+}
 
     private function dates(int $d, int $f): array
     {
