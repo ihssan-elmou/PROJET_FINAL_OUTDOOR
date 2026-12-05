@@ -22,7 +22,7 @@
             </article>
             <article class="partenaire-stat">
                 <span>Revenu du mois</span>
-                <strong>{{ number_format((float) $revenuMois, 0, ',', ' ') }} MAD</strong>
+                <strong>{{ number_format((float) $revenuMois, 0, ',', ' ') }} DH</strong>
                 <small>Réservations confirmées</small>
             </article>
             <article class="partenaire-stat">
@@ -51,7 +51,7 @@
                         <div class="partenaire-ligne-info">
                             <strong>{{ $r->annonce?->titre ?? 'Annonce indisponible' }}</strong>
                             <span>{{ $r->client?->surnom ?? 'Client' }} · {{ $r->date_debut->format('d/m/Y') }} au {{ $r->date_fin->format('d/m/Y') }}</span>
-                            <small>Total : {{ number_format((float) $r->prix_total, 2, ',', ' ') }} MAD</small>
+                            <small>Total : {{ number_format((float) $r->prix_total, 2, ',', ' ') }} DH</small>
                         </div>
                         <div class="partenaire-actions">
                             <form method="POST" action="{{ route('partenaire.reservations.confirmer', $r) }}">
@@ -140,7 +140,7 @@
                         <div class="partenaire-carte-corps">
                             <span class="partenaire-categorie">{{ $annonce->categorie?->nom ?? 'Sans catégorie' }} · {{ $annonce->ville }}</span>
                             <h3>{{ $annonce->titre }}</h3>
-                            <p class="partenaire-prix">{{ number_format((float) $annonce->prix_jour, 0, ',', ' ') }} MAD <span>/ jour</span></p>
+                            <p class="partenaire-prix">{{ number_format((float) $annonce->prix_jour, 0, ',', ' ') }} DH <span>/ jour</span></p>
                             <p class="partenaire-statut {{ $annonce->archivee ? 'archivee' : 'active' }}">{{ $annonce->archivee ? 'Archivée' : 'Active' }}</p>
                             <div class="partenaire-carte-actions">
                                 <a href="{{ route('annonces.edit', $annonce) }}" class="btn btn-contour">Modifier</a>

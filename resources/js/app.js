@@ -84,7 +84,7 @@ if (carteResultats) {
             marqueur.bindPopup(`
                 <strong>${a.titre}</strong><br>
                 ${a.ville}<br>
-                ${a.prix} MAD / jour<br>
+                ${a.prix} DH / jour<br>
                 <a href="${a.url}">Voir l'annonce</a>
             `);
 

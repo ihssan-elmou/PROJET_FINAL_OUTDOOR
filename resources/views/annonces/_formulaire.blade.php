@@ -37,12 +37,12 @@
 
 <div class="grille-formulaire">
     <div class="champ">
-        <label for="prix_jour">Prix par jour (MAD) *</label>
+        <label for="prix_jour">Prix par jour (DH) *</label>
         <input id="prix_jour" name="prix_jour" type="number"
                min="0.01" step="0.01" required value="{{ $val('prix_jour') }}">
     </div>
     <div class="champ">
-        <label for="caution">Caution (MAD)</label>
+        <label for="caution">Caution (DH)</label>
         <input id="caution" name="caution" type="number"
                min="0" step="0.01" value="{{ $val('caution', 0) }}">
     </div>
@@ -119,7 +119,7 @@
 </div>
 
 <div class="champ" id="bloc-frais" @unless ($val('livraison_possible', false)) hidden @endunless>
-    <label for="frais_livraison">Frais de livraison (MAD)</label>
+    <label for="frais_livraison">Frais de livraison (DH)</label>
     <input id="frais_livraison" name="frais_livraison"
            type="number" min="0" step="0.01"
            value="{{ $val('frais_livraison', 0) }}">

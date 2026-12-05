@@ -12,6 +12,9 @@
             </div>
 
             <div class="partenaire-entete-droite">
+                <a href="{{ route('accueil') }}" class="lien-section">Accueil public →</a>
+                <a href="{{ route('reservations.index') }}" class="lien-section">Espace client →</a>
+
                 @unless (request()->routeIs('annonces.create'))
                     <a href="{{ route('annonces.create') }}" class="btn partenaire-ajouter">+ Ajouter une annonce</a>
                 @endunless

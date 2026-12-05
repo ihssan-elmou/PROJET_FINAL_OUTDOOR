@@ -57,7 +57,7 @@
                 <div><strong>{{ $annonce->capacite ?? '—' }}</strong><span>Personnes</span></div>
                 <div><strong>{{ $annonce->poids_kg ? $annonce->poids_kg . ' kg' : '—' }}</strong><span>Poids</span></div>
                 <div><strong>{{ $nomsSaison[$saison] ?? '—' }}</strong><span>Saison</span></div>
-                <div><strong>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD</strong><span>Caution</span></div>
+                <div><strong>{{ number_format($annonce->caution, 0, ',', ' ') }} DH</strong><span>Caution</span></div>
             </div>
 
             <section class="fiche-bloc">
@@ -89,7 +89,7 @@
         </div>
 
         <aside class="reservation-bloc">
-            <p class="prix-jour"><strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} MAD</strong> / jour</p>
+            <p class="prix-jour"><strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} DH</strong> / jour</p>
 
             <form id="form-reservation" method="GET" action="{{ route('reservations.create', $annonce) }}"
                   data-prix="{{ $annonce->prix_jour }}"
@@ -109,7 +109,7 @@
                     <select id="mode_recuperation" name="mode_recuperation">
                         <option value="retrait">Retrait chez le propriétaire</option>
                         @if ($annonce->livraison_possible)
-                            <option value="livraison">Livraison (+ {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} MAD)</option>
+                            <option value="livraison">Livraison (+ {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} DH)</option>
                         @endif
                     </select>
                 </div>
@@ -118,7 +118,7 @@
                     <span id="detail-prix">Choisissez vos dates</span><br>
                     <strong>Total estimé : <span id="total-prix">—</span></strong>
                 </p>
-                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} MAD (non débitée)</small>
+                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} DH (non débitée)</small>
 
                 <button type="submit" class="btn btn-large">Réserver maintenant</button>
             </form>
@@ -164,8 +164,8 @@
 
         const jours = Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000) + 1;
         const livraison = mode.value === 'livraison' ? frais : 0;
-        detail.textContent = prixJour + ' MAD × ' + jours + ' jour(s)';
-        total.textContent = (prixJour * jours + livraison) + ' MAD';
+        detail.textContent = prixJour + ' DH × ' + jours + ' jour(s)';
+        total.textContent = (prixJour * jours + livraison) + ' DH';
     }
 
     debut.addEventListener('change', mettreAJour);

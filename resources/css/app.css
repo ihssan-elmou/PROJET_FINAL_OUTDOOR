@@ -1,13 +1,14 @@
 /* ===== 1. Variables : les couleurs définies une seule fois ===== */
 :root {
     --vert: #2f6b2f;
+    --vert-fonce: #1f4d2b;
     --vert-clair: #e6f2e6;
     --rouge-clair: #fbe9e9;
     --rouge: #a12626;
     --texte: #1f2933;
     --gris: #6b7280;
     --bordure: #e5e7eb;
-    --fond: #f8f7f4;
+    --fond: #f5f2eb;
 }
 
 /* ===== 2. Base de la page ===== */
@@ -20,7 +21,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: system-ui, sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
     color: var(--texte);
     background: var(--fond);
 }
@@ -1338,4 +1339,177 @@ button.btn { font: inherit; font-weight: 600; }
 
 @media (max-width: 760px) {
     .partenaire-entete-droite { width: 100%; justify-content: space-between; }
+}
+
+.entete-gauche {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pastille-espace {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--vert-clair);
+    color: var(--vert);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+/* ===== Réservation : "Finalisez votre séjour" ===== */
+.reservation-conteneur { max-width: 1040px; }
+
+.lien-retour {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--vert);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.surtitre {
+    color: var(--vert);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.reservation-titre { text-align: center; margin-bottom: 1.5rem; }
+.reservation-titre h1 { margin: .4rem 0 0; font-size: 2.4rem; font-weight: 500; }
+
+.etapes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+}
+.etape {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--gris);
+    font-size: .8rem;
+    font-weight: 600;
+}
+.etape + .etape::before {
+    content: "";
+    width: 70px;
+    height: 1px;
+    margin: 0 .8rem;
+    background: var(--bordure);
+}
+.etape span {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--bordure);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    font-size: .75rem;
+}
+.etape.actif { color: var(--vert-fonce); }
+.etape.actif span { background: var(--vert); border-color: var(--vert); color: #fff; }
+.etape.fait span { background: var(--vert-clair); border-color: var(--vert); color: var(--vert); }
+
+.reservation-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.reservation-carte,
+.reservation-resume {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.reservation-carte h2 { margin: 0 0 .3rem; font-size: 1.5rem; font-weight: 500; }
+.reservation-carte .champs-2 { margin-top: 1rem; }
+.reservation-carte textarea {
+    width: 100%;
+    padding: .6rem .7rem;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.erreur-formulaire {
+    margin-bottom: 1rem;
+    padding: .7rem 1rem;
+    border-radius: 8px;
+    background: var(--rouge-clair);
+    color: var(--rouge);
+    font-size: .85rem;
+}
+.erreur-formulaire p { margin: 0; }
+
+.choix-recup {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem;
+    margin: 1.2rem 0;
+}
+.choix-carte {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .9rem;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.choix-carte:has(input:checked) { border-color: var(--vert); background: var(--fond); }
+.choix-carte span { display: flex; flex-direction: column; gap: .15rem; }
+.choix-carte small { color: var(--gris); font-size: .75rem; }
+.choix-carte.desactive { opacity: .5; cursor: not-allowed; }
+
+.reservation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--bordure);
+}
+.btn-auto { width: auto; margin-top: 0; padding: .7rem 1.6rem; }
+
+.reservation-resume h3 { margin: .5rem 0 1rem; font-size: 1.1rem; font-weight: 500; }
+.resume-proprio {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .8rem 0;
+    margin-bottom: .8rem;
+    border-top: 1px solid var(--bordure);
+    border-bottom: 1px solid var(--bordure);
+    font-size: .85rem;
+}
+.resume-proprio .avatar { width: 34px; height: 34px; background: var(--vert-fonce); color: #fff; font-size: .85rem; }
+.resume-ligne { display: flex; justify-content: space-between; margin: .4rem 0; font-size: .85rem; }
+.protection {
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    border-radius: 10px;
+    background: var(--fond);
+    font-size: .8rem;
+}
+
+.recap { margin: 1.2rem 0; }
+.recap div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--bordure); font-size: .9rem; }
+.recap dt { color: var(--gris); }
+.recap dd { margin: 0; text-align: right; font-weight: 600; }
+
+@media (max-width: 800px) {
+    .reservation-grille { grid-template-columns: 1fr; }
+    .choix-recup { grid-template-columns: 1fr; }
+    .reservation-titre h1 { font-size: 1.8rem; }
+    .etape + .etape::before { width: 24px; }
 }
