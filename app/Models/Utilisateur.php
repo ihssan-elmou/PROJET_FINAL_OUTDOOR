@@ -33,11 +33,16 @@ class Utilisateur extends Authenticatable
 
     // ---------- Relations ----------
 
-    /** Annonces déposées (rôle partenaire) */
+    
     public function annonces(): HasMany
     {
         return $this->hasMany(Annonce::class, 'partenaire_id');
     }
+
+    public function appareilsConfiance(): HasMany
+   {
+    return $this->hasMany(AppareilConfiance::class, 'utilisateur_id');
+   }
 
     /** Réservations faites (rôle client) */
     public function reservations(): HasMany

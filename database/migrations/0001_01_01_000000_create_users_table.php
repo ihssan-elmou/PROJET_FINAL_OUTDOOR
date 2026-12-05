@@ -18,8 +18,10 @@ return new class extends Migration
             $table->string('telephone', 20)->nullable();
             $table->string('adresse')->nullable();
             $table->string('ville', 60)->nullable();
-            $table->boolean('est_partenaire')->default(false);
-            $table->boolean('est_admin')->default(false);
+            $table->enum('statut', ['actif', 'suspendu'])->default('actif');
+            $table->timestamp('email_verifie_le')->nullable();
+             $table->boolean('est_partenaire')->default(false);
+           $table->boolean('est_admin')->default(false);
             $table->timestamp('date_inscription')->useCurrent();
             $table->rememberToken();
             $table->timestamps();
