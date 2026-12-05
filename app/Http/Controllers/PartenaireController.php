@@ -19,15 +19,17 @@ class PartenaireController extends Controller
             $section = 'tableau';
         }
 
-        $annonces = Annonce::where('partenaire_id', $id)
+        
+        $deMoi = fn ($query) => $query->where('proprietaire_id', $id);
+
+        $annonces = Annonce::whereHas('objet', $deMoi)
             ->with(['categorie', 'photos'])
             ->orderByDesc('id')
             ->paginate(9)
             ->withQueryString();
 
-        $reservationsDuPartenaire = Reservation::whereHas(
-            'annonce', fn ($query) => $query->where('partenaire_id', $id)
-        );
+        
+        $reservationsDuPartenaire = Reservation::whereHas('annonce.objet', $deMoi);
 
         $demandes = (clone $reservationsDuPartenaire)
             ->enAttente()
@@ -39,14 +41,17 @@ class PartenaireController extends Controller
             ->where('statut', StatutReservation::Confirmee->value)
             ->count();
 
-        $nbAnnoncesActives = Annonce::where('partenaire_id', $id)
-            ->where('archivee', false)
+        
+        $nbAnnoncesActives = Annonce::actives()
+            ->whereHas('objet', $deMoi)
             ->count();
 
+        
         $noteMoyenne = DB::table('evaluations')
             ->join('reservations', 'evaluations.reservation_id', '=', 'reservations.id')
             ->join('annonces', 'reservations.annonce_id', '=', 'annonces.id')
-            ->where('annonces.partenaire_id', $id)
+            ->join('objets', 'annonces.objet_id', '=', 'objets.id')
+            ->where('objets.proprietaire_id', $id)
             ->where('evaluations.cible', 'partenaire')
             ->where('evaluations.visible', true)
             ->avg('evaluations.note');
@@ -54,7 +59,8 @@ class PartenaireController extends Controller
         $nbAvis = DB::table('evaluations')
             ->join('reservations', 'evaluations.reservation_id', '=', 'reservations.id')
             ->join('annonces', 'reservations.annonce_id', '=', 'annonces.id')
-            ->where('annonces.partenaire_id', $id)
+            ->join('objets', 'annonces.objet_id', '=', 'objets.id')
+            ->where('objets.proprietaire_id', $id)
             ->where('evaluations.cible', 'partenaire')
             ->where('evaluations.visible', true)
             ->count();
@@ -79,16 +85,8 @@ class PartenaireController extends Controller
             ->get();
 
         return view('partenaire.tableau', compact(
-            'section',
-            'annonces',
-            'demandes',
-            'nbConfirmees',
-            'nbAnnoncesActives',
-            'revenuMois',
-            'noteMoyenne',
-            'nbAvis',
-            'prochainesReservations',
-            'activiteRecente'
+            'section', 'annonces', 'demandes', 'nbConfirmees', 'nbAnnoncesActives',
+            'revenuMois', 'noteMoyenne', 'nbAvis', 'prochainesReservations', 'activiteRecente'
         ));
     }
 }
