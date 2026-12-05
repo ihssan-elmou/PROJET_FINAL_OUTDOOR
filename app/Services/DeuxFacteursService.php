@@ -11,11 +11,11 @@ class DeuxFacteursService
 
     public const MAX_TENTATIVES = 5;
     
-    public function envoyer(Utilisateur $utilisateur): void
+    public function envoyer(Utilisateur $utilisateur, string $type = 'connexion'): void
     {
         $code = $this->generer($utilisateur);
 
-        $utilisateur->notify(new CodeDeuxFacteurs($code));
+        $utilisateur->notify(new CodeDeuxFacteurs($code, $type));
     }
         
     public function generer(Utilisateur $utilisateur): string
