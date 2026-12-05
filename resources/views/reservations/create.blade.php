@@ -77,7 +77,7 @@
                             <strong>Livraison</strong>
                             <small>
                                 @if ($livraisonPossible)
-                                    {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} DH · à votre adresse
+                                    {{ number_format($annonce->frais_livraison, 0, ',', ' ') }} MAD · à votre adresse
                                 @else
                                     Non disponible pour cette annonce
                                 @endif
@@ -114,7 +114,7 @@
                     <div><dt>Récupération</dt><dd id="recap-mode">—</dd></div>
                     <div><dt>Total estimé</dt><dd id="recap-total">—</dd></div>
                     <div><dt>Caution</dt>
-                        <dd>{{ number_format($annonce->caution, 0, ',', ' ') }} DH, convenue avec le propriétaire à la remise du matériel</dd></div>
+                        <dd>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD, convenue avec le propriétaire à la remise du matériel</dd></div>
                 </dl>
 
                 <label class="case">
@@ -193,11 +193,11 @@
 
         total = jours ? prix * jours + (livraison ? frais : 0) : 0;
         document.getElementById('resume-duree').textContent = jours ? jours + (jours > 1 ? ' jours' : ' jour') : '—';
-        document.getElementById('resume-total').textContent = jours ? total + ' DH' : '—';
+        document.getElementById('resume-total').textContent = jours ? total + ' MAD' : '—';
 
         const ligne = document.getElementById('resume-livraison');
         ligne.hidden = !(livraison && jours);
-        ligne.innerHTML = '<span>Dont livraison</span><strong>' + frais + ' DH</strong>';
+        ligne.innerHTML = '<span>Dont livraison</span><strong>' + frais + ' MAD</strong>';
     }
 
     function etape1Valide() {
@@ -222,7 +222,7 @@
         if (!etape1Valide()) return;
         document.getElementById('recap-dates').textContent = debut.value + ' → ' + fin.value + ' (' + jours + (jours > 1 ? ' jours' : ' jour') + ')';
         document.getElementById('recap-mode').textContent = modeChoisi() === 'livraison' ? 'Livraison à ' + adresse.value : 'Retrait sur place';
-        document.getElementById('recap-total').textContent = total + ' DH';
+        document.getElementById('recap-total').textContent = total + ' MAD';
         afficherEtape(2);
     });
 

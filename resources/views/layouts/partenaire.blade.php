@@ -1,37 +1,28 @@
 @extends('layouts.app')
 
 @section('plein-ecran')
-<div class="espace-partenaire">
-    @include('partenaire._menu')
+<div class="ep">
+    <header class="ep-haut">
+        <div class="ep-marque">
+            <a href="{{ route('accueil') }}" class="ep-logo">OutDoor</a>
+            <span class="ep-pastille">ESPACE PARTENAIRE</span>
+        </div>
 
-    <div class="partenaire-contenu">
-        <header class="partenaire-entete">
-            <div>
-                <span class="partenaire-surtitre">ESPACE PARTENAIRE</span>
-                <h1>Bonjour {{ auth()->user()->prenom }} !</h1>
-            </div>
+        <a href="{{ route('accueil') }}" class="ep-public">Accueil public →</a>
 
-            <div class="partenaire-entete-droite">
-                <a href="{{ route('accueil') }}" class="lien-section">Accueil public →</a>
-                <a href="{{ route('reservations.index') }}" class="lien-section">Espace client →</a>
+        <div class="ep-droite">
+            @include('partials.menu-avatar', ['espace' => 'partenaire'])
+        </div>
+    </header>
 
-                @unless (request()->routeIs('annonces.create'))
-                    <a href="{{ route('annonces.create') }}" class="btn partenaire-ajouter">+ Ajouter une annonce</a>
-                @endunless
+    <div class="ep-corps">
+        @include('partials.sidebar-partenaire')
 
-                <div class="partenaire-profil">
-                    <span class="avatar">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->prenom, 0, 1)) }}</span>
-                    <div>
-                        <strong>{{ auth()->user()->prenom }}</strong>
-                        <small>Partenaire</small>
-                    </div>
-                </div>
-            </div>
-        </header>
+        <div class="ep-contenu">
+            @include('partials.messages-flash')
 
-        @include('partials.messages-flash')
-
-        @yield('partenaire')
+            @yield('partenaire')
+        </div>
     </div>
 </div>
 @endsection
