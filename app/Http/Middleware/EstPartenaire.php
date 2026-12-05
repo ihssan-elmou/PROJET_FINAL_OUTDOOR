@@ -19,7 +19,7 @@ class EstPartenaire
         if (! $utilisateur || ! $utilisateur->est_partenaire) {
              abort(403, 'Accès réservé aux partenaires.');
         }
-         return $next($request);
+        return $next($request);
 
     }
 }

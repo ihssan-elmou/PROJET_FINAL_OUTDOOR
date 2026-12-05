@@ -40,8 +40,9 @@ class InscriptionController extends Controller
             'ville'          => $donnees['ville'] ?? null,
             'est_partenaire' => $donnees['type_compte'] === 'partenaire',
         ]);
-            $deuxFacteurs->envoyer($utilisateur);
+            $deuxFacteurs->envoyer($utilisateur, 'inscription');
             $request->session()->put('2fa_utilisateur_id', $utilisateur->id);
+            $request->session()->put('2fa_type', 'inscription');
 
             return redirect()->route('2fa.afficher')
             ->with('status', 'Un code de vérification vous a été envoyé par email.');

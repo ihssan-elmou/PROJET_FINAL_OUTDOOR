@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Utilisateur;
 use Illuminate\Support\Facades\Hash;
 use App\Services\DeuxFacteursService;
+use App\Services\AppareilConfianceService;
 use Illuminate\Support\Facades\Auth;
 
 class ConnexionController extends Controller{
@@ -15,7 +16,7 @@ class ConnexionController extends Controller{
         return view('auth.connexion');
     }
     
-    public function store(Request $request, DeuxFacteursService $deuxFacteurs)
+    public function store(Request $request, DeuxFacteursService $deuxFacteurs, AppareilConfianceService $appareils)
     {
         $identifiants = $request->validate([
             'email'    => ['required', 'email'],
@@ -29,10 +30,26 @@ class ConnexionController extends Controller{
                 ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
                 ->onlyInput('email');
         }
-                $deuxFacteurs->envoyer($utilisateur);
+        $jeton = $request->cookie(AppareilConfianceService::NOM_COOKIE);
+
+        if ($appareils->reconnu($utilisateur, $jeton)) {
+            Auth::login($utilisateur, $request->boolean('remember'));
+
+            $request->session()->forget(['2fa_utilisateur_id', '2fa_remember', '2fa_type']);
+            $request->session()->regenerate();
+            $request->session()->put('2fa_verifie', true);
+
+            if ($utilisateur->est_partenaire) {
+                return redirect()->intended(route('partenaire.tableau'));
+            }
+
+            return redirect()->intended('/');
+        }
+        $deuxFacteurs->envoyer($utilisateur, 'connexion');
 
         $request->session()->put('2fa_utilisateur_id', $utilisateur->id);
         $request->session()->put('2fa_remember', $request->boolean('remember'));
+        $request->session()->put('2fa_type', 'connexion');
 
         return redirect()->route('2fa.afficher')
         ->with('status', 'Un code de vérification vous a été envoyé par email.');
