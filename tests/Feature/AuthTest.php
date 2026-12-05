@@ -269,5 +269,19 @@ class AuthTest extends TestCase
         Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
         $this->assertGuest();
     }
+    
+    public function test_activation_partenaire_avec_bon_code(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'partenaire');
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $code]);
+
+        $response->assertRedirect(route('loueur.succes'));
+        $this->assertTrue((bool) $utilisateur->fresh()->est_partenaire);
+    }
 }
 
