@@ -20,7 +20,10 @@ class DeuxFacteursService
         
     public function generer(Utilisateur $utilisateur, string $type = 'connexion'): string
     {
-        $utilisateur->codes2fa()->update(['utilise' => true]);
+       $utilisateur->codes2fa()
+       ->where('type', $type)
+       ->where('utilise', false)
+       ->update(['utilise' => true]);
 
         $code = (string) random_int(100000, 999999);
 
@@ -35,12 +38,13 @@ class DeuxFacteursService
         return $code;
     }
 
-    public function verifier(Utilisateur $utilisateur, string $code): bool
+    public function verifier(Utilisateur $utilisateur, string $code, string $type): bool
     {
-        $code2fa = $utilisateur->codes2fa()
-            ->where('utilise', false)
-            ->latest('id')
-            ->first();
+       $code2fa = $utilisateur->codes2fa()
+       ->where('type', $type)
+       ->where('utilise', false)
+       ->latest('id')
+       ->first();
 
         if (! $code2fa || now()->greaterThan($code2fa->expire_le)) {
             return false;

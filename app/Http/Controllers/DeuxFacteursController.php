@@ -32,7 +32,9 @@ class DeuxFacteursController extends Controller
             return redirect()->route('connexion');
         }
 
-        if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'))) {
+        $type = $request->session()->get('2fa_type', 'connexion');
+
+        if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'), $type)) {
             return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
         }
         if ($request->session()->get('2fa_type') === 'inscription' && ! $utilisateur->email_verifie_le) {

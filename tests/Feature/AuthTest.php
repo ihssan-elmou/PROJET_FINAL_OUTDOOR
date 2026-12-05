@@ -332,5 +332,30 @@ class AuthTest extends TestCase
         Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
         $this->assertGuest();
     }
+     public function test_activation_partenaire_avec_code_d_un_autre_type_est_refusee(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'connexion');
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $code]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertFalse((bool) $utilisateur->fresh()->est_partenaire);
+    }
+    public function test_2fa_case_decochee_n_enregistre_pas_l_appareil(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => $code]);
+
+        $response->assertCookieMissing(AppareilConfianceService::NOM_COOKIE);
+        $this->assertDatabaseMissing('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
+        $this->assertAuthenticatedAs($utilisateur);
+    }
 }
 

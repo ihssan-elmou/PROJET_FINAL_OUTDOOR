@@ -47,7 +47,7 @@ class DevenirLoueurController extends Controller
 
         $utilisateur = $request->user();
 
-        if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'))) {
+        if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'), 'partenaire')) {
             return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
         }
 
