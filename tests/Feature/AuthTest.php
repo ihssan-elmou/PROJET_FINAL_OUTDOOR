@@ -298,5 +298,20 @@ class AuthTest extends TestCase
         $response->assertSessionHasErrors('code');
         $this->assertFalse((bool) $utilisateur->fresh()->est_partenaire);
     }
+    
+    public function test_2fa_case_cochee_enregistre_l_appareil(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), [
+                'code' => $code,
+                'appareil_confiance' => '1',
+            ]);
+
+        $response->assertCookie(AppareilConfianceService::NOM_COOKIE);
+        $this->assertDatabaseHas('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
+    }
 }
 
