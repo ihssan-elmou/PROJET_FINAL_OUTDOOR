@@ -9,6 +9,7 @@ use App\Notifications\ReservationConfirmee;
 use App\Services\ReservationService;
 use Illuminate\Support\Facades\Gate;
 use App\Notifications\ReservationRefusee;
+use App\Notifications\InfosClientPartenaire;
 
 class ReservationController extends Controller
 {
@@ -63,6 +64,12 @@ try {
         try {
     $reservation->client->notify(new ReservationConfirmee($reservation));
             } catch (\Throwable $e) {
+    report($e);
+}
+
+try {
+    $reservation->annonce->partenaire->notify(new InfosClientPartenaire($reservation));
+} catch (\Throwable $e) {
     report($e);
 }
 
