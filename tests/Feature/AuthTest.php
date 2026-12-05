@@ -252,5 +252,22 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($utilisateur);
         Notification::assertNothingSent();
     }
+    
+    public function test_connexion_appareil_inconnu_demande_un_code(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, 'mauvais-jeton')
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect(route('2fa.afficher'));
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
+    }
 }
 
