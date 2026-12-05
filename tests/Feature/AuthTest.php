@@ -219,4 +219,19 @@ class AuthTest extends TestCase
         $response->assertSessionHas('2fa_type', 'inscription');
         $this->assertDatabaseHas('codes_2fa', ['type' => 'inscription']);
     }
+    
+    public function test_2fa_inscription_remplit_email_verifie_le(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['email_verifie_le' => null])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'inscription');
+
+        $this->withSession([
+            '2fa_utilisateur_id' => $utilisateur->id,
+            '2fa_type' => 'inscription',
+        ])->post(route('2fa.verifier'), ['code' => $code]);
+
+        $this->assertNotNull($utilisateur->fresh()->email_verifie_le);
+    }
 }
+
