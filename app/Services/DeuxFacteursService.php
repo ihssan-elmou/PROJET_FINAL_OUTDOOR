@@ -11,22 +11,26 @@ class DeuxFacteursService
 
     public const MAX_TENTATIVES = 5;
     
-    public function envoyer(Utilisateur $utilisateur): void
+    public function envoyer(Utilisateur $utilisateur, string $type = 'connexion'): void
     {
-        $code = $this->generer($utilisateur);
+            $code = $this->generer($utilisateur, $type);
 
-        $utilisateur->notify(new CodeDeuxFacteurs($code));
+        $utilisateur->notify(new CodeDeuxFacteurs($code, $type));
     }
         
-    public function generer(Utilisateur $utilisateur): string
+    public function generer(Utilisateur $utilisateur, string $type = 'connexion'): string
     {
-        $utilisateur->codes2fa()->update(['utilise' => true]);
+       $utilisateur->codes2fa()
+       ->where('type', $type)
+       ->where('utilise', false)
+       ->update(['utilise' => true]);
 
         $code = (string) random_int(100000, 999999);
 
         $utilisateur->codes2fa()->create([
             'code_hash' => Hash::make($code),
             'expire_le' => now()->addMinutes(self::DUREE_MINUTES),
+            'type' => $type,
             'utilise' => false,
             'tentatives' => 0,
         ]);
@@ -34,12 +38,13 @@ class DeuxFacteursService
         return $code;
     }
 
-    public function verifier(Utilisateur $utilisateur, string $code): bool
+    public function verifier(Utilisateur $utilisateur, string $code, string $type): bool
     {
-        $code2fa = $utilisateur->codes2fa()
-            ->where('utilise', false)
-            ->latest('id')
-            ->first();
+       $code2fa = $utilisateur->codes2fa()
+       ->where('type', $type)
+       ->where('utilise', false)
+       ->latest('id')
+       ->first();
 
         if (! $code2fa || now()->greaterThan($code2fa->expire_le)) {
             return false;

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Utilisateur;
 use App\Notifications\CodeDeuxFacteurs;
+use App\Services\AppareilConfianceService;
 use App\Services\DeuxFacteursService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -200,4 +201,161 @@ class AuthTest extends TestCase
         $response->assertSessionHasErrors('code');
         $this->assertGuest();
     }
+    
+    public function test_inscription_enregistre_un_code_de_type_inscription(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/inscription', [
+            'nom' => 'Alaoui',
+            'prenom' => 'Sara',
+            'surnom' => 'sara_a',
+            'email' => 'sara@example.com',
+            'password' => 'motdepasse1',
+            'password_confirmation' => 'motdepasse1',
+            'type_compte' => 'client',
+            'conditions' => '1',
+        ]);
+
+        $response->assertSessionHas('2fa_type', 'inscription');
+        $this->assertDatabaseHas('codes_2fa', ['type' => 'inscription']);
+    }
+    
+    public function test_2fa_inscription_remplit_email_verifie_le(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['email_verifie_le' => null])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'inscription');
+
+        $this->withSession([
+            '2fa_utilisateur_id' => $utilisateur->id,
+            '2fa_type' => 'inscription',
+        ])->post(route('2fa.verifier'), ['code' => $code]);
+
+        $this->assertNotNull($utilisateur->fresh()->email_verifie_le);
+    }
+    
+    public function test_connexion_appareil_reconnu_entre_directement(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        $jeton = app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, $jeton)
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect('/');
+        $response->assertSessionHas('2fa_verifie', true);
+        $this->assertAuthenticatedAs($utilisateur);
+        Notification::assertNothingSent();
+    }
+    
+    public function test_connexion_appareil_inconnu_demande_un_code(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, 'mauvais-jeton')
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect(route('2fa.afficher'));
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
+    }
+    
+    public function test_activation_partenaire_avec_bon_code(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'partenaire');
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $code]);
+
+        $response->assertRedirect(route('loueur.succes'));
+        $this->assertTrue((bool) $utilisateur->fresh()->est_partenaire);
+    }
+    
+    public function test_activation_partenaire_avec_mauvais_code(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'partenaire');
+        $mauvaisCode = $code === '000000' ? '111111' : '000000';
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $mauvaisCode]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertFalse((bool) $utilisateur->fresh()->est_partenaire);
+    }
+    
+    public function test_2fa_case_cochee_enregistre_l_appareil(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), [
+                'code' => $code,
+                'appareil_confiance' => '1',
+            ]);
+
+        $response->assertCookie(AppareilConfianceService::NOM_COOKIE);
+        $this->assertDatabaseHas('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
+    }
+    
+    public function test_connexion_appareil_expire_demande_un_code(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        $jeton = app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $this->travel(31)->days();
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, $jeton)
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect(route('2fa.afficher'));
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
+    }
+     public function test_activation_partenaire_avec_code_d_un_autre_type_est_refusee(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'connexion');
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $code]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertFalse((bool) $utilisateur->fresh()->est_partenaire);
+    }
+    public function test_2fa_case_decochee_n_enregistre_pas_l_appareil(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $response = $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => $code]);
+
+        $response->assertCookieMissing(AppareilConfianceService::NOM_COOKIE);
+        $this->assertDatabaseMissing('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
+        $this->assertAuthenticatedAs($utilisateur);
+    }
 }
+

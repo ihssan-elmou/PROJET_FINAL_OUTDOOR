@@ -12,6 +12,7 @@ class Code2fa extends Model
         'utilisateur_id',
         'code_hash',
         'expire_le',
+        'type',
         'utilise',
         'tentatives',
         ];
