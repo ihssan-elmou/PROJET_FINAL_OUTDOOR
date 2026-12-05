@@ -13,12 +13,12 @@ class DeuxFacteursService
     
     public function envoyer(Utilisateur $utilisateur, string $type = 'connexion'): void
     {
-        $code = $this->generer($utilisateur);
+            $code = $this->generer($utilisateur, $type);
 
         $utilisateur->notify(new CodeDeuxFacteurs($code, $type));
     }
         
-    public function generer(Utilisateur $utilisateur): string
+    public function generer(Utilisateur $utilisateur, string $type = 'connexion'): string
     {
         $utilisateur->codes2fa()->update(['utilise' => true]);
 
@@ -27,6 +27,7 @@ class DeuxFacteursService
         $utilisateur->codes2fa()->create([
             'code_hash' => Hash::make($code),
             'expire_le' => now()->addMinutes(self::DUREE_MINUTES),
+            'type' => $type,
             'utilise' => false,
             'tentatives' => 0,
         ]);
