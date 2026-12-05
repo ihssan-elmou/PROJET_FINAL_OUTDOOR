@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Utilisateur;
 use App\Notifications\CodeDeuxFacteurs;
+use App\Services\AppareilConfianceService;
 use App\Services\DeuxFacteursService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -232,6 +233,24 @@ class AuthTest extends TestCase
         ])->post(route('2fa.verifier'), ['code' => $code]);
 
         $this->assertNotNull($utilisateur->fresh()->email_verifie_le);
+    }
+    
+    public function test_connexion_appareil_reconnu_entre_directement(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        $jeton = app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, $jeton)
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect('/');
+        $response->assertSessionHas('2fa_verifie', true);
+        $this->assertAuthenticatedAs($utilisateur);
+        Notification::assertNothingSent();
     }
 }
 
