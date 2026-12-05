@@ -29,10 +29,11 @@ class ConnexionController extends Controller{
                 ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
                 ->onlyInput('email');
         }
-                $deuxFacteurs->envoyer($utilisateur);
+                $deuxFacteurs->envoyer($utilisateur, 'connexion');
 
         $request->session()->put('2fa_utilisateur_id', $utilisateur->id);
         $request->session()->put('2fa_remember', $request->boolean('remember'));
+        $request->session()->put('2fa_type', 'connexion');
 
         return redirect()->route('2fa.afficher')
         ->with('status', 'Un code de vérification vous a été envoyé par email.');
