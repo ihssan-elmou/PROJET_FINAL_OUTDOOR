@@ -8,19 +8,27 @@ use App\Models\Categorie;
 class AccueilController extends Controller
 {
     public function index()
-    {
-        // Récupérer uniquement les annonces Premium actives
-        $premium = Annonce::actives()
-            ->premium()
+{
+    $premium = Annonce::actives()
+        ->premium()
+        ->with(['photos', 'categorie', 'partenaire'])
+        ->latest('id')
+        ->get();
+
+    // Annonces de secours : seulement s'il n'y a aucune premium
+    $recentes = collect();
+    if ($premium->isEmpty()) {
+        $recentes = Annonce::actives()
             ->with(['photos', 'categorie', 'partenaire'])
             ->latest('id')
             ->take(6)
             ->get();
-
-        $categories = Categorie::whereNotNull('parent_id')
-            ->orderBy('nom')
-            ->get();
-
-        return view('accueil', compact('premium', 'categories'));
     }
+
+    $categories = Categorie::whereNotNull('parent_id')
+        ->orderBy('nom')
+        ->get();
+
+    return view('accueil', compact('premium', 'recentes', 'categories'));
+}
 }

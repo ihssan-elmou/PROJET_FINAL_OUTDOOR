@@ -1,0 +1,29 @@
+@php
+    $section = request('section', 'tableau');
+    $liens = [
+        ['libelle' => 'Tableau de bord',
+         'url' => route('partenaire.tableau', ['section' => 'tableau']),
+         'actif' => request()->routeIs('partenaire.tableau') && $section === 'tableau'],
+        ['libelle' => 'Mes annonces',
+         'url' => route('partenaire.tableau', ['section' => 'annonces']),
+         'actif' => (request()->routeIs('partenaire.tableau') && $section === 'annonces') || request()->routeIs('annonces.edit')],
+        ['libelle' => 'Ajouter une annonce',
+         'url' => route('annonces.create'),
+         'actif' => request()->routeIs('annonces.create')],
+    ];
+
+    if (Route::has('partenaire.reservations')) {
+        $liens[] = ['libelle' => 'Réservations reçues',
+                    'url' => route('partenaire.reservations'),
+                    'actif' => request()->routeIs('partenaire.reservations')];
+    }
+@endphp
+
+<aside class="ep-sidebar">
+    <p class="ep-sidebar-titre">GESTION PARTENAIRE</p>
+    <nav aria-label="Navigation partenaire">
+        @foreach ($liens as $lien)
+            <a href="{{ $lien['url'] }}" class="ep-lien {{ $lien['actif'] ? 'actif' : '' }}">{{ $lien['libelle'] }}</a>
+        @endforeach
+    </nav>
+</aside>
