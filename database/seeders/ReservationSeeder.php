@@ -16,7 +16,7 @@ class ReservationSeeder extends Seeder
     public function run(): void
     {
         $client  = Utilisateur::where('est_partenaire', false)->where('est_admin', false)->first();
-        $annonces = Annonce::where('archivee', false)->take(2)->get();
+        $annonces = Annonce::actives()->take(2)->get();
 
         if (! $client || $annonces->isEmpty()) {
             $this->command->warn('ReservationSeeder ignoré : utilisateurs ou annonces manquants.');
