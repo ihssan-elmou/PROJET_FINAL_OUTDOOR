@@ -22,10 +22,15 @@ class ReservationController extends Controller
         return view('reservations.index', compact('reservations'));
     }
 
-    public function create(Annonce $annonce)
-    {
-        return view('reservations.create', compact('annonce'));
+public function create(Annonce $annonce)
+{
+    if ((int) $annonce->partenaire_id === (int) auth()->id()) {
+        return redirect()->route('annonces.show', $annonce)
+            ->withErrors(['reservation' => 'Vous ne pouvez pas réserver votre propre annonce.']);
     }
+
+    return view('reservations.create', compact('annonce'));
+}
 
     public function store(StoreReservationRequest $request, Annonce $annonce)
     {
@@ -35,7 +40,11 @@ class ReservationController extends Controller
             return back()->withInput()->withErrors(['date_debut' => $e->getMessage()]);
         }
 
-        $annonce->partenaire->notify(new DemandeReservation($reservation));
+try {
+    $annonce->partenaire->notify(new DemandeReservation($reservation));
+} catch (\Throwable $e) {
+    report($e);
+}
 
         return redirect()->route('reservations.index')
             ->with('succes', 'Demande envoyée au partenaire.');
@@ -50,7 +59,11 @@ class ReservationController extends Controller
             return back()->withErrors(['reservation' => $e->getMessage()]);
         }
 
-        $reservation->client->notify(new ReservationConfirmee($reservation));
+        try {
+    $reservation->client->notify(new ReservationConfirmee($reservation));
+            } catch (\Throwable $e) {
+    report($e);
+}
 
         return back()->with('succes', 'Réservation confirmée.');
     }
@@ -65,4 +78,15 @@ class ReservationController extends Controller
         }
         return back()->with('succes', 'Demande refusée.');
     }
+
+    public function annuler(Reservation $reservation)
+{
+    try {
+        $this->service->annuler($reservation, auth()->user());
+    } catch (\DomainException $e) {
+        return back()->withErrors(['reservation' => $e->getMessage()]);
+    }
+
+    return back()->with('succes', 'Réservation annulée.');
+}
 }
