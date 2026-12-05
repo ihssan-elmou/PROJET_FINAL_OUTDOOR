@@ -9,35 +9,40 @@ class StoreAnnonceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user()->est_partenaire;   // R1
+        return $this->user() !== null && $this->user()->est_partenaire;  
     }
 
     public function rules(): array
-    {
-        $creation = $this->isMethod('post');
+{
+    $creation = $this->isMethod('post');
 
-        return [
-            'categorie_id'       => ['required', 'exists:categories,id'],
-            'titre'              => ['required', 'string', 'max:120'],
-            'description'        => ['nullable', 'string', 'max:5000'],
-            'prix_jour'          => ['required', 'numeric', 'gt:0', 'max:99999'],
-            'ville'              => ['required', 'string', 'max:60'],
-            'latitude'           => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'          => ['nullable', 'numeric', 'between:-180,180'],
-            'date_dispo'         => array_filter(['required', 'date', $creation ? 'after_or_equal:today' : null]),
-            'date_fin_dispo'     => ['nullable', 'date', 'after_or_equal:date_dispo'],
-            'capacite'           => ['nullable', 'integer', 'between:1,50'],
-            'saison'             => ['required', Rule::in(['toutes_saisons', 'ete', 'hiver'])],
-            'poids_kg'           => ['nullable', 'numeric', 'min:0', 'max:9999'],
-            'caution'            => ['nullable', 'numeric', 'min:0'],
-            'livraison_possible' => ['nullable', 'boolean'],
-            'frais_livraison'    => ['nullable', 'numeric', 'min:0'],
+    return [
+        // Objet existant (appartenant au partenaire) ou nouvel objet créé depuis le formulaire
+        'objet_id'     => ['nullable', Rule::exists('objets', 'id')->where('proprietaire_id', $this->user()->id)],
+        'categorie_id' => ['required_without:objet_id', 'nullable', 'exists:categories,id'],
+        'saison'       => ['required_without:objet_id', 'nullable', Rule::in(['toutes_saisons', 'ete', 'hiver'])],
+        'capacite'     => ['nullable', 'integer', 'between:1,50'],
+        'poids_kg'     => ['nullable', 'numeric', 'min:0', 'max:9999'],
+        'marque'       => ['nullable', 'string', 'max:60'],
+        'modele'       => ['nullable', 'string', 'max:60'],
+        'etat'         => ['nullable', 'string', 'max:30'],
 
-            // Photos : obligatoires à la création, facultatives à la modification
-            'photos'             => [$creation ? 'required' : 'nullable', 'array', 'max:6'],
-            'photos.*'           => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],   // 2 Mo
-        ];
-    }
+        'titre'              => ['required', 'string', 'max:120'],
+        'description'        => ['nullable', 'string', 'max:5000'],
+        'prix_jour'          => ['required', 'numeric', 'gt:0', 'max:99999'],
+        'ville'              => ['required', 'string', 'max:60'],
+        'latitude'           => ['nullable', 'numeric', 'between:-90,90'],
+        'longitude'          => ['nullable', 'numeric', 'between:-180,180'],
+        'date_dispo'         => array_filter(['required', 'date', $creation ? 'after_or_equal:today' : null]),
+        'date_fin_dispo'     => ['nullable', 'date', 'after_or_equal:date_dispo'],
+        'caution'            => ['nullable', 'numeric', 'min:0'],
+        'livraison_possible' => ['nullable', 'boolean'],
+        'frais_livraison'    => ['nullable', 'numeric', 'min:0'],
+
+        'photos'   => [$creation && blank($this->input('objet_id')) ? 'required' : 'nullable', 'array', 'max:6'],
+        'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+    ];
+}
 
     public function messages(): array
     {
