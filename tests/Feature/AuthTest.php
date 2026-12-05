@@ -313,5 +313,24 @@ class AuthTest extends TestCase
         $response->assertCookie(AppareilConfianceService::NOM_COOKIE);
         $this->assertDatabaseHas('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
     }
+    
+    public function test_connexion_appareil_expire_demande_un_code(): void
+    {
+        Notification::fake();
+        $utilisateur = Utilisateur::factory()->create();
+        $jeton = app(AppareilConfianceService::class)->creer($utilisateur);
+
+        $this->travel(31)->days();
+
+        $response = $this->withCookie(AppareilConfianceService::NOM_COOKIE, $jeton)
+            ->post('/connexion', [
+                'email' => $utilisateur->email,
+                'password' => 'password',
+            ]);
+
+        $response->assertRedirect(route('2fa.afficher'));
+        Notification::assertSentTo($utilisateur, CodeDeuxFacteurs::class);
+        $this->assertGuest();
+    }
 }
 
