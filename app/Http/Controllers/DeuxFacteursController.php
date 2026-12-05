@@ -42,7 +42,7 @@ class DeuxFacteursController extends Controller
 
         Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
 
-        if ($request->boolean('appareil_confiance')) {
+    if ($request->boolean('appareil_confiance')) {
             $jeton = $appareils->creer($utilisateur);
 
             cookie()->queue(
