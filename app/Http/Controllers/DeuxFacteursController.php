@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Utilisateur;
+use App\Services\AppareilConfianceService;
 use App\Services\DeuxFacteursService;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,7 +19,7 @@ class DeuxFacteursController extends Controller
         return view('auth.code2fa');
     }
 
-    public function verify(Request $request, DeuxFacteursService $deuxFacteurs)
+    public function verify(Request $request, DeuxFacteursService $deuxFacteurs, AppareilConfianceService $appareils)
     {
         $request->validate([
             'code' => ['required', 'digits:6'],
@@ -41,7 +42,17 @@ class DeuxFacteursController extends Controller
 
         Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
 
-        $request->session()->forget(['2fa_utilisateur_id', '2fa_remember']);
+        if ($request->boolean('appareil_confiance')) {
+            $jeton = $appareils->creer($utilisateur);
+
+            cookie()->queue(
+                AppareilConfianceService::NOM_COOKIE,
+                $jeton,
+                AppareilConfianceService::DUREE_JOURS * 24 * 60
+            );
+        }
+
+        $request->session()->forget(['2fa_utilisateur_id', '2fa_remember', '2fa_type']);
         $request->session()->regenerate();
         $request->session()->put('2fa_verifie', true);
 
