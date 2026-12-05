@@ -63,4 +63,15 @@ class ReservationChevauchementTest extends TestCase
         $this->expectException(\DomainException::class);
         (new ReservationService())->creerDemande($partenaire, $annonce, $this->dates(10, 12));
     }
+
+        public function test_annonce_archivee_non_reservable(): void
+    {
+        $annonce = $this->annonce(Utilisateur::factory()->create());
+        $annonce->update(['statut' => 'indisponible']);
+
+        $this->expectException(\DomainException::class);
+        (new ReservationService())->creerDemande(
+            Utilisateur::factory()->create(), $annonce->fresh(), $this->dates(10, 12)
+        );
+    }
 }
