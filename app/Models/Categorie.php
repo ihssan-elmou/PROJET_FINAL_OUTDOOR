@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Categorie extends Model
 {
@@ -28,8 +29,8 @@ class Categorie extends Model
         return $this->hasMany(Categorie::class, 'parent_id');
     }
 
-    public function annonces(): HasMany
+    public function annonces(): HasManyThrough
     {
-        return $this->hasMany(Annonce::class, 'categorie_id');
+    return $this->hasManyThrough(Annonce::class, Objet::class, 'categorie_id', 'objet_id');
     }
 }
