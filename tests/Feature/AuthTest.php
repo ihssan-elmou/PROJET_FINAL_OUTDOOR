@@ -283,5 +283,20 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('loueur.succes'));
         $this->assertTrue((bool) $utilisateur->fresh()->est_partenaire);
     }
+    
+    public function test_activation_partenaire_avec_mauvais_code(): void
+    {
+        $utilisateur = Utilisateur::factory()->create();
+        $utilisateur->forceFill(['est_partenaire' => false])->save();
+        $code = app(DeuxFacteursService::class)->generer($utilisateur, 'partenaire');
+        $mauvaisCode = $code === '000000' ? '111111' : '000000';
+
+        $response = $this->actingAs($utilisateur)
+            ->withSession(['2fa_verifie' => true])
+            ->post(route('loueur.valider'), ['code' => $mauvaisCode]);
+
+        $response->assertSessionHasErrors('code');
+        $this->assertFalse((bool) $utilisateur->fresh()->est_partenaire);
+    }
 }
 
