@@ -60,8 +60,9 @@ class DeuxFacteursController extends Controller
             return redirect()->route('connexion');
         }
 
-        $deuxFacteurs->envoyer($utilisateur);
+        $type = $request->session()->get('2fa_type', 'connexion');
 
+        $deuxFacteurs->envoyer($utilisateur, $type);
         return back()->with('status', 'Un nouveau code vous a été envoyé par email.');
     }
 }
