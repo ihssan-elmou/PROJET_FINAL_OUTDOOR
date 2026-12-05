@@ -40,6 +40,11 @@
             </div>
             @error('code')<p class="erreur-champ">{{ $message }}</p>@enderror
 
+            <label class="case">
+                <input type="checkbox" name="appareil_confiance" value="1" @checked(old('appareil_confiance', true))>
+                Faire confiance à cet appareil 30 jours
+            </label>
+
             <button type="submit" class="btn btn-large">Valider le code</button>
         </form>
 
