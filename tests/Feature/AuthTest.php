@@ -200,4 +200,23 @@ class AuthTest extends TestCase
         $response->assertSessionHasErrors('code');
         $this->assertGuest();
     }
+    
+    public function test_inscription_enregistre_un_code_de_type_inscription(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/inscription', [
+            'nom' => 'Alaoui',
+            'prenom' => 'Sara',
+            'surnom' => 'sara_a',
+            'email' => 'sara@example.com',
+            'password' => 'motdepasse1',
+            'password_confirmation' => 'motdepasse1',
+            'type_compte' => 'client',
+            'conditions' => '1',
+        ]);
+
+        $response->assertSessionHas('2fa_type', 'inscription');
+        $this->assertDatabaseHas('codes_2fa', ['type' => 'inscription']);
+    }
 }
