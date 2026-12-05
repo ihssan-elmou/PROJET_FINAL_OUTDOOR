@@ -1,16 +1,18 @@
 <?php
 
 namespace App\Models\Concerns;
+use App\Enums\StatutAnnonce;
 
 use Illuminate\Database\Eloquent\Builder;
 
 trait FiltreAnnonces
 {
-    /** Annonces non archivées */
-    public function scopeActives(Builder $query): Builder
-    {
-        return $query->where('archivee', false);
-    }
+    /** Annonces visibles : non indisponibles et objet non archivé */
+public function scopeActives(Builder $query): Builder
+{
+    return $query->where('statut', '!=', StatutAnnonce::Indisponible->value)
+                 ->whereHas('objet', fn (Builder $q) => $q->where('archive', false));
+}
 
     /** Filtre par ville (recherche partielle) */
     public function scopeDansVille(Builder $query, $ville): Builder
@@ -25,11 +27,11 @@ trait FiltreAnnonces
     /** Filtre par catégorie */
     public function scopeDeCategorie(Builder $query, $categorieId): Builder
     {
-        if (blank($categorieId)) {
-            return $query;
-        }
+    if (blank($categorieId)) {
+        return $query;
+    }
 
-        return $query->where('categorie_id', $categorieId);
+    return $query->whereHas('objet', fn (Builder $q) => $q->where('categorie_id', $categorieId));
     }
 
     /** Filtre par prix par jour (minimum et/ou maximum) */

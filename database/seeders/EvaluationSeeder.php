@@ -58,7 +58,7 @@ class EvaluationSeeder extends Seeder
         // On évalue les 15 premières annonces (la dernière annonce garde la
         // réservation terminée de ReservationSeeder, volontairement sans avis,
         // pour pouvoir tester le formulaire d'évaluation).
-        $annonces = Annonce::where('archivee', false)->orderBy('id')->take(15)->get();
+        $annonces = Annonce::actives()->orderBy('id')->take(15)->get();
 
         foreach ($annonces as $i => $annonce) {
             $client = $clients[$i % count($clients)];

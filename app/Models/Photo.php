@@ -12,12 +12,16 @@ class Photo extends Model
     protected $table = 'photos';
     public $timestamps = false;
 
-    protected $fillable = ['annonce_id', 'chemin'];
-
-    public function annonce(): BelongsTo
-    {
-        return $this->belongsTo(Annonce::class, 'annonce_id');
-    }
+    protected $fillable = ['objet_id', 'chemin', 'est_principale'];
+    
+    protected $casts = [
+        'est_principale' => 'boolean',
+    ]; 
+    
+    public function objet(): BelongsTo
+   {
+    return $this->belongsTo(Objet::class, 'objet_id');
+   }
 
     protected function url(): Attribute
     {
