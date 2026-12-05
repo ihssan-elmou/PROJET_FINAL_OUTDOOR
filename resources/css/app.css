@@ -2137,3 +2137,34 @@ a.lien-espace.actif { border-color: var(--vert); }
     .ep-titre { flex-direction: column; align-items: flex-start; }
     .ep-public { display: none; }
 }
+
+/* ===== Devenir loueur ===== */
+.recap-profil {
+    margin: 1.2rem 0;
+}
+.recap-profil div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--bordure);
+}
+.recap-profil dt {
+    color: var(--gris);
+    font-size: 0.85rem;
+}
+.recap-profil dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+.panneau-centre {
+    text-align: center;
+}
+.actions-succes {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+}
