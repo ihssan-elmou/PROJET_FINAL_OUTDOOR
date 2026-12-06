@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 class ExpirerReservations extends Command
 {
     protected $signature = 'reservations:expirer';
-    protected $description = 'Passe en expirée les demandes en attente de plus de 48 h (R15)';
+    protected $description = 'Expire les demandes en attente (R15) et termine les réservations confirmées passées';
 
     public function handle(): int
     {
@@ -17,7 +17,11 @@ class ExpirerReservations extends Command
             ->where('date_expiration', '<=', now())
             ->update(['statut' => StatutReservation::Expiree]);
 
-        $this->info("$nb demande(s) expirée(s).");
+        $nbTerminees = Reservation::where('statut', StatutReservation::Confirmee)
+            ->whereDate('date_fin', '<', today())
+            ->update(['statut' => StatutReservation::Terminee]);
+
+        $this->info("$nb demande(s) expirée(s), $nbTerminees réservation(s) terminée(s).");
         return self::SUCCESS;
     }
 }

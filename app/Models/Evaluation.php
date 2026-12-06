@@ -3,8 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Evaluation extends Model
 {
-    //
+    protected $fillable = [
+        'reservation_id', 'auteur_id', 'cible', 'note',
+        'commentaire', 'visible', 'date_reponse',
+    ];
+
+    protected $casts = [
+        'note' => 'integer',
+        'visible' => 'boolean',
+        'date_reponse' => 'datetime',
+    ];
+
+    public function reservation(): BelongsTo
+    {
+        return $this->belongsTo(Reservation::class);
+    }
+
+    public function auteur(): BelongsTo
+    {
+        return $this->belongsTo(Utilisateur::class, 'auteur_id');
+    }
 }
