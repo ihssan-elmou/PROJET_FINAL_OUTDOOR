@@ -2278,3 +2278,29 @@ a.lien-espace.actif { border-color: var(--vert); }
 .calendrier-jour.indisponible { background: #efeee9; color: var(--gris); }
 .calendrier-jour.hors-mois { opacity: .35; }
 .calendrier-legende { display: flex; gap: 1rem; font-size: .75rem; color: var(--gris); margin: .8rem 0; }
+
+/* ===== Favoris ===== */
+.carte { position: relative; }
+.favori-form { position: absolute; top: .6rem; right: .6rem; z-index: 2; margin: 0; }
+.carte > .favori-bouton { position: absolute; top: .6rem; right: .6rem; z-index: 2; }
+.favori-bouton {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: var(--gris);
+    cursor: pointer;
+}
+.favori-bouton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.favori-bouton:hover,
+.favori-bouton.actif { color: var(--rouge); }
+.favori-bouton.actif svg { fill: currentColor; }
+
+.page-entete { margin-bottom: 1.5rem; }
+.page-entete h1 { margin: .3rem 0; font-size: 2.2rem; font-weight: 500; }
+.vide-centre { text-align: center; }
+.vide-centre p { margin: 0 0 1rem; color: var(--gris); }
