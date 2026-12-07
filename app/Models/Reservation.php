@@ -65,4 +65,10 @@ class Reservation extends Model
                     ->orWhere('date_expiration', '>', now());
             });
     }
+
+    public function evaluations(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Evaluation::class);
+}
+
 }
