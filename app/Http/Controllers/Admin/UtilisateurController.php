@@ -3,9 +3,53 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Utilisateur;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class UtilisateurController extends Controller
 {
-    //
+    public function index(Request $request): View
+    {
+        $recherche = $request->string('q')->trim()->toString();
+        $statut = $request->query('statut');
+
+        $utilisateurs = Utilisateur::query()
+            ->withCount(['reservations', 'annonces'])
+            ->when($recherche !== '', function ($requete) use ($recherche) {
+                $requete->where(function ($q) use ($recherche) {
+                    $q->where('nom', 'like', "%{$recherche}%")
+                        ->orWhere('prenom', 'like', "%{$recherche}%")
+                        ->orWhere('email', 'like', "%{$recherche}%");
+                });
+            })
+            ->when(in_array($statut, ['actif', 'suspendu'], true), function ($requete) use ($statut) {
+                $requete->where('statut', $statut);
+            })
+            ->orderBy('nom')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.utilisateurs', compact('utilisateurs', 'recherche', 'statut'));
+    }
+
+    // R22 : l'administrateur peut suspendre un utilisateur
+    public function suspendre(Utilisateur $utilisateur): RedirectResponse
+    {
+        abort_if($utilisateur->est_admin, 403);
+
+        $utilisateur->statut = 'suspendu';
+        $utilisateur->save();
+
+        return back()->with('success', 'Compte suspendu.');
+    }
+
+    public function reactiver(Utilisateur $utilisateur): RedirectResponse
+    {
+        $utilisateur->statut = 'actif';
+        $utilisateur->save();
+
+        return back()->with('success', 'Compte réactivé.');
+    }
 }
