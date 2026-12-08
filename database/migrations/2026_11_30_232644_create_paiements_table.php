@@ -17,7 +17,8 @@ return new class extends Migration
         $table->foreignId('annonce_id')->nullable()->constrained('annonces')->nullOnDelete();
         $table->enum('type', ['location', 'premium']);
         $table->decimal('montant', 10, 2);
-        $table->enum('statut', ['en_attente', 'paye', 'echoue', 'rembourse'])->default('en_attente');
+        $table->decimal('montant_rembourse', 10, 2)->default(0);
+        $table->enum('statut', ['en_attente', 'paye', 'echoue', 'rembourse', 'rembourse_partiel'])->default('en_attente');
         $table->string('reference', 50)->unique();
         $table->dateTime('date_paiement')->nullable();
         $table->timestamps();
