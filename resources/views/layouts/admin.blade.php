@@ -21,6 +21,7 @@
 
         .admin-personne { display: flex; align-items: center; gap: .7rem; }
         .admin-personne .avatar { width: 36px; height: 36px; flex-shrink: 0; }
+        .ep-contenu .alerte { max-width: none; margin: 0 0 1rem; }
     </style>
 </head>
 <body>
@@ -45,11 +46,18 @@
                        class="ep-lien {{ request()->routeIs('admin.utilisateurs.*') ? 'actif' : '' }}">
                         Utilisateurs
                     </a>
+                    <a href="{{ route('admin.categories.index') }}"
+                    class="ep-lien {{ request()->routeIs('admin.categories.*') ? 'actif' : '' }}">
+                    Catégories
+                    </a>
                 </nav>
             </aside>
 
             <main class="ep-contenu">
                 @include('partials.messages-flash')
+                @error('nom')
+                <div class="alerte alerte-erreur">{{ $message }}</div>
+                @enderror
                 @yield('contenu')
             </main>
         </div>
