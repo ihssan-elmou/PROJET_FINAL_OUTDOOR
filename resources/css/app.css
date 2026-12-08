@@ -2304,3 +2304,27 @@ a.lien-espace.actif { border-color: var(--vert); }
 .page-entete h1 { margin: .3rem 0; font-size: 2.2rem; font-weight: 500; }
 .vide-centre { text-align: center; }
 .vide-centre p { margin: 0 0 1rem; color: var(--gris); }
+
+/* ===== Page profil ===== */
+.page-profil { max-width: 900px; }
+
+.entete-page { margin-bottom: 1.5rem; }
+.entete-page h1 { margin: 0 0 .3rem; font-size: 2.2rem; font-weight: 500; }
+.entete-page p { margin: 0; color: var(--gris); }
+
+.profil-carte { padding: 1.5rem; }
+.profil-carte .grille-formulaire { gap: 1.1rem 1.25rem; }
+.profil-carte .champ { margin: 0; }
+.profil-carte .champ-large { grid-column: 1 / -1; }
+
+.erreur { display: block; color: var(--rouge); font-size: .8rem; }
+
+.actions-formulaire {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--bordure);
+}
+.profil-titre { margin: 0 0 1.25rem; font-size: 1.4rem; font-weight: 500; }
