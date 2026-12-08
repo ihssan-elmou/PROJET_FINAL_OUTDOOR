@@ -102,6 +102,10 @@ public function confirmer(Reservation $reservation): Reservation
         }
 
         $r->update(['statut' => StatutReservation::Confirmee]);
+
+        // R18 : débit à la confirmation
+        app(PaiementService::class)->debiter($r);
+
         return $r;
     });
 
@@ -140,16 +144,57 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
             throw new \DomainException('Une réservation commencée ne peut plus être annulée.');
         }
 
-        // R24 : tardive = confirmée et début dans moins de 48 h
-        $tardive = $r->statut === StatutReservation::Confirmee
-            && $r->date_debut->copy()->startOfDay()->lt(now()->addHours(48));
+        $etaitConfirmee = $r->statut === StatutReservation::Confirmee;
+
+        // R24 : tardive = confirmée et début dans moins de 2 jours
+        $joursAvant = today()->diffInDays($r->date_debut->copy()->startOfDay(), false);
+        $tardive = $etaitConfirmee && $joursAvant < 2;
 
         $r->update([
             'statut'          => StatutReservation::Annulee,
             'annulee_par'     => 'client',
             'tardive'         => $tardive,
+            'etait_confirmee' => $etaitConfirmee,
             'date_annulation' => now(),
         ]);
+
+        // R31 : remboursement 100 / 50 / 0 %, seulement si le paiement a eu lieu
+        if ($etaitConfirmee) {
+            $paiements = app(PaiementService::class);
+            $paiements->rembourser($r, $paiements->pourcentageClient($r));
+        }
+
+        return $r;
+    });
+}
+
+
+//R32 : le partenaire annule une réservation confirmée, et le client est remboursé à 100 %
+public function annulerParPartenaire(Reservation $reservation, Utilisateur $partenaire): Reservation
+{
+    return DB::transaction(function () use ($reservation, $partenaire) {
+        $r = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
+
+        if ((int) $r->annonce->partenaire_id !== (int) $partenaire->id) {
+            throw new \DomainException('Vous ne pouvez annuler que les réservations de vos annonces.');
+        }
+        if ($r->statut !== StatutReservation::Confirmee) {
+            throw new \DomainException('Seule une réservation confirmée peut être annulée (sinon, refusez la demande).');
+        }
+        if ($r->date_debut->lte(today())) {
+            throw new \DomainException('Une réservation commencée ne peut plus être annulée.');
+        }
+
+        $r->update([
+            'statut'          => StatutReservation::Annulee,
+            'annulee_par'     => 'partenaire',
+            'tardive'         => false,
+            'etait_confirmee' => true,
+            'date_annulation' => now(),
+        ]);
+
+        // R32 : remboursement intégral du client
+        app(PaiementService::class)->rembourser($r, 100);
 
         return $r;
     });

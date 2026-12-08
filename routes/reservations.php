@@ -15,5 +15,6 @@ Route::middleware(['auth', '2fa'])->group(function () {
     Route::middleware('partenaire')->prefix('partenaire')->name('partenaire.')->group(function () {
         Route::post('/reservations/{reservation}/confirmer', [ReservationController::class, 'confirmer'])->name('reservations.confirmer');
         Route::post('/reservations/{reservation}/refuser', [ReservationController::class, 'refuser'])->name('reservations.refuser');
+        Route::post('/reservations/{reservation}/annuler', [ReservationController::class, 'annulerParPartenaire'])->name('reservations.annuler');
     });
 });

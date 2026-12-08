@@ -3,8 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Paiement extends Model
 {
-    //
+    protected $fillable = [
+        'reservation_id', 'annonce_id', 'type', 'montant',
+        'montant_rembourse', 'statut', 'reference', 'date_paiement',
+    ];
+
+    protected $casts = [
+        'montant'           => 'decimal:2',
+        'montant_rembourse' => 'decimal:2',
+        'date_paiement'     => 'datetime',
+    ];
+
+    public function reservation(): BelongsTo
+    {
+        return $this->belongsTo(Reservation::class);
+    }
+
+    public function annonce(): BelongsTo
+    {
+        return $this->belongsTo(Annonce::class);
+    }
 }
