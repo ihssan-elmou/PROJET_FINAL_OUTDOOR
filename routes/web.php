@@ -6,3 +6,4 @@ require __DIR__.'/annonces.php';
 require __DIR__.'/reservations.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/devenir-loueur.php';
+require __DIR__.'/favoris.php';

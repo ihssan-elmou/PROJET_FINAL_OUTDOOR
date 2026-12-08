@@ -2180,6 +2180,7 @@ a.lien-espace.actif { border-color: var(--vert); }
 .formulaire-bloc > h2 { margin: 0 0 .3rem; font-size: 1.25rem; font-weight: 500; }
 
 .formulaire-annonce .bascule {
+    border: 0;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: .3rem;
@@ -2237,3 +2238,69 @@ a.lien-espace.actif { border-color: var(--vert); }
 }
 .objet-texte { display: flex; flex-direction: column; gap: .15rem; }
 .objet-texte small { color: var(--gris); font-size: .75rem; }
+
+/* ===== Classes communes : badges, panneaux, tableaux, calendrier ===== */
+.badge-publiee { background: var(--fond); color: var(--vert-fonce); }
+.badge-premium-plein { background: var(--vert-fonce); color: #fff; }
+.badge-pause { background: var(--bordure); color: var(--gris); }
+
+.carte-panneau {
+    padding: 1.25rem;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 14px;
+}
+
+.tableau { background: #fff; border: 1px solid var(--bordure); border-radius: 14px; overflow-x: auto; }
+.tableau-ligne {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr 1.2fr;
+    gap: 1rem;
+    align-items: center;
+    padding: .9rem 1.2rem;
+    border-top: 1px solid var(--bordure);
+    font-size: .85rem;
+}
+.tableau-entete { border-top: 0; background: var(--fond); color: var(--gris); font-size: .7rem; font-weight: 700; letter-spacing: .06em; }
+
+.calendrier-grille { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--bordure); border-radius: 12px; overflow: hidden; }
+.calendrier-jour {
+    min-height: 56px;
+    padding: .5rem;
+    border: 1px solid var(--bordure);
+    background: #fff;
+    text-align: center;
+    font-size: .85rem;
+}
+.calendrier-jour.disponible { background: #fff; }
+.calendrier-jour.reserve { background: var(--vert-fonce); color: #fff; }
+.calendrier-jour.attente { background: #d9d6cd; }
+.calendrier-jour.indisponible { background: #efeee9; color: var(--gris); }
+.calendrier-jour.hors-mois { opacity: .35; }
+.calendrier-legende { display: flex; gap: 1rem; font-size: .75rem; color: var(--gris); margin: .8rem 0; }
+
+/* ===== Favoris ===== */
+.carte { position: relative; }
+.favori-form { position: absolute; top: .6rem; right: .6rem; z-index: 2; margin: 0; }
+.carte > .favori-bouton { position: absolute; top: .6rem; right: .6rem; z-index: 2; }
+.favori-bouton {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: var(--gris);
+    cursor: pointer;
+}
+.favori-bouton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.favori-bouton:hover,
+.favori-bouton.actif { color: var(--rouge); }
+.favori-bouton.actif svg { fill: currentColor; }
+
+.page-entete { margin-bottom: 1.5rem; }
+.page-entete h1 { margin: .3rem 0; font-size: 2.2rem; font-weight: 500; }
+.vide-centre { text-align: center; }
+.vide-centre p { margin: 0 0 1rem; color: var(--gris); }
