@@ -11,21 +11,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Reservation extends Model
 {
     protected $fillable = [
-        'client_id', 'annonce_id', 'date_debut', 'date_fin', 'statut',
-        'mode_recuperation', 'adresse_livraison', 'frais_livraison',
-        'prix_total', 'date_expiration','annulee_par', 'tardive', 'date_annulation','etait_confirmee' => 'boolean',
-    ];
+    'client_id', 'annonce_id', 'date_debut', 'date_fin', 'statut',
+    'mode_recuperation', 'adresse_livraison', 'frais_livraison',
+    'prix_total', 'date_expiration', 'annulee_par', 'tardive',
+    'date_annulation', 'etait_confirmee',
+   ];
 
     protected function casts(): array
     {
         return [
-            'date_debut'        => 'date',
-            'date_fin'          => 'date',
+            'date_debut' => 'date',
+            'date_fin' => 'date',
             'date_expiration'   => 'datetime',
-            'statut'            => StatutReservation::class,
+            'statut' => StatutReservation::class,
             'mode_recuperation' => ModeRecuperation::class,
-            'tardive'         => 'boolean',
+            'tardive'  => 'boolean',
             'date_annulation' => 'datetime',
+            'etait_confirmee' => 'boolean',
         ];
     }
 
