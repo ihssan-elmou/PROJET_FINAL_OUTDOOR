@@ -87,7 +87,7 @@ class ReservationService
         return [$frais, round($jours * (float) $annonce->prix_jour + $frais, 2)];
     }
 
-    /** Le partenaire confirme (R15 : dans les 48 h). */
+    /** Le partenaire confirme . */
 public function confirmer(Reservation $reservation): Reservation
 {
     $r = DB::transaction(function () use ($reservation) {
@@ -101,7 +101,9 @@ public function confirmer(Reservation $reservation): Reservation
             return $r; // pas d'exception : le statut est enregistré
         }
 
-        $r->update(['statut' => StatutReservation::Confirmee]);
+        $r->update(['statut' => StatutReservation::Confirmee,
+                    'etait_confirmee' => true,
+                    ]);
         return $r;
     });
 
