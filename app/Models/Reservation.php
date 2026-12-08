@@ -13,7 +13,7 @@ class Reservation extends Model
     protected $fillable = [
         'client_id', 'annonce_id', 'date_debut', 'date_fin', 'statut',
         'mode_recuperation', 'adresse_livraison', 'frais_livraison',
-        'prix_total', 'date_expiration','annulee_par', 'tardive', 'date_annulation',
+        'prix_total', 'date_expiration','annulee_par', 'tardive', 'date_annulation','etait_confirmee' => 'boolean',
     ];
 
     protected function casts(): array
@@ -65,4 +65,10 @@ class Reservation extends Model
                     ->orWhere('date_expiration', '>', now());
             });
     }
+
+    public function evaluations(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Evaluation::class);
+}
+
 }
