@@ -82,6 +82,11 @@ class Annonce extends Model
         return $this->hasMany(Paiement::class, 'annonce_id');
     }
 
+    public function disponibilites(): HasMany
+   {
+    return $this->hasMany(Disponibilite::class, 'annonce_id');
+    }
+
     // ---------- Compatibilité : champs désormais portés par l'objet ----------
 
     protected function partenaireId(): Attribute
@@ -128,4 +133,31 @@ class Annonce extends Model
     {
         return Attribute::get(fn () => $this->photos->first());
     }
+
+    /**
+ * R27 : la période est-elle couverte par les créneaux récurrents ?
+ * Sans créneau défini, l'annonce est disponible tous les jours
+ * (seules date_dispo et date_fin_dispo s'appliquent).
+ */
+public function couvre($debut, $fin): bool
+{
+    $jours = $this->disponibilites->pluck('jour_semaine')->unique()->all();
+
+    if (empty($jours)) {
+        return true;
+    }
+
+    $jour = \Illuminate\Support\Carbon::parse($debut)->startOfDay();
+    $fin  = \Illuminate\Support\Carbon::parse($fin)->startOfDay();
+
+    for (; $jour->lte($fin); $jour->addDay()) {
+        if (! in_array($jour->dayOfWeekIso, $jours, true)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+    
 }
