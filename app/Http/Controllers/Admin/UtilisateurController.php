@@ -34,7 +34,6 @@ class UtilisateurController extends Controller
         return view('admin.utilisateurs', compact('utilisateurs', 'recherche', 'statut'));
     }
 
-    // R22 : l'administrateur peut suspendre un utilisateur
     public function suspendre(Utilisateur $utilisateur): RedirectResponse
     {
         abort_if($utilisateur->est_admin, 403);
@@ -42,7 +41,7 @@ class UtilisateurController extends Controller
         $utilisateur->statut = 'suspendu';
         $utilisateur->save();
 
-        return back()->with('success', 'Compte suspendu.');
+        return back()->with('succes', 'Compte suspendu.');
     }
 
     public function reactiver(Utilisateur $utilisateur): RedirectResponse
@@ -50,6 +49,6 @@ class UtilisateurController extends Controller
         $utilisateur->statut = 'actif';
         $utilisateur->save();
 
-        return back()->with('success', 'Compte réactivé.');
+        return back()->with('succes', 'Compte réactivé.');
     }
 }
