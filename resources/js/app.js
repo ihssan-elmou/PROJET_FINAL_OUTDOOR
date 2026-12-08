@@ -143,3 +143,94 @@ document.addEventListener('click', (e) => {
     champ.type = visible ? 'password' : 'text';
     oeil.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
 });
+
+// ----- Favoris AJAX avec XMLHttpRequest -----
+
+document.addEventListener('submit', function (e) {
+    const formulaire = e.target.closest('[data-favori-form]');
+
+    if (!formulaire) {
+        return;
+    }
+
+    // Empêcher le rechargement de la page
+    e.preventDefault();
+
+    const bouton = formulaire.querySelector('button[type="submit"]');
+
+    if (bouton.disabled) {
+        return;
+    }
+
+    bouton.disabled = true;
+
+    // 1. Créer l'objet XMLHttpRequest
+    const xhr = new XMLHttpRequest();
+
+    // 2. Ouvrir une requête POST asynchrone
+    xhr.open('POST', formulaire.action, true);
+
+    // 3. Ajouter les en-têtes
+    xhr.setRequestHeader(
+        'X-CSRF-TOKEN',
+        formulaire.querySelector('[name="_token"]').value
+    );
+
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.setRequestHeader('Accept', 'application/json');
+
+    // 4. Vérifier l'état de la requête
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+            bouton.disabled = false;
+
+            // 5. Vérifier le statut HTTP
+            if (xhr.status === 200) {
+                try {
+                    // 6. Récupérer la réponse JSON
+                    const resultat = JSON.parse(xhr.responseText);
+
+                    // 7. Modifier le cœur sans recharger la page
+                    if (resultat.success) {
+                        bouton.classList.toggle('actif', resultat.estFavori);
+
+                        bouton.setAttribute(
+                            'aria-label',
+                            resultat.estFavori
+                                ? 'Retirer des favoris'
+                                : 'Ajouter aux favoris'
+                        );
+
+                        // Supprimer la carte si on retire un favori
+                        // depuis la page Mes favoris
+                        if (
+                            !resultat.estFavori &&
+                            window.location.pathname.includes('/favoris')
+                        ) {
+                            const carte = formulaire.closest('.carte');
+
+                            if (carte) {
+                                carte.remove();
+                            }
+                        }
+                    }
+                } catch (erreur) {
+                    console.error('Erreur JSON :', erreur);
+                    alert('Réponse du serveur invalide.');
+                }
+            } else {
+                console.error('Erreur HTTP :', xhr.status);
+                alert('Impossible de mettre à jour les favoris.');
+            }
+        }
+    };
+
+    // 8. Gérer les erreurs réseau
+    xhr.onerror = function () {
+        bouton.disabled = false;
+        alert('Erreur réseau. Réessaie.');
+    };
+
+    // 9. Envoyer la requête
+    xhr.send(null);
+});
