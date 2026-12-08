@@ -3,18 +3,24 @@
 @section('titre', 'Tableau de bord')
 
 @section('contenu')
-    <h1>Tableau de bord</h1>
+    <div class="ep-titre">
+        <div>
+            <p class="ep-date">Administration</p>
+            <h1>Pilotez la communauté</h1>
+            <p class="ep-sous-titre">Les indicateurs clés de la plateforme.</p>
+        </div>
+    </div>
 
-    <div class="admin-stats">
-        <div class="admin-stat">
+    <div class="stats">
+        <div>
             <span>Utilisateurs</span>
             <strong>{{ $nbUtilisateurs }}</strong>
         </div>
-        <div class="admin-stat">
+        <div>
             <span>Annonces</span>
             <strong>{{ $nbAnnonces }}</strong>
         </div>
-        <div class="admin-stat">
+        <div>
             <span>Réservations</span>
             <strong>{{ $nbReservations }}</strong>
         </div>

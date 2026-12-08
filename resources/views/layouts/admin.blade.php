@@ -11,17 +11,28 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>
-    <div class="admin-layout">
-        <aside class="admin-sidebar">
-            <a href="{{ route('admin.tableau') }}" class="admin-logo">OutDoor</a>
-            <nav>
-                <a href="{{ route('admin.tableau') }}">Tableau de bord</a>
-            </nav>
-        </aside>
+    <div class="ep">
+        <header class="ep-haut">
+            <div class="ep-marque">
+                <a href="{{ route('admin.tableau') }}" class="ep-logo">OutDoor</a>
+                <span class="ep-pastille">ADMINISTRATION</span>
+            </div>
+            <span class="menu-nom">{{ auth()->user()->prenom }}</span>
+        </header>
 
-        <div class="admin-contenu">
-            @include('partials.messages-flash')
-            <main>
+        <div class="ep-corps">
+            <aside class="ep-sidebar">
+                <p class="ep-sidebar-titre">ESPACE ADMINISTRATEUR</p>
+                <nav>
+                    <a href="{{ route('admin.tableau') }}"
+                       class="ep-lien {{ request()->routeIs('admin.tableau') ? 'actif' : '' }}">
+                        Tableau de bord
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="ep-contenu">
+                @include('partials.messages-flash')
                 @yield('contenu')
             </main>
         </div>
