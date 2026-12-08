@@ -2328,3 +2328,24 @@ a.lien-espace.actif { border-color: var(--vert); }
     border-top: 1px solid var(--bordure);
 }
 .profil-titre { margin: 0 0 1.25rem; font-size: 1.4rem; font-weight: 500; }
+
+/* ===== Notifications ===== */
+.notif-entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+.notif-entete h1 { margin: .3rem 0; font-size: 2.4rem; font-weight: 500; }
+.notif-entete form { margin: 0; }
+
+.notif-liste { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--bordure); border-radius: 14px; overflow: hidden; }
+.notif-ligne { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-top: 1px solid var(--bordure); }
+.notif-ligne:first-child { border-top: 0; }
+.notif-ligne.non-lue { background: var(--fond); }
+.notif-ligne form { margin: 0; }
+
+.notif-icone { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--bordure); border-radius: 50%; background: #fff; color: var(--vert-fonce); }
+.notif-corps { flex: 1; min-width: 0; }
+.notif-corps p { margin: 0 0 .2rem; font-size: .92rem; }
+.notif-ligne.non-lue .notif-corps p { font-weight: 700; }
+.notif-corps small { color: var(--gris); font-size: .75rem; }
+
+.notif-point { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: var(--vert-fonce); cursor: pointer; }
+.notif-vide { padding: 2.5rem 1rem; text-align: center; background: #fff; border: 1px solid var(--bordure); border-radius: 14px; color: var(--gris); }
+.notif-entete .lien-bouton { font-size: .85rem; text-decoration: none; }
