@@ -41,6 +41,8 @@ class StoreAnnonceRequest extends FormRequest
 
         'photos'   => [$creation && blank($this->input('objet_id')) ? 'required' : 'nullable', 'array', 'max:6'],
         'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        'jours'   => ['nullable', 'array'],
+        'jours.*' => ['integer', 'between:1,7', 'distinct'],
     ];
 }
 
