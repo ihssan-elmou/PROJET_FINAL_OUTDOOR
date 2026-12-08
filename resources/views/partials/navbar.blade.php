@@ -21,6 +21,9 @@
 
         @auth
             <a href="{{ route('reservations.index') }}" class="{{ request()->routeIs('reservations.*') ? 'actif' : '' }}">Mes réservations</a>
+             @if (Route::has('favoris.index'))
+                <a href="{{ route('favoris.index') }}" class="{{ request()->routeIs('favoris.*') ? 'actif' : '' }}">Mes favoris</a>
+             @endif
 
             {{-- Un partenaire est aussi un client : il passe d'un espace à l'autre ici --}}
             @if ($utilisateur->est_partenaire)
