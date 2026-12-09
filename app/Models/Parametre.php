@@ -12,12 +12,15 @@ class Parametre extends Model
 
     /** Source unique : libellé, valeur par défaut et bornes autorisées. */
     public const DEFINITIONS = [
-        'expiration_demande_heures'  => ['libelle' => "Expiration d'une demande (heures)",           'defaut' => 48, 'min' => 1, 'max' => 168],
-        'annulation_tardive_jours'   => ['libelle' => "Annulation tardive : moins de … jours",       'defaut' => 2,  'min' => 1, 'max' => 14],
-        'remboursement_total_jours'  => ['libelle' => 'Remboursement à 100 % à partir de … jours',    'defaut' => 7,  'min' => 2, 'max' => 60],
+        'expiration_demande_heures' => ['libelle' => "Expiration d'une demande (heures)",           'defaut' => 48, 'min' => 1, 'max' => 168],
+        'annulation_tardive_jours'  => ['libelle' => "Annulation tardive : moins de … jours",       'defaut' => 2,  'min' => 1, 'max' => 14],
+        'remboursement_total_jours' => ['libelle' => 'Remboursement à 100 % à partir de … jours',    'defaut' => 7,  'min' => 2, 'max' => 60],
         'remboursement_partiel_jours' => ['libelle' => 'Remboursement partiel à partir de … jours',   'defaut' => 2,  'min' => 1, 'max' => 30],
-        'remboursement_partiel_pct'  => ['libelle' => 'Pourcentage du remboursement partiel (%)',     'defaut' => 50, 'min' => 1, 'max' => 99],
-        'avis_delai_jours'           => ['libelle' => "Publication d'un avis seul : jours après la fin", 'defaut' => 7, 'min' => 1, 'max' => 60],
+        'remboursement_partiel_pct' => ['libelle' => 'Pourcentage du remboursement partiel (%)',     'defaut' => 50, 'min' => 1, 'max' => 99],
+        'avis_delai_jours' => ['libelle' => "Publication d'un avis seul : jours après la fin", 'defaut' => 7, 'min' => 1, 'max' => 60],
+        'premium_prix_7j'  => ['libelle' => 'Prix du Premium 7 jours (DH)',  'defaut' => 90,  'min' => 1, 'max' => 10000],
+        'premium_prix_15j' => ['libelle' => 'Prix du Premium 15 jours (DH)', 'defaut' => 150,  'min' => 1, 'max' => 10000],
+        'premium_prix_30j' => ['libelle' => 'Prix du Premium 30 jours (DH)', 'defaut' => 200, 'min' => 1, 'max' => 10000],
     ];
 
     /** Valeur enregistrée par l'admin, sinon valeur par défaut. */
