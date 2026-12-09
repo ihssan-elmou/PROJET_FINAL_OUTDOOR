@@ -2,8 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -11,44 +11,34 @@ class RappelEvaluation extends Notification
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
-    public function __construct()
+    public function __construct(public Reservation $reservation, public bool $relance = false)
     {
-        //
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
     public function via(object $notifiable): array
     {
         return ['mail'];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
     public function toMail(object $notifiable): MailMessage
     {
+        $titre = $this->reservation->annonce->titre;
+
         return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+            ->subject($this->relance ? 'Rappel : votre avis nous intéresse' : 'Donnez votre avis sur votre location')
+            ->greeting('Bonjour ' . ($notifiable->prenom ?? '') . ',')
+            ->line($this->relance
+                ? "Vous n'avez pas encore donné votre avis sur la location « {$titre} »."
+                : "Votre location « {$titre} » est terminée.")
+            ->line('Votre avis aide les autres membres et sera publié dès que les deux parties auront évalué, ou au bout de quelques jours.')
+            ->action('Donner mon avis', route('evaluations.create', $this->reservation));
     }
 
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         return [
-            //
+            'reservation_id' => $this->reservation->id,
+            'relance'        => $this->relance,
         ];
     }
 }
