@@ -1,31 +1,54 @@
 {{--
     Barre de navigation du site.
     - visiteur : Accueil, Explorer, Inscription, Connexion
-    - connecté : Accueil, Explorer, Mes réservations, changement d'espace (avec phrase), icônes, avatar, Déconnexion
+    - connecté : Accueil, Explorer, Mes réservations, Mes favoris,
+      changement d'espace, icônes, avatar, Déconnexion
 --}}
-@php $utilisateur = auth()->user(); @endphp
+
+@php
+    $utilisateur = auth()->user();
+@endphp
 
 <header class="entete">
+
     <div class="entete-gauche">
         <a href="{{ route('accueil') }}" class="logo">OutDoor</a>
+
         @auth
             <span class="pastille-espace">ESPACE CLIENT</span>
         @endauth
     </div>
 
-    <button type="button" class="burger" aria-label="Menu" aria-expanded="false">☰</button>
+    <button type="button" class="burger" aria-label="Menu" aria-expanded="false">
+        ☰
+    </button>
 
     <nav class="menu" aria-label="Navigation principale">
-        <a href="{{ route('accueil') }}" class="{{ request()->routeIs('accueil') ? 'actif' : '' }}">Accueil</a>
-        <a href="{{ route('annonces.index') }}" class="{{ request()->routeIs('annonces.*') ? 'actif' : '' }}">Explorer</a>
+
+        <a href="{{ route('accueil') }}"
+           class="{{ request()->routeIs('accueil') ? 'actif' : '' }}">
+            Accueil
+        </a>
+
+        <a href="{{ route('annonces.index') }}"
+           class="{{ request()->routeIs('annonces.*') ? 'actif' : '' }}">
+            Explorer
+        </a>
 
         @auth
-            <a href="{{ route('reservations.index') }}" class="{{ request()->routeIs('reservations.*') ? 'actif' : '' }}">Mes réservations</a>
-             @if (Route::has('favoris.index'))
-                <a href="{{ route('favoris.index') }}" class="{{ request()->routeIs('favoris.*') ? 'actif' : '' }}">Mes favoris</a>
-             @endif
 
-            {{-- Un partenaire est aussi un client : il passe d'un espace à l'autre ici --}}
+            <a href="{{ route('reservations.index') }}"
+               class="{{ request()->routeIs('reservations.*') ? 'actif' : '' }}">
+                Mes réservations
+            </a>
+
+            @if (Route::has('favoris.index'))
+                <a href="{{ route('favoris.index') }}"
+                   class="{{ request()->routeIs('favoris.*') ? 'actif' : '' }}">
+                    Mes favoris
+                </a>
+            @endif
+
             @if ($utilisateur->est_partenaire)
                 @include('partials.lien-espace', ['vers' => 'partenaire'])
             @else
@@ -33,37 +56,90 @@
             @endif
 
             @if ($utilisateur->est_admin && Route::has('admin.tableau'))
-                <a href="{{ route('admin.tableau') }}" class="{{ request()->routeIs('admin.*') ? 'actif' : '' }}">Administration</a>
+                <a href="{{ route('admin.tableau') }}"
+                   class="{{ request()->routeIs('admin.*') ? 'actif' : '' }}">
+                    Administration
+                </a>
             @endif
 
+            {{-- Icônes messagerie et notifications --}}
             <div class="menu-icones">
+
+                {{-- Messagerie --}}
                 @if (Route::has('messages.index'))
-                    <a href="{{ route('messages.index') }}" class="icone-bouton" aria-label="Messagerie">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-                        @if (($nbMessagesNonLus ?? 0) > 0)
-                            <span class="icone-badge">{{ $nbMessagesNonLus }}</span>
-                        @endif
+                    <a href="{{ route('messages.index') }}"
+                       class="icone-bouton"
+                       aria-label="Messagerie"
+                       data-messages-compteur-url="{{ route('messages.compteur') }}">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+                        </svg>
+
+                        <span class="icone-badge"
+                              data-messages-compteur-badge
+                              @if (($nbMessagesNonLus ?? 0) < 1) hidden @endif>
+                            {{ $nbMessagesNonLus ?? 0 }}
+                        </span>
                     </a>
                 @endif
 
-                                @if (Route::has('notifications.index'))
-                    <a href="{{ route('notifications.index') }}" class="icone-bouton" aria-label="Notifications"
-                       @if (Route::has('notifications.compteur')) data-compteur-url="{{ route('notifications.compteur') }}" @endif>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-                        <span class="icone-badge" data-compteur-badge @if (($nbNotificationsNonLues ?? 0) < 1) hidden @endif>{{ $nbNotificationsNonLues ?? 0 }}</span>
+                {{-- Notifications --}}
+                @if (Route::has('notifications.index'))
+                    <a href="{{ route('notifications.index') }}"
+                       class="icone-bouton"
+                       aria-label="Notifications"
+                       @if (Route::has('notifications.compteur'))
+                           data-compteur-url="{{ route('notifications.compteur') }}"
+                       @endif>
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>
+                            <path d="M10 20a2 2 0 0 0 4 0"/>
+                        </svg>
+
+                        <span class="icone-badge"
+                              data-compteur-badge
+                              @if (($nbNotificationsNonLues ?? 0) < 1) hidden @endif>
+                            {{ $nbNotificationsNonLues ?? 0 }}
+                        </span>
                     </a>
                 @endif
+
             </div>
 
+            {{-- Profil utilisateur --}}
             @include('partials.menu-avatar')
 
+            {{-- Déconnexion --}}
             <form method="POST" action="{{ route('deconnexion') }}">
                 @csrf
-                <button type="submit" class="btn btn-contour">Déconnexion</button>
+
+                <button type="submit"
+                        class="nav-deconnexion"
+                        aria-label="Déconnexion"
+                        title="Déconnexion">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M10 17l5-5-5-5"/>
+                        <path d="M15 12H3"/>
+                        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                    </svg>
+
+                </button>
             </form>
+
         @else
-            <a href="{{ route('inscription') }}" class="btn btn-contour">Inscription</a>
-            <a href="{{ route('connexion') }}" class="btn">Connexion</a>
+
+            <a href="{{ route('inscription') }}" class="btn btn-contour">
+                Inscription
+            </a>
+
+            <a href="{{ route('connexion') }}" class="btn">
+                Connexion
+            </a>
+
         @endauth
+
     </nav>
 </header>

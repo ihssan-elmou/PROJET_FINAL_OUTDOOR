@@ -279,3 +279,55 @@ document.addEventListener('submit', function (e) {
     setInterval(actualiserCloche, INTERVALLE);
     document.addEventListener('visibilitychange', actualiserCloche);   // mise à jour dès qu'on revient sur l'onglet
 })();
+// ----- Badge de messagerie partenaire : actualisation toutes les 3 secondes -----
+(function () {
+    var iconeMessages = document.querySelector('[data-messages-compteur-url]');
+    var badge = iconeMessages
+        ? iconeMessages.querySelector('[data-messages-compteur-badge]')
+        : null;
+
+    // Si l'icône n'existe pas, arrêter le script.
+    if (!iconeMessages || !badge) return;
+
+    var INTERVALLE = 3000;
+
+    function actualiserCompteurMessages() {
+
+        // Ne pas envoyer de requête si l'onglet est invisible.
+        if (document.visibilityState !== 'visible') return;
+
+        var xhr = new XMLHttpRequest();
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                try {
+                    var donnees = JSON.parse(xhr.responseText);
+                    var nombre = Number(donnees.nombre) || 0;
+
+                    // Actualiser le badge.
+                    badge.textContent = nombre > 99 ? '99+' : nombre;
+                    badge.hidden = nombre < 1;
+
+                } catch (erreur) {
+                    console.error('Erreur lors de la lecture du compteur de messages.');
+                }
+            }
+        };
+
+        xhr.open('GET', iconeMessages.dataset.messagesCompteurUrl, true);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+        xhr.send(null);
+    }
+
+    // Actualiser dès le chargement de la page.
+    actualiserCompteurMessages();
+
+    // Actualiser toutes les 3 secondes.
+    setInterval(actualiserCompteurMessages, INTERVALLE);
+
+    // Actualiser lorsqu'on revient sur l'onglet.
+    document.addEventListener('visibilitychange', actualiserCompteurMessages);
+
+})();

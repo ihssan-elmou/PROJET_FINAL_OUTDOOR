@@ -69,13 +69,29 @@
                 @endif
             </section>
 
-            <section class="fiche-bloc proprietaire">
-                <div class="avatar">{{ $initiales }}</div>
-                <div>
-                    <small>PROPRIÉTAIRE</small>
-                    <strong>{{ $annonce->partenaire->surnom }}</strong>
-                </div>
-            </section>
+           <section class="fiche-bloc proprietaire">
+    <div class="avatar">{{ $initiales }}</div>
+
+    <div>
+        <small>PROPRIÉTAIRE</small>
+        <strong>{{ $annonce->partenaire->surnom }}</strong>
+    </div>
+
+    <div class="proprietaire-contact">
+        @auth
+            @if (auth()->id() != $annonce->partenaire->id)
+                <a href="{{ route('messages.demarrer', $annonce) }}"
+                   class="btn btn-contour">
+                    Contacter le propriétaire
+                </a>
+            @endif
+        @else
+            <a href="{{ route('connexion') }}" class="btn btn-contour">
+                Connectez-vous pour contacter
+            </a>
+        @endauth
+    </div>
+</section>
 
             <section class="fiche-bloc">
                 <h2>Localisation</h2>
