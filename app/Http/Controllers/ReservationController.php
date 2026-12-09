@@ -10,6 +10,10 @@ use App\Services\ReservationService;
 use Illuminate\Support\Facades\Gate;
 use App\Notifications\ReservationRefusee;
 use App\Notifications\InfosClientPartenaire;
+use App\Models\Paiement;
+use App\Notifications\PaiementRecu;
+use App\Notifications\ReservationAnnuleeParPartenaire;
+use App\Models\Notification;
 
 class ReservationController extends Controller
 {
@@ -48,6 +52,8 @@ try {
     report($e);
 }
 
+Notification::envoyer($annonce->partenaire_id, "Nouvelle demande de réservation pour « {$annonce->titre} ».");
+
         return redirect()->route('reservations.index')
             ->with('succes', 'Demande envoyée au partenaire.');
     }
@@ -73,7 +79,19 @@ try {
     report($e);
 }
 
+try {
+    $paiement = Paiement::where('reservation_id', $reservation->id)->where('type', 'location')->first();
+    if ($paiement) {
+        $reservation->client->notify(new PaiementRecu($paiement));
+    }
+} catch (\Throwable $e) {
+    report($e);
+}
+
+Notification::envoyer($reservation->client_id, "Votre réservation « {$reservation->annonce->titre} » a été confirmée.");
+Notification::envoyer($reservation->client_id, "Paiement de {$reservation->prix_total} DH enregistré pour « {$reservation->annonce->titre} ».");
         return back()->with('succes', 'Réservation confirmée.');
+
     }
 
     public function refuser(Reservation $reservation)
@@ -91,17 +109,39 @@ try {
         report($e);
     }
 
+    Notification::envoyer($reservation->client_id, "Votre demande pour « {$reservation->annonce->titre} » a été refusée.");
+
     return back()->with('succes', 'Demande refusée.');
 }
 
     public function annuler(Reservation $reservation)
 {
     try {
-        $this->service->annuler($reservation, auth()->user());
+        $reservation = $this->service->annuler($reservation, auth()->user());
     } catch (\DomainException $e) {
         return back()->withErrors(['reservation' => $e->getMessage()]);
     }
 
+    Notification::envoyer($reservation->annonce->partenaire_id, "Le client a annulé sa réservation pour « {$reservation->annonce->titre} ».");
     return back()->with('succes', 'Réservation annulée.');
+}
+public function annulerParPartenaire(Reservation $reservation)
+{
+    Gate::authorize('decider', $reservation);
+    try {
+        $reservation = $this->service->annulerParPartenaire($reservation, auth()->user());
+    } catch (\DomainException $e) {
+        return back()->withErrors(['reservation' => $e->getMessage()]);
+    }
+
+    try {
+        $reservation->client->notify(new ReservationAnnuleeParPartenaire($reservation));
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+Notification::envoyer($reservation->client_id, "Le partenaire a annulé votre réservation pour « {$reservation->annonce->titre} ». Vous êtes remboursé à 100 %.");
+
+    return back()->with('succes', 'Réservation annulée, le client est remboursé à 100 %.');
 }
 }
