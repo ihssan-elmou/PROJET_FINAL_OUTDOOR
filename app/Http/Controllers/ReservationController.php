@@ -13,6 +13,7 @@ use App\Notifications\InfosClientPartenaire;
 use App\Models\Paiement;
 use App\Notifications\PaiementRecu;
 use App\Notifications\ReservationAnnuleeParPartenaire;
+use App\Models\Notification;
 
 class ReservationController extends Controller
 {
@@ -51,6 +52,8 @@ try {
     report($e);
 }
 
+Notification::envoyer($annonce->partenaire_id, "Nouvelle demande de réservation pour « {$annonce->titre} ».");
+
         return redirect()->route('reservations.index')
             ->with('succes', 'Demande envoyée au partenaire.');
     }
@@ -84,6 +87,9 @@ try {
 } catch (\Throwable $e) {
     report($e);
 }
+
+Notification::envoyer($reservation->client_id, "Votre réservation « {$reservation->annonce->titre} » a été confirmée.");
+Notification::envoyer($reservation->client_id, "Paiement de {$reservation->prix_total} DH enregistré pour « {$reservation->annonce->titre} ».");
         return back()->with('succes', 'Réservation confirmée.');
 
     }
@@ -103,17 +109,20 @@ try {
         report($e);
     }
 
+    Notification::envoyer($reservation->client_id, "Votre demande pour « {$reservation->annonce->titre} » a été refusée.");
+
     return back()->with('succes', 'Demande refusée.');
 }
 
     public function annuler(Reservation $reservation)
 {
     try {
-        $this->service->annuler($reservation, auth()->user());
+        $reservation = $this->service->annuler($reservation, auth()->user());
     } catch (\DomainException $e) {
         return back()->withErrors(['reservation' => $e->getMessage()]);
     }
 
+    Notification::envoyer($reservation->annonce->partenaire_id, "Le client a annulé sa réservation pour « {$reservation->annonce->titre} ».");
     return back()->with('succes', 'Réservation annulée.');
 }
 public function annulerParPartenaire(Reservation $reservation)
@@ -130,6 +139,8 @@ public function annulerParPartenaire(Reservation $reservation)
     } catch (\Throwable $e) {
         report($e);
     }
+
+Notification::envoyer($reservation->client_id, "Le partenaire a annulé votre réservation pour « {$reservation->annonce->titre} ». Vous êtes remboursé à 100 %.");
 
     return back()->with('succes', 'Réservation annulée, le client est remboursé à 100 %.');
 }

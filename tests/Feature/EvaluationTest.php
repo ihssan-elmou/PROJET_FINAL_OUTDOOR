@@ -67,14 +67,13 @@ class EvaluationTest extends TestCase
         $this->assertSame(3, Evaluation::where('visible', true)->count());
     }
 
-    public function test_avis_en_retard_publies_apres_le_delai(): void
+    public function test_avis_seul_publie_une_semaine_apres_la_fin(): void
     {
-        $ancien = $this->reservation();
-        $recent = $this->reservation();
+        $ancien = $this->reservation(StatutReservation::Terminee, -8); // fin il y a 8 jours
+        $recent = $this->reservation(StatutReservation::Terminee, -3); // fin il y a 3 jours
 
         $e1 = $this->service()->creer($ancien, $ancien->client, 'objet', 5);
         $e2 = $this->service()->creer($recent, $recent->client, 'objet', 4);
-        Evaluation::whereKey($e1->id)->update(['created_at' => now()->subDays(15)]);
 
         $nb = $this->service()->publierEnRetard();
 

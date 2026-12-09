@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class EvaluationService
 {
     /** Délai après lequel un avis devient visible même sans réponse de l'autre partie. */
-    public const DELAI_PUBLICATION_JOURS = 14;
+    public const DELAI_PUBLICATION_JOURS = 7;
 
     public function creer(
         Reservation $reservation,
@@ -78,10 +78,11 @@ class EvaluationService
     }
 
     /** Publie les avis restés cachés après le délai (R10). Appelée par l'agent. */
+       /** R10 : publie les avis restés seuls, une semaine après la fin de la location. Appelée par l'agent. */
     public function publierEnRetard(): int
     {
         return Evaluation::where('visible', false)
-            ->where('created_at', '<=', now()->subDays(self::DELAI_PUBLICATION_JOURS))
+            ->whereHas('reservation', fn ($q) => $q->whereDate('date_fin', '<=', today()->subDays(self::DELAI_PUBLICATION_JOURS)))
             ->update(['visible' => true]);
     }
 }
