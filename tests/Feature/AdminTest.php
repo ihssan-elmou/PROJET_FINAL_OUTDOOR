@@ -42,15 +42,13 @@ class AdminTest extends TestCase
             ->assertSessionHasErrors('remboursement_partiel_jours');
     }
 
-    private function donneesValides(array $surcharge = []): array
-    {
-        return array_merge([
-            'expiration_demande_heures' => 72,
-            'annulation_tardive_jours' => 2,
-            'remboursement_total_jours' => 7,
-            'remboursement_partiel_jours' => 2,
-            'remboursement_partiel_pct' => 50,
-            'avis_delai_jours' => 7,
-        ], $surcharge);
-    }
+    private function donneesValides(array $surcharge = []): array{
+    $defauts = collect(Parametre::DEFINITIONS)->map(fn ($d) => $d['defaut'])->all();
+
+    return array_merge($defauts, [
+        'expiration_demande_heures' => 72,
+        'remboursement_total_jours' => 7,
+        'remboursement_partiel_jours' => 2,
+    ], $surcharge);
+}
 }

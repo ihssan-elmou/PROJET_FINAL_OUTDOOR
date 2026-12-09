@@ -357,5 +357,29 @@ class AuthTest extends TestCase
         $this->assertDatabaseMissing('appareils_confiance', ['utilisateur_id' => $utilisateur->id]);
         $this->assertAuthenticatedAs($utilisateur);
     }
+    public function test_compte_suspendu_ne_peut_pas_se_connecter(): void
+{
+    Notification::fake();
+    $utilisateur = Utilisateur::factory()->create(['statut' => 'suspendu']);
+
+    $response = $this->post('/connexion', [
+        'email' => $utilisateur->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    Notification::assertNothingSent();
+    $this->assertGuest();
+}
+
+public function test_admin_est_redirige_vers_l_administration(): void
+{
+    $admin = Utilisateur::factory()->create(['est_admin' => true]);
+    $code = app(DeuxFacteursService::class)->generer($admin);
+
+    $this->withSession(['2fa_utilisateur_id' => $admin->id])
+        ->post(route('2fa.verifier'), ['code' => $code])
+        ->assertRedirect(route('admin.tableau'));
+}
 }
 

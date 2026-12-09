@@ -26,9 +26,15 @@ class ConnexionController extends Controller{
         $utilisateur = Utilisateur::where('email', $identifiants['email'])->first();
 
         if (! $utilisateur || ! Hash::check($identifiants['password'], $utilisateur->password)) {
-            return back()
-                ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
-                ->onlyInput('email');
+        return back()
+        ->withErrors(['email' => 'Email ou mot de passe incorrect.'])
+        ->onlyInput('email');
+        }
+
+        if ($utilisateur->statut === 'suspendu') {
+        return back()
+        ->withErrors(['email' => 'Votre compte est suspendu. Contactez l’administrateur.'])
+        ->onlyInput('email');
         }
         $jeton = $request->cookie(AppareilConfianceService::NOM_COOKIE);
 
@@ -38,6 +44,10 @@ class ConnexionController extends Controller{
             $request->session()->forget(['2fa_utilisateur_id', '2fa_remember', '2fa_type']);
             $request->session()->regenerate();
             $request->session()->put('2fa_verifie', true);
+
+            if ($utilisateur->est_admin) {
+            return redirect()->intended(route('admin.tableau'));
+            }
 
             if ($utilisateur->est_partenaire) {
                 return redirect()->intended(route('partenaire.tableau'));
