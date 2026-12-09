@@ -24,9 +24,12 @@ class UtilisateurController extends Controller
                         ->orWhere('email', 'like', "%{$recherche}%");
                 });
             })
-            ->when(in_array($statut, ['actif', 'suspendu'], true), function ($requete) use ($statut) {
-                $requete->where('statut', $statut);
-            })
+->when(in_array($statut, ['actif', 'suspendu'], true), function ($requete) use ($statut) {
+$requete->where('statut', $statut);
+})
+->when($statut === 'bloque', function ($requete) {
+    $requete->where('reservations_bloquees_jusqua', '>', now());
+})
             ->orderBy('nom')
             ->paginate(10)
             ->withQueryString();
@@ -51,4 +54,11 @@ class UtilisateurController extends Controller
 
         return back()->with('succes', 'Compte réactivé.');
     }
+    public function debloquer(Utilisateur $utilisateur): RedirectResponse
+ {
+    $utilisateur->reservations_bloquees_jusqua = null;
+    $utilisateur->save();
+
+    return back()->with('succes', 'Réservations débloquées.');
+}
 }

@@ -51,4 +51,27 @@ class AdminTest extends TestCase
         'remboursement_partiel_jours' => 2,
     ], $surcharge);
 }
+public function test_admin_debloque_un_client(): void
+{
+    $admin = Utilisateur::factory()->create(['est_admin' => true]);
+    $client = Utilisateur::factory()->create(['reservations_bloquees_jusqua' => now()->addDays(10)]);
+
+    $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+        ->patch(route('admin.utilisateurs.debloquer', $client))
+        ->assertRedirect();
+
+    $this->assertNull($client->fresh()->reservations_bloquees_jusqua);
+}
+
+public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
+{
+    $admin = Utilisateur::factory()->create(['est_admin' => true]);
+    $bloque = Utilisateur::factory()->create(['nom' => 'Zbloque', 'reservations_bloquees_jusqua' => now()->addDays(5)]);
+    $libre = Utilisateur::factory()->create(['nom' => 'Zlibre']);
+
+    $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+        ->get(route('admin.utilisateurs.index', ['statut' => 'bloque']))
+        ->assertSee('Zbloque')
+        ->assertDontSee('Zlibre');
+}
 }
