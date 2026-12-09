@@ -46,12 +46,11 @@
                     </a>
                 @endif
 
-                @if (Route::has('notifications.index'))
-                    <a href="{{ route('notifications.index') }}" class="icone-bouton" aria-label="Notifications">
+                                @if (Route::has('notifications.index'))
+                    <a href="{{ route('notifications.index') }}" class="icone-bouton" aria-label="Notifications"
+                       @if (Route::has('notifications.compteur')) data-compteur-url="{{ route('notifications.compteur') }}" @endif>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-                        @if (($nbNotificationsNonLues ?? 0) > 0)
-                            <span class="icone-badge">{{ $nbNotificationsNonLues }}</span>
-                        @endif
+                        <span class="icone-badge" data-compteur-badge @if (($nbNotificationsNonLues ?? 0) < 1) hidden @endif>{{ $nbNotificationsNonLues ?? 0 }}</span>
                     </a>
                 @endif
             </div>

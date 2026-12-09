@@ -234,3 +234,48 @@ document.addEventListener('submit', function (e) {
     // 9. Envoyer la requête
     xhr.send(null);
 });
+
+// ----- Cloche de notifications : mise à jour toutes les 3 secondes (AJAX avec XMLHttpRequest) -----
+(function () {
+    var cloche = document.querySelector('[data-compteur-url]');
+    var badge = cloche ? cloche.querySelector('[data-compteur-badge]') : null;
+    if (!cloche || !badge) return;   // visiteur non connecté, ou cloche absente
+
+    var INTERVALLE = 3000;          // 3 secondes
+
+    function actualiserCloche() {
+        // Inutile d'interroger le serveur si l'onglet est en arrière-plan
+        if (document.visibilityState !== 'visible') return;
+
+        // Création de l'objet XMLHttpRequest (un nouvel objet pour chaque requête)
+        var objetXHR = new XMLHttpRequest();
+
+        // Fonction de rappel : appelée à chaque changement d'état
+        objetXHR.onreadystatechange = function () {
+            // État 4 : les données sont disponibles chez le client ; statut 200 : tout s'est bien passé
+            if (objetXHR.readyState === 4 && objetXHR.status === 200) {
+                try {
+                    var donnees = JSON.parse(objetXHR.responseText);
+                    var nombre = Number(donnees.nombre) || 0;
+
+                    // Mise à jour de la page (DOM)
+                    badge.textContent = nombre > 99 ? '99+' : nombre;
+                    badge.hidden = nombre < 1;
+                } catch (erreur) {
+                    // Réponse inattendue (par exemple session expirée) : on réessaie au prochain tour
+                }
+            }
+        };
+
+        // Configuration : méthode GET, requête asynchrone (true)
+        objetXHR.open('GET', cloche.dataset.compteurUrl, true);
+        objetXHR.setRequestHeader('Accept', 'application/json');
+        objetXHR.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+        // Envoi de la requête
+        objetXHR.send(null);
+    }
+
+    setInterval(actualiserCloche, INTERVALLE);
+    document.addEventListener('visibilitychange', actualiserCloche);   // mise à jour dès qu'on revient sur l'onglet
+})();
