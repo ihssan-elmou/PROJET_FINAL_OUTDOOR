@@ -163,23 +163,30 @@ class AnnonceSeeder extends Seeder
         'poids_kg'        => $poids,
     ]);
 
-    Annonce::factory()->create([
-        'objet_id'           => $objet->id,
-        'titre'              => $titre,
-        'description'        => $desc,
-        'prix_jour'          => $prix,
-        'ville'              => $ville,
-        'latitude'           => $lat + mt_rand(-40, 40) / 10000,
-        'longitude'          => $lng + mt_rand(-40, 40) / 10000,
-        'date_dispo'         => $debut,
+    $annonce = Annonce::factory()->create([
+        'objet_id'   => $objet->id,
+        'titre'   => $titre,
+        'description'   => $desc,
+        'prix_jour'  => $prix,
+        'ville'  => $ville,
+        'latitude'  => $lat + mt_rand(-40, 40) / 10000,
+        'longitude' => $lng + mt_rand(-40, 40) / 10000,
+        'date_dispo'  => $debut,
         'date_fin_dispo'     => $debut->copy()->addMonths(6),
-        'caution'            => $caution,
+        'caution'  => $caution,
         'livraison_possible' => $livraison,
-        'frais_livraison'    => $frais,
-        'premium_debut'      => $premium ? $debut : null,
-        'premium_fin'        => $premium ? $debut->copy()->addDays(15) : null,
-        'statut'             => 'disponible',
+        'frais_livraison'  => $frais,
+        'premium_debut'  => $premium ? $debut : null,
+        'premium_fin' => $premium ? $debut->copy()->addDays(15) : null,
+        'statut'  => 'disponible',
     ]);
+
+         if ($idx % 5 === 4) {
+        $annonce->disponibilites()->createMany([
+            ['jour_semaine' => 6],
+            ['jour_semaine' => 7],
+        ]);
+    }
 
          $n = $idx + 1;
           Photo::create(['objet_id' => $objet->id, 'chemin' => "images/seed/{$n}.jpg", 'est_principale' => true]);

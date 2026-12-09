@@ -5,7 +5,7 @@
     );
 @endphp
 
-<span class="menu-profil">
+<a href="{{ route('profil.edit') }}" class="menu-profil" aria-label="Mon profil">
     <span class="avatar-nav">{{ $initiale }}</span>
     <span class="menu-nom">{{ $u->prenom }}</span>
-</span>
+</a>

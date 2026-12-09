@@ -20,12 +20,12 @@ class Reservation extends Model
     protected function casts(): array
     {
         return [
-            'date_debut'        => 'date',
-            'date_fin'          => 'date',
+            'date_debut' => 'date',
+            'date_fin' => 'date',
             'date_expiration'   => 'datetime',
-            'statut'            => StatutReservation::class,
+            'statut' => StatutReservation::class,
             'mode_recuperation' => ModeRecuperation::class,
-            'tardive'         => 'boolean',
+            'tardive'  => 'boolean',
             'date_annulation' => 'datetime',
             'etait_confirmee' => 'boolean',
         ];

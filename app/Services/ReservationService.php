@@ -15,7 +15,7 @@ class ReservationService
 {
     /**
      * Crée une demande de réservation (statut en attente).
-     * Règles : R5 (dates), R6 (chevauchement), R14 (pas sa propre annonce), R15 (expiration 48 h).
+     * Règles :dates, chevauchement,pas sa propre annonce, expiration 48 h.
      */
     public function creerDemande(Utilisateur $client, Annonce $annonce, array $donnees): Reservation
     {
@@ -23,14 +23,14 @@ class ReservationService
         $fin   = Carbon::parse($donnees['date_fin'])->startOfDay();
         $mode  = ModeRecuperation::from($donnees['mode_recuperation'] ?? 'retrait');
 
-        // R14
+
         if ($annonce->partenaire_id === $client->id) {
             throw new \DomainException('Vous ne pouvez pas réserver votre propre annonce.');
         }
         if ($annonce->archivee) {
             throw new \DomainException("Cette annonce n'est plus disponible.");
         }
-        // R5
+        
         if ($debut->lt(today())) {
             throw new \DomainException('La date de début ne peut pas être dans le passé.');
         }
@@ -48,6 +48,9 @@ class ReservationService
         }
         if ($mode === ModeRecuperation::Livraison && ! $annonce->livraison_possible) {
             throw new \DomainException("La livraison n'est pas proposée pour cet objet.");
+        }
+        if (! $annonce->couvre($debut, $fin)) {
+             throw new \DomainException("L'objet n'est pas disponible certains jours de cette période.");
         }
 
         return DB::transaction(function () use ($client, $annonce, $debut, $fin, $mode, $donnees) {
@@ -67,7 +70,7 @@ class ReservationService
             [$frais, $total] = $this->calculerPrix($annonce, $debut, $fin, $mode);
 
             return Reservation::create([
-                'client_id'         => $client->id,
+                'client_id' => $client->id,
                 'annonce_id'        => $annonce->id,
                 'date_debut'        => $debut,
                 'date_fin'          => $fin,
@@ -90,7 +93,7 @@ class ReservationService
         return [$frais, round($jours * (float) $annonce->prix_jour + $frais, 2)];
     }
 
-    /** Le partenaire confirme (R15 : dans les 48 h). */
+    /** Le partenaire confirme . */
 public function confirmer(Reservation $reservation): Reservation
 {
     $r = DB::transaction(function () use ($reservation) {
@@ -109,6 +112,9 @@ public function confirmer(Reservation $reservation): Reservation
         // R18 : débit à la confirmation
         app(PaiementService::class)->debiter($r);
 
+        $r->update(['statut' => StatutReservation::Confirmee,
+                    'etait_confirmee' => true,
+                    ]);
         return $r;
     });
 
@@ -131,7 +137,7 @@ public function refuser(Reservation $reservation): Reservation
     });
 }
 
-    /** R13 : le client annule sa réservation, avant son début. */
+    /**  le client annule sa réservation, avant son début. */
 public function annuler(Reservation $reservation, Utilisateur $client): Reservation
 {
     return DB::transaction(function () use ($reservation, $client) {
@@ -154,7 +160,7 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
         $tardive = $etaitConfirmee && $joursAvant < 2;
 
         $r->update([
-            'statut'          => StatutReservation::Annulee,
+            'statut'=> StatutReservation::Annulee,
             'annulee_par'     => 'client',
             'tardive'         => $tardive,
             'etait_confirmee' => $etaitConfirmee,

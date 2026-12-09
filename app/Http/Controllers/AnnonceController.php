@@ -59,10 +59,12 @@ class AnnonceController extends Controller
                     'etat'            => $v['etat'] ?? 'bon',
                 ]);
 
-            Annonce::create(Arr::only($v, self::CHAMPS_ANNONCE) + [
+            $annonce = Annonce::create(Arr::only($v, self::CHAMPS_ANNONCE) + [
                 'objet_id' => $objet->id,
-                'statut'   => StatutAnnonce::Disponible->value,
-            ]);
+                 'statut'   => StatutAnnonce::Disponible->value,
+             ]);
+
+            $this->enregistrerJours($annonce, $v['jours'] ?? []);
 
             $this->photos->store($objet, $request->file('photos', []));
         });
@@ -75,7 +77,7 @@ class AnnonceController extends Controller
         Gate::authorize('update', $annonce);
 
         return view('annonces.edit', [
-            'annonce'    => $annonce->load('photos'),
+            'annonce' => $annonce->load('photos', 'disponibilites'),
             'categories' => Categorie::orderBy('nom')->get(),
         ]);
     }
@@ -91,6 +93,9 @@ class AnnonceController extends Controller
 
             if ($request->hasFile('photos')) {
                 $this->photos->store($annonce->objet, $request->file('photos'));
+            }
+            if ($request->has('jours')) {
+                $this->enregistrerJours($annonce, $v['jours'] ?? []);
             }
         });
 
@@ -115,5 +120,14 @@ class AnnonceController extends Controller
         $this->photos->delete($photo);
 
         return back()->with('succes', 'Photo supprimée.');
+    }
+
+
+        private function enregistrerJours(Annonce $annonce, array $jours): void
+    {
+            $annonce->disponibilites()->delete();
+            $annonce->disponibilites()->createMany(
+             array_map(fn ($j) => ['jour_semaine' => (int) $j], $jours)
+    );
     }
 }
