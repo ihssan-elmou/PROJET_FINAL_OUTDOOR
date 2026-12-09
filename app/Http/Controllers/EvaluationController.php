@@ -86,7 +86,7 @@ class EvaluationController extends Controller
             return back()->withInput()->withErrors(['evaluation' => $e->getMessage()]);
         }
 
-        return redirect()->route('evaluations.index')
-            ->with('succes', 'Merci, votre avis est enregistré. Il sera visible quand l\'autre partie aura évalué (ou après 14 jours).');
+                return redirect()->route('evaluations.index')
+            ->with('succes', 'Merci, votre avis est enregistré. Il sera visible quand l\'autre partie aura évalué (ou une semaine après la fin de la location).');
     }
 }
