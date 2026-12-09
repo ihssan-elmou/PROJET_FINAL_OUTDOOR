@@ -92,9 +92,10 @@ class PremiumService
                 'date_paiement'  => now(),
             ]);
 
-            // R11/R20 : l'agent préviendra le partenaire avant la fin du premium
+            //  l'agent préviendra le partenaire avant la fin du premium
             TacheAgent::create([
                 'type'            => 'fin_premium',
+                'annonce_id'      => $annonce->id,  
                 'destinataire_id' => $partenaire->id,
                 'date_prevue'     => max(
                     now(),
