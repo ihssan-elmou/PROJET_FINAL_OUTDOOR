@@ -10,6 +10,7 @@ use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\Parametre;
 
 class ReservationService
 {
@@ -79,7 +80,7 @@ class ReservationService
                 'adresse_livraison' => $mode === ModeRecuperation::Livraison ? ($donnees['adresse_livraison'] ?? null) : null,
                 'frais_livraison'   => $frais,
                 'prix_total'        => $total,
-                'date_expiration'   => now()->addHours(config('outdoor.expiration_demande_heures', 48)),
+                'date_expiration'   => now()->addHours(Parametre::valeur('expiration_demande_heures')),
             ]);
         });
     }
@@ -157,7 +158,7 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
 
         // R24 : tardive = confirmée et début dans moins de 2 jours
         $joursAvant = today()->diffInDays($r->date_debut->copy()->startOfDay(), false);
-        $tardive = $etaitConfirmee && $joursAvant < 2;
+        $tardive = $etaitConfirmee && $joursAvant < Parametre::valeur('annulation_tardive_jours');
 
         $r->update([
             'statut'=> StatutReservation::Annulee,
