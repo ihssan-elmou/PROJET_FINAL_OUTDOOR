@@ -2,13 +2,64 @@
 
 namespace App\Services;
 
+use App\Models\Paiement;
+use App\Models\Reservation;
+use Illuminate\Support\Str;
+
 class PaiementService
 {
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
+    /** R18 : débit à la confirmation du partenaire (paiement simulé). */
+    public function debiter(Reservation $reservation): Paiement
     {
-        //
+        $existant = Paiement::where('reservation_id', $reservation->id)
+            ->where('type', 'location')
+            ->first();
+        if ($existant) {
+            return $existant; // évite un double débit
+        }
+
+        return Paiement::create([
+            'reservation_id' => $reservation->id,
+            'annonce_id'     => $reservation->annonce_id,
+            'type'           => 'location',
+            'montant'        => $reservation->prix_total,
+            'statut'         => 'paye',
+            'reference'      => 'PAY-' . strtoupper(Str::random(10)),
+            'date_paiement'  => now(),
+        ]);
+    }
+
+    /** R31 : 100 % à 7 jours ou plus, 50 % de 2 à 6 jours, 0 % en dessous. */
+    public function pourcentageClient(Reservation $reservation): int
+    {
+        $jours = today()->diffInDays($reservation->date_debut->copy()->startOfDay(), false);
+
+        return match (true) {
+            $jours >= 7 => 100,
+            $jours >= 2 => 50,
+            default     => 0,
+        };
+    }
+
+    /** Rembourse un pourcentage du paiement. Renvoie le montant remboursé (0 si rien à rembourser). */
+    public function rembourser(Reservation $reservation, int $pourcentage): float
+    {
+        $paiement = Paiement::where('reservation_id', $reservation->id)
+            ->where('type', 'location')
+            ->where('statut', 'paye')
+            ->first();
+
+        if (! $paiement || $pourcentage <= 0) {
+            return 0.0;
+        }
+
+        $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
+
+        $paiement->update([
+            'montant_rembourse' => $montant,
+            'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',
+        ]);
+
+        return $montant;
     }
 }

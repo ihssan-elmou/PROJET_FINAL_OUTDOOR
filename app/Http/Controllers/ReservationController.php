@@ -10,6 +10,9 @@ use App\Services\ReservationService;
 use Illuminate\Support\Facades\Gate;
 use App\Notifications\ReservationRefusee;
 use App\Notifications\InfosClientPartenaire;
+use App\Models\Paiement;
+use App\Notifications\PaiementRecu;
+use App\Notifications\ReservationAnnuleeParPartenaire;
 
 class ReservationController extends Controller
 {
@@ -73,7 +76,16 @@ try {
     report($e);
 }
 
+try {
+    $paiement = Paiement::where('reservation_id', $reservation->id)->where('type', 'location')->first();
+    if ($paiement) {
+        $reservation->client->notify(new PaiementRecu($paiement));
+    }
+} catch (\Throwable $e) {
+    report($e);
+}
         return back()->with('succes', 'Réservation confirmée.');
+
     }
 
     public function refuser(Reservation $reservation)
@@ -103,5 +115,22 @@ try {
     }
 
     return back()->with('succes', 'Réservation annulée.');
+}
+public function annulerParPartenaire(Reservation $reservation)
+{
+    Gate::authorize('decider', $reservation);
+    try {
+        $reservation = $this->service->annulerParPartenaire($reservation, auth()->user());
+    } catch (\DomainException $e) {
+        return back()->withErrors(['reservation' => $e->getMessage()]);
+    }
+
+    try {
+        $reservation->client->notify(new ReservationAnnuleeParPartenaire($reservation));
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    return back()->with('succes', 'Réservation annulée, le client est remboursé à 100 %.');
 }
 }

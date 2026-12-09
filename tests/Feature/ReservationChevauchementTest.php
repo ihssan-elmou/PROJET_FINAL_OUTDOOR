@@ -8,6 +8,9 @@ use App\Models\Utilisateur;
 use App\Services\ReservationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Models\Disponibilite;
+use App\Enums\StatutReservation;
+use Carbon\Carbon;
 
 class ReservationChevauchementTest extends TestCase
 {
@@ -73,5 +76,29 @@ class ReservationChevauchementTest extends TestCase
         (new ReservationService())->creerDemande(
             Utilisateur::factory()->create(), $annonce->fresh(), $this->dates(10, 12)
         );
+    }
+
+        public function test_creneaux_recurrents_refusent_un_jour_non_ouvert(): void
+    {
+        $annonce = Annonce::factory()->create();
+        Disponibilite::factory()->create(['annonce_id' => $annonce->id, 'jour_semaine' => 1]); // lundi seulement
+        $client = Utilisateur::factory()->create();
+        $lundi = today()->next(Carbon::MONDAY);
+        $service = app(ReservationService::class);
+
+        // Un lundi : accepté
+        $r = $service->creerDemande($client, $annonce, [
+            'date_debut' => $lundi->toDateString(),
+            'date_fin'   => $lundi->toDateString(),
+        ]);
+        $this->assertSame(StatutReservation::EnAttente, $r->statut);
+
+        // Lundi + mardi : refusé
+        $lundiSuivant = $lundi->copy()->addWeek();
+        $this->expectException(\DomainException::class);
+        $service->creerDemande($client, $annonce->fresh(), [
+            'date_debut' => $lundiSuivant->toDateString(),
+            'date_fin'   => $lundiSuivant->copy()->addDay()->toDateString(),
+        ]);
     }
 }
