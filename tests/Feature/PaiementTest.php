@@ -1,0 +1,172 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\StatutReservation;
+use App\Models\Annonce;
+use App\Models\Paiement;
+use App\Models\Reservation;
+use App\Models\Utilisateur;
+use App\Services\PaiementService;
+use App\Services\ReservationService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PaiementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function reservation(
+        int $joursAvantDebut,
+        StatutReservation $statut = StatutReservation::EnAttente,
+        ?int $expirationHeures = 48
+    ): Reservation {
+        $annonce = Annonce::factory()->create();
+        $client  = Utilisateur::factory()->create();
+
+        return Reservation::create([
+            'client_id'       => $client->id,
+            'annonce_id'      => $annonce->id,
+            'date_debut'      => today()->addDays($joursAvantDebut),
+            'date_fin'        => today()->addDays($joursAvantDebut + 1),
+            'statut'          => $statut,
+            'prix_total'      => 100,
+            'date_expiration' => now()->addHours($expirationHeures),
+        ]);
+    }
+
+    /** Réservation confirmée et déjà payée (comme après confirmer()). */
+    private function reservationPayee(int $joursAvantDebut): Reservation
+    {
+        $r = $this->reservation($joursAvantDebut, StatutReservation::Confirmee);
+        app(PaiementService::class)->debiter($r);
+
+        return $r;
+    }
+
+    private function paiement(Reservation $r): ?Paiement
+    {
+        return Paiement::where('reservation_id', $r->id)->first();
+    }
+
+    public function test_confirmation_debite_le_client(): void
+    {
+        $r = $this->reservation(10);
+
+        app(ReservationService::class)->confirmer($r);
+
+        $p = $this->paiement($r);
+        $this->assertNotNull($p);
+        $this->assertSame('paye', $p->statut);
+        $this->assertEquals(100.0, (float) $p->montant);
+    }
+
+    public function test_double_debit_impossible(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $service = app(PaiementService::class);
+
+        $service->debiter($r);
+        $service->debiter($r);
+
+        $this->assertSame(1, Paiement::where('reservation_id', $r->id)->count());
+    }
+
+    public function test_refus_ne_debite_pas(): void
+    {
+        $r = $this->reservation(10);
+
+        app(ReservationService::class)->refuser($r);
+
+        $this->assertNull($this->paiement($r));
+    }
+
+    public function test_expiration_ne_debite_pas(): void
+    {
+        $r = $this->reservation(10, StatutReservation::EnAttente, -1);
+
+        $this->artisan('reservations:expirer')->assertSuccessful();
+
+        $this->assertSame(StatutReservation::Expiree, $r->fresh()->statut);
+        $this->assertNull($this->paiement($r));
+    }
+
+    public function test_annuler_une_demande_en_attente_ne_rembourse_rien(): void
+    {
+        $r = $this->reservation(10);
+
+        app(ReservationService::class)->annuler($r, $r->client);
+
+        $this->assertNull($this->paiement($r));
+    }
+
+    public function test_bareme_de_remboursement_client(): void
+    {
+        // [jours avant le début, montant remboursé attendu, statut attendu]
+        $cas = [
+            [10, 100.0, 'rembourse'],
+            [7,  100.0, 'rembourse'],
+            [6,  50.0,  'rembourse_partiel'],
+            [2,  50.0,  'rembourse_partiel'],
+        ];
+
+        foreach ($cas as [$jours, $montant, $statut]) {
+            $r = $this->reservationPayee($jours);
+
+            app(ReservationService::class)->annuler($r, $r->client);
+
+            $p = $this->paiement($r);
+            $this->assertEquals($montant, (float) $p->montant_rembourse, "J-$jours : montant");
+            $this->assertSame($statut, $p->statut, "J-$jours : statut");
+            $this->assertFalse($r->fresh()->tardive, "J-$jours : pas tardive");
+        }
+    }
+
+    public function test_annulation_tardive_ne_rembourse_rien(): void
+    {
+        $r = $this->reservationPayee(1);
+
+        app(ReservationService::class)->annuler($r, $r->client);
+
+        $p = $this->paiement($r);
+        $this->assertSame('paye', $p->statut);
+        $this->assertEquals(0.0, (float) $p->montant_rembourse);
+        $this->assertTrue($r->fresh()->tardive);
+        $this->assertTrue($r->fresh()->etait_confirmee);
+    }
+
+    public function test_partenaire_annule_et_client_rembourse_a_100(): void
+    {
+        $r = $this->reservationPayee(1); // même tardivement : 100 %
+        $partenaire = Utilisateur::find($r->annonce->partenaire_id);
+
+        app(ReservationService::class)->annulerParPartenaire($r, $partenaire);
+
+        $r = $r->fresh();
+        $p = $this->paiement($r);
+        $this->assertSame(StatutReservation::Annulee, $r->statut);
+        $this->assertSame('partenaire', $r->annulee_par);
+        $this->assertFalse($r->tardive);
+        $this->assertSame('rembourse', $p->statut);
+        $this->assertEquals(100.0, (float) $p->montant_rembourse);
+    }
+
+    public function test_un_autre_partenaire_ne_peut_pas_annuler(): void
+    {
+        $r = $this->reservationPayee(10);
+        $autre = Utilisateur::factory()->create();
+
+        $this->expectException(\DomainException::class);
+        app(ReservationService::class)->annulerParPartenaire($r, $autre);
+    }
+
+    public function test_partenaire_ne_peut_pas_annuler_une_demande_en_attente(): void
+    {
+        $r = $this->reservation(10);
+        $partenaire = Utilisateur::find($r->annonce->partenaire_id);
+
+        $this->expectException(\DomainException::class);
+        app(ReservationService::class)->annulerParPartenaire($r, $partenaire);
+    }
+    
+}

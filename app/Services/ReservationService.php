@@ -43,6 +43,9 @@ class ReservationService
         if ($annonce->date_fin_dispo && $fin->gt($annonce->date_fin_dispo)) {
             throw new \DomainException("L'objet n'est plus disponible après le {$annonce->date_fin_dispo->format('d/m/Y')}.");
         }
+        if (! $annonce->couvre($debut, $fin)) {
+            throw new \DomainException("L'objet n'est pas disponible sur toute la période demandée (créneaux du partenaire).");
+        }
         if ($mode === ModeRecuperation::Livraison && ! $annonce->livraison_possible) {
             throw new \DomainException("La livraison n'est pas proposée pour cet objet.");
         }
