@@ -11,7 +11,11 @@ class TacheAgent extends Model
     protected $table = 'taches_agent';
 
     protected $fillable = [
+<<<<<<< HEAD
         'type', 'reservation_id', 'annonce_id', 'destinataire_id', 'date_prevue',
+=======
+        'type', 'reservation_id', 'destinataire_id', 'date_prevue',
+>>>>>>> b8adda94fac544ed99782872c6452dfe017106fa
         'statut', 'nb_tentatives', 'date_execution',
     ];
 
@@ -20,6 +24,7 @@ class TacheAgent extends Model
         'date_execution' => 'datetime',
         'nb_tentatives'  => 'integer',
     ];
+<<<<<<< HEAD
 
     public function reservation(): BelongsTo
     {
@@ -42,4 +47,6 @@ class TacheAgent extends Model
         return $query->where('statut', 'en_attente')
                      ->where('date_prevue', '<=', now());
     }
+=======
+>>>>>>> b8adda94fac544ed99782872c6452dfe017106fa
 }

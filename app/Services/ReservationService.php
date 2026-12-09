@@ -11,6 +11,7 @@ use App\Models\Utilisateur;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\Parametre;
+use App\Models\Notification;
 
 class ReservationService
 {
@@ -28,6 +29,15 @@ class ReservationService
         if ($annonce->partenaire_id === $client->id) {
             throw new \DomainException('Vous ne pouvez pas réserver votre propre annonce.');
         }
+
+                // Paliers d'annulation : blocage de 14 jours, puis une seule demande en attente
+        if ($client->reservations_bloquees_jusqua && $client->reservations_bloquees_jusqua->isFuture()) {
+            throw new \DomainException("Vos réservations sont suspendues jusqu'au {$client->reservations_bloquees_jusqua->format('d/m/Y')} (annulations répétées).");
+        }
+        if ($this->annulationsRecentes($client) >= 3 && Reservation::where('client_id', $client->id)->enAttente()->exists()) {
+            throw new \DomainException("Suite à vos annulations, vous ne pouvez avoir qu'une seule demande en attente à la fois.");
+        }
+
         if ($annonce->archivee) {
             throw new \DomainException("Cette annonce n'est plus disponible.");
         }
@@ -173,6 +183,9 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
             $paiements = app(PaiementService::class);
             $paiements->rembourser($r, $paiements->pourcentageClient($r));
         }
+                if ($etaitConfirmee) {
+            $this->appliquerPaliers($client);
+        }
 
         return $r;
     });
@@ -209,4 +222,28 @@ public function annulerParPartenaire(Reservation $reservation, Utilisateur $part
         return $r;
     });
 }
+    /** Annulations par le client de réservations confirmées, sur les 90 derniers jours. */
+    public function annulationsRecentes(Utilisateur $client): int
+    {
+        return Reservation::where('client_id', $client->id)
+            ->where('annulee_par', 'client')
+            ->where('etait_confirmee', true)
+            ->where('date_annulation', '>=', now()->subDays(90))
+            ->count();
+    }
+
+    /** Paliers : 2 = avertissement, 3 = une seule demande en attente, 4 et plus = blocage 14 jours. */
+    private function appliquerPaliers(Utilisateur $client): void
+    {
+        $n = $this->annulationsRecentes($client);
+
+        if ($n >= 4) {
+            $client->update(['reservations_bloquees_jusqua' => now()->addDays(14)]);
+            Notification::envoyer($client->id, 'Vos réservations sont suspendues pendant 14 jours à cause de vos annulations répétées. Un administrateur examinera votre compte.');
+        } elseif ($n === 3) {
+            Notification::envoyer($client->id, "Attention : 3 annulations en 90 jours. Vous ne pouvez plus avoir qu'une seule demande en attente à la fois.");
+        } elseif ($n === 2) {
+            Notification::envoyer($client->id, 'Avertissement : 2 annulations de réservations confirmées en 90 jours. Au-delà, vos réservations seront limitées.');
+        }
+    }
 }
