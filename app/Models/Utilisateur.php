@@ -17,7 +17,7 @@ class Utilisateur extends Authenticatable
     
     protected $fillable = [
         'nom', 'prenom', 'surnom', 'email', 'password',
-        'telephone', 'adresse', 'ville', 'est_partenaire',
+        'telephone', 'adresse', 'ville', 'est_partenaire','reservations_bloquees_jusqua',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -27,6 +27,7 @@ class Utilisateur extends Authenticatable
         'est_admin'        => 'boolean',
         'date_inscription' => 'datetime',
         'password'         => 'hashed',
+        'reservations_bloquees_jusqua' => 'datetime',
     ];
 
     // ---------- Relations ----------
