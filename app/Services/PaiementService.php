@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Paiement;
 use App\Models\Reservation;
 use Illuminate\Support\Str;
+use App\Models\Parametre;
 
 class PaiementService
 {
@@ -34,10 +35,10 @@ class PaiementService
     {
         $jours = today()->diffInDays($reservation->date_debut->copy()->startOfDay(), false);
 
-        return match (true) {
-            $jours >= 7 => 100,
-            $jours >= 2 => 50,
-            default     => 0,
+            return match (true) {
+            $jours >= Parametre::valeur('remboursement_total_jours')   => 100,
+            $jours >= Parametre::valeur('remboursement_partiel_jours') => Parametre::valeur('remboursement_partiel_pct'),
+            default                                                    => 0,
         };
     }
 
