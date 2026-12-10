@@ -35,12 +35,17 @@ class PremiumController extends Controller
             ->limit(10)
             ->get();
 
+        $tarifsParAnnonce = $annonces->mapWithKeys(
+            fn ($a) => [$a->id => $this->premium->formules($a->categorie_id)]
+        );
+
         return view('premium.index', [
             'annonces'      => $annonces,
             'historique'    => $historique,
             'formules'      => $this->premium->formules(),   // [7 => 90, 15 => 150, 30 => 200]
             'nbPremiums'    => $this->premium->nbPremiumsDuPartenaire(auth()->user()),
             'maxPremiums'   => PremiumService::MAX_PAR_PARTENAIRE,
+            'tarifsParAnnonce' => $tarifsParAnnonce,   // [annonce_id => [7 => prix, 15 => prix, 30 => prix]]
         ]);
     }
 

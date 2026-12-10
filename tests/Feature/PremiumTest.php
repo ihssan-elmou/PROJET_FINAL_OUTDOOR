@@ -10,6 +10,8 @@ use App\Models\TacheAgent;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Services\PremiumService;
+use App\Models\TarifPremium;
 
 class PremiumTest extends TestCase
 {
@@ -109,5 +111,42 @@ class PremiumTest extends TestCase
         $client = Utilisateur::factory()->create();
 
         $this->agir($client)->get(route('premium.index'))->assertStatus(403);
+    }
+
+        public function test_le_tarif_de_la_categorie_est_applique(): void
+    {
+        [$p, $annonce] = $this->partenaireAvecAnnonce();
+        Parametre::definir('premium_prix_7j', 90);
+        TarifPremium::create([
+            'categorie_id' => $annonce->categorie_id, 'jours' => 7, 'prix' => 200,
+        ]);
+
+        $this->agir($p)->post(route('premium.store'), ['annonce_id' => $annonce->id, 'formule' => 7]);
+
+        $this->assertEquals(200, Paiement::where('type', 'premium')->value('montant'));
+    }
+
+    public function test_sans_tarif_de_categorie_le_prix_global_s_applique(): void
+    {
+        [$p, $annonce] = $this->partenaireAvecAnnonce();
+        Parametre::definir('premium_prix_7j', 90);
+
+        $this->agir($p)->post(route('premium.store'), ['annonce_id' => $annonce->id, 'formule' => 7]);
+
+        $this->assertEquals(90, Paiement::where('type', 'premium')->value('montant'));
+    }
+
+    public function test_les_formules_suivent_la_categorie(): void
+    {
+        [, $annonce] = $this->partenaireAvecAnnonce();
+        Parametre::definir('premium_prix_7j', 90);
+        TarifPremium::create([
+            'categorie_id' => $annonce->categorie_id, 'jours' => 15, 'prix' => 300,
+        ]);
+
+        $formules = app(PremiumService::class)->formules($annonce->categorie_id);
+
+        $this->assertEquals(300, $formules[15]);   // tarif de la catégorie
+        $this->assertEquals(90, $formules[7]);     // pas de tarif : prix global
     }
 }

@@ -12,6 +12,7 @@ use App\Notifications\PremiumActive;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\TarifPremium;
 
 class PremiumService
 {
@@ -25,20 +26,32 @@ class PremiumService
     public const RAPPEL_JOURS = 2;
 
     /** [durée => prix] avec les prix actuels de l'admin. */
-    public function formules(): array
-    {
-        $liste = [];
-        foreach (self::FORMULES as $jours) {
-            $liste[$jours] = $this->prix($jours);
+    /** [durée => prix] pour une catégorie (ou les prix globaux si aucune catégorie). */
+public function formules(?int $categorieId = null): array
+{
+    $liste = [];
+    foreach (self::FORMULES as $jours) {
+        $liste[$jours] = $this->prix($jours, $categorieId);
+    }
+
+    return $liste;
+}
+
+/** Tarif de la catégorie s'il existe, sinon prix global réglé par l'admin. */
+public function prix(int $jours, ?int $categorieId = null): int
+{
+    if ($categorieId !== null) {
+        $tarif = TarifPremium::where('categorie_id', $categorieId)
+            ->where('jours', $jours)
+            ->value('prix');
+
+        if ($tarif !== null) {
+            return (int) $tarif;
         }
-
-        return $liste;
     }
 
-    public function prix(int $jours): int
-    {
-        return Parametre::valeur("premium_prix_{$jours}j");
-    }
+    return Parametre::valeur("premium_prix_{$jours}j");
+}
 
     /** Annonces du partenaire premium en ce moment ou programmées. */
     public function nbPremiumsDuPartenaire(Utilisateur $partenaire): int
@@ -86,7 +99,7 @@ class PremiumService
                 'reservation_id' => null,
                 'annonce_id'     => $annonce->id,
                 'type'           => 'premium',
-                'montant'        => $this->prix($dureeJours),
+                'montant'        => $this->prix($dureeJours, $annonce->categorie_id),
                 'statut'         => 'paye',
                 'reference'      => 'PRM-' . strtoupper(Str::random(10)),
                 'date_paiement'  => now(),
