@@ -19,11 +19,16 @@ class PaiementService
             return $existant; // évite un double débit
         }
 
+        $montant    = (float) $reservation->prix_total;
+        $commission = round($montant * Parametre::valeur('commission_pct') / 100, 2);
+
         return Paiement::create([
             'reservation_id' => $reservation->id,
             'annonce_id'     => $reservation->annonce_id,
             'type'           => 'location',
-            'montant'        => $reservation->prix_total,
+            'montant'        => $montant,
+            'commission'     => $commission,
+            'net_partenaire' => round($montant - $commission, 2),
             'statut'         => 'paye',
             'reference'      => 'PAY-' . strtoupper(Str::random(10)),
             'date_paiement'  => now(),

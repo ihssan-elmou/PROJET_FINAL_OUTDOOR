@@ -9,6 +9,7 @@ use App\Models\Reservation;
 use App\Models\Utilisateur;
 use App\Services\PaiementService;
 use App\Services\ReservationService;
+use App\Models\Parametre;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -169,4 +170,27 @@ class PaiementTest extends TestCase
         app(ReservationService::class)->annulerParPartenaire($r, $partenaire);
     }
     
+        public function test_la_commission_par_defaut_est_retenue(): void
+    {
+        $r = $this->reservation(10);   // prix_total = 100
+
+        app(PaiementService::class)->debiter($r);
+
+        $p = $this->paiement($r);
+        $this->assertEquals(10, $p->commission);        // 10 % par défaut
+        $this->assertEquals(90, $p->net_partenaire);
+    }
+
+    public function test_la_commission_suit_le_parametre_de_l_admin(): void
+    {
+        Parametre::definir('commission_pct', 20);
+        $r = $this->reservation(10);
+
+        app(PaiementService::class)->debiter($r);
+
+        $p = $this->paiement($r);
+        $this->assertEquals(20, $p->commission);
+        $this->assertEquals(80, $p->net_partenaire);
+    }
+
 }
