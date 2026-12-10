@@ -11,8 +11,28 @@
         <a href="{{ route('accueil') }}" class="ep-public">Accueil public →</a>
 
         <div class="ep-droite">
-            @include('partials.menu-avatar', ['espace' => 'partenaire'])
-        </div>
+
+    {{-- Icône de messagerie partenaire --}}
+    <a href="{{ route('partenaire.messages') }}"
+       class="icone-bouton"
+       aria-label="Messagerie"
+       data-messages-compteur-url="{{ route('partenaire.messages.compteur') }}">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+        </svg>
+
+        <span class="icone-badge"
+              data-messages-compteur-badge
+              @if (($nbMessagesNonLusPartenaire ?? 0) < 1) hidden @endif>
+            {{ $nbMessagesNonLusPartenaire ?? 0 }}
+        </span>
+    </a>
+
+    {{-- Avatar partenaire --}}
+    @include('partials.menu-avatar', ['espace' => 'partenaire'])
+
+</div>
     </header>
 
     <div class="ep-corps">

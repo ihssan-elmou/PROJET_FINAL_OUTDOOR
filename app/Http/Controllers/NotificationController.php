@@ -19,6 +19,15 @@ class NotificationController extends Controller
 
         return view('notifications.index', compact('notifications', 'nbNonLues'));
     }
+        /** Nombre de notifications non lues, pour la mise à jour automatique de la cloche (AJAX). */
+    public function compteur()
+    {
+        $nombre = Notification::where('utilisateur_id', auth()->id())
+            ->where('lue', false)
+            ->count();
+
+        return response()->json(['nombre' => $nombre]);
+    }
 
     public function lire(Notification $notification)
     {

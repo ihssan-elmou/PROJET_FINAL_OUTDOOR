@@ -10,14 +10,17 @@ use Illuminate\Support\Facades\Gate;
 
 class DisponibiliteController extends Controller
 {
+   
     public function edit(Annonce $annonce)
     {
         Gate::authorize('update', $annonce);
 
-        return view('disponibilites.edit', [
+        $annonce->load('disponibilites');
+
+        return view('partenaire.disponibilites', [
             'annonce' => $annonce,
-            'jours'   => Disponibilite::JOURS,
-            'choisis' => $annonce->disponibilites->pluck('jour_semaine')->all(),
+            'jours'   => Disponibilite::JOURS,                                   // [1 => 'Lundi', ... 7 => 'Dimanche']
+            'choisis' => $annonce->disponibilites->pluck('jour_semaine')->all(), // jours cochés
         ]);
     }
 
@@ -37,6 +40,10 @@ class DisponibiliteController extends Controller
             );
         });
 
-        return back()->with('succes', 'Disponibilités enregistrées.');
+        return redirect()
+            ->route('disponibilites.edit', $annonce)
+            ->with('succes', empty($v['jours'])
+                ? 'Aucun jour coché : l\'annonce est disponible tous les jours.'
+                : 'Disponibilités enregistrées.');
     }
 }

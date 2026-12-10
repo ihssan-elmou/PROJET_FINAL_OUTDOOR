@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('reservations:expirer')->everyFiveMinutes();
+Schedule::command('agent:executer')->everyFiveMinutes()->withoutOverlapping();

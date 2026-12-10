@@ -69,13 +69,29 @@
                 @endif
             </section>
 
-            <section class="fiche-bloc proprietaire">
-                <div class="avatar">{{ $initiales }}</div>
-                <div>
-                    <small>PROPRIÉTAIRE</small>
-                    <strong>{{ $annonce->partenaire->surnom }}</strong>
-                </div>
-            </section>
+           <section class="fiche-bloc proprietaire">
+    <div class="avatar">{{ $initiales }}</div>
+
+    <div>
+        <small>PROPRIÉTAIRE</small>
+        <strong>{{ $annonce->partenaire->surnom }}</strong>
+    </div>
+
+    <div class="proprietaire-contact">
+        @auth
+            @if (auth()->id() != $annonce->partenaire->id)
+                <a href="{{ route('messages.demarrer', $annonce) }}"
+                   class="btn btn-contour">
+                    Contacter le propriétaire
+                </a>
+            @endif
+        @else
+            <a href="{{ route('connexion') }}" class="btn btn-contour">
+                Connectez-vous pour contacter
+            </a>
+        @endauth
+    </div>
+</section>
 
             <section class="fiche-bloc">
                 <h2>Localisation</h2>
@@ -126,6 +142,21 @@
 
     </div>
 </div>
+@if ($offresPremium->isNotEmpty())
+    <section style="margin-top:3rem;">
+        <h2>Offres premium de la catégorie</h2>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            @foreach ($offresPremium as $offre)
+                <a href="{{ route('annonces.show', $offre) }}"
+                   style="display:block; width:220px; padding:1rem; border:1px solid #ddd; border-radius:12px; background:#fff; text-decoration:none; color:inherit;">
+                    <span class="badge-premium">Premium</span>
+                    <strong style="display:block; margin-top:.5rem;">{{ $offre->titre }}</strong>
+                    <span>{{ $offre->ville }} · {{ $offre->prix_jour }} MAD / jour</span>
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection
 
 @push('scripts')
