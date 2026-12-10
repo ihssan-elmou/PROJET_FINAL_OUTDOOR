@@ -23,7 +23,7 @@ class EvaluationController extends Controller
             ->where('visible', true)
             ->where(function ($q) use ($user) {
                 $q->where(fn ($q) => $q->where('cible', 'partenaire')
-                        ->whereHas('reservation.annonce', fn ($a) => $a->where('partenaire_id', $user->id)))
+                        ->whereHas('reservation.annonce.objet', fn ($o) => $o->where('proprietaire_id', $user->id)))
                   ->orWhere(fn ($q) => $q->where('cible', 'client')
                         ->whereHas('reservation', fn ($r) => $r->where('client_id', $user->id)));
             })
@@ -38,7 +38,7 @@ class EvaluationController extends Controller
             ->where('statut', StatutReservation::Terminee)
             ->where(function ($q) use ($user) {
                 $q->where('client_id', $user->id)
-                  ->orWhereHas('annonce', fn ($a) => $a->where('partenaire_id', $user->id));
+                  ->orWhereHas('annonce.objet', fn ($o) => $o->where('proprietaire_id', $user->id));
             })
             ->whereDoesntHave('evaluations', fn ($e) => $e->where('auteur_id', $user->id))
             ->latest('date_fin')->get();
@@ -86,7 +86,7 @@ class EvaluationController extends Controller
             return back()->withInput()->withErrors(['evaluation' => $e->getMessage()]);
         }
 
-                return redirect()->route('evaluations.index')
+        return redirect()->route('evaluations.index')
             ->with('succes', 'Merci, votre avis est enregistré. Il sera visible quand l\'autre partie aura évalué (ou une semaine après la fin de la location).');
     }
 }

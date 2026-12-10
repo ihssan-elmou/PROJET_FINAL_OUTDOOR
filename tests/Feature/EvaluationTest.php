@@ -142,4 +142,13 @@ class EvaluationTest extends TestCase
         $this->assertSame(StatutReservation::Terminee, $passee->fresh()->statut);
         $this->assertSame(StatutReservation::Confirmee, $future->fresh()->statut);
     }
+
+        public function test_la_page_evaluations_s_affiche_pour_un_partenaire(): void
+    {
+        $partenaire = Utilisateur::factory()->partenaire()->create();
+
+        $this->actingAs($partenaire)->withSession(['2fa_verifie' => true])
+            ->get(route('evaluations.index'))
+            ->assertOk();
+    }
 }
