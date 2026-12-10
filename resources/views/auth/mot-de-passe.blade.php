@@ -14,7 +14,7 @@
             <a href="{{ route('connexion') }}" class="auth-retour">← Retour à la connexion</a>
             <small class="surtitre">MOT DE PASSE OUBLIÉ</small>
             <h1>Réinitialiser le mot de passe</h1>
-            <p class="texte-gris">Entrez votre email : nous vous enverrons un lien pour en choisir un nouveau.</p>
+            <p class="texte-gris">Entrez votre email : nous vous enverrons un code de vérification.</p>
 
             @include('partials.messages-flash')
 

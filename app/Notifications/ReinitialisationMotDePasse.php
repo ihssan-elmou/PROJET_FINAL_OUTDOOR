@@ -10,7 +10,7 @@ class ReinitialisationMotDePasse extends Notification
 {
     use Queueable;
 
-    public function __construct(public string $token) {}
+    public function __construct(public string $code) {}
 
     public function via(object $notifiable): array
     {
@@ -19,17 +19,11 @@ class ReinitialisationMotDePasse extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $url = route('password.reset', [
-            'token' => $this->token,
-            'email' => $notifiable->email,
-        ]);
-
         return (new MailMessage)
-            ->subject('Réinitialisation de votre mot de passe Outdoor')
+            ->subject('Votre code de vérification OutDoor')
             ->greeting('Bonjour ' . $notifiable->prenom . ',')
-            ->line('Vous avez demandé à réinitialiser votre mot de passe.')
-            ->action('Choisir un nouveau mot de passe', $url)
-            ->line('Ce lien expire dans 60 minutes.')
+            ->line('Votre code de vérification : **' . $this->code . '**')
+            ->line('Ce code expire dans 10 minutes.')
             ->line("Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.")
             ->salutation("Cordialement,\nL'équipe OutDoor");
     }

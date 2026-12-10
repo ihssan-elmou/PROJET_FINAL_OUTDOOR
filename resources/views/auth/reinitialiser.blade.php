@@ -11,21 +11,22 @@
 
     <div class="auth-formulaire">
         <div class="auth-carte">
+            <a href="{{ route('connexion') }}" class="auth-retour">&larr; Retour à la connexion</a>
             <small class="surtitre">NOUVEAU MOT DE PASSE</small>
             <h1>Choisissez un mot de passe</h1>
-            <p class="texte-gris">Au moins 8 caractères.</p>
+            <p class="texte-gris">Saisissez le code reçu par email, puis votre nouveau mot de passe.</p>
 
             @include('partials.messages-flash')
 
             <form method="POST" action="{{ route('password.update') }}">
                 @csrf
-                <input type="hidden" name="token" value="{{ $token }}">
+                <input type="hidden" name="email" value="{{ old('email', $email) }}">
 
                 <div class="champ">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" value="{{ old('email', $email) }}"
-                           autocomplete="email" required>
-                    @error('email')
+                    <label for="code">Code de vérification</label>
+                    <input type="text" id="code" name="code" inputmode="numeric" maxlength="6"
+                           autocomplete="one-time-code" required autofocus>
+                    @error('code')
                         <p class="erreur-champ">{{ $message }}</p>
                     @enderror
                 </div>
@@ -44,7 +45,7 @@
                     'autocomplete' => 'new-password',
                 ])
 
-                <button type="submit" class="btn btn-large">Enregistrer →</button>
+                <button type="submit" class="btn btn-large">Enregistrer &rarr;</button>
             </form>
         </div>
     </div>
