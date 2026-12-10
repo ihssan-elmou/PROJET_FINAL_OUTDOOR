@@ -2349,3 +2349,90 @@ a.lien-espace.actif { border-color: var(--vert); }
 .notif-point { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: var(--vert-fonce); cursor: pointer; }
 .notif-vide { padding: 2.5rem 1rem; text-align: center; background: #fff; border: 1px solid var(--bordure); border-radius: 14px; color: var(--gris); }
 .notif-entete .lien-bouton { font-size: .85rem; text-decoration: none; }
+/* ===== Page Option Premium ===== */
+.pm-compteur {
+    margin: 0;
+    padding: .6rem 1rem;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    font-size: .85rem;
+    color: var(--gris);
+}
+.pm-compteur strong { color: var(--vert); font-size: 1.1rem; }
+
+.pm-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.25rem;
+    align-items: start;
+    margin-bottom: 1.25rem;
+}
+
+.pm-formules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .8rem;
+    margin: 1.2rem 0;
+}
+.pm-formule {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    padding: 1.3rem .6rem 1.1rem;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+}
+.pm-formule input { position: absolute; opacity: 0; pointer-events: none; }
+.pm-formule:has(input:checked) { border: 2px solid var(--vert); background: var(--fond); }
+.pm-jours { font-weight: 700; }
+.pm-prix { font-size: 1.5rem; font-weight: 700; color: var(--vert); }
+.pm-parjour { font-size: .8rem; color: var(--gris); }
+.pm-etiquette {
+    position: absolute;
+    top: -.65rem;
+    padding: .15rem .7rem;
+    border-radius: 999px;
+    background: var(--vert);
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 700;
+}
+
+.pm-sous-titre { margin: 1.4rem 0 .6rem; font-size: 1rem; font-weight: 500; }
+.pm-avantages {
+    list-style: none;
+    margin: 0 0 1.4rem;
+    padding: 0;
+    display: grid;
+    gap: .45rem;
+    font-size: .85rem;
+}
+.pm-avantages li { position: relative; padding-left: 1.5rem; }
+.pm-avantages li::before {
+    content: "";
+    position: absolute;
+    left: .2rem;
+    top: .15rem;
+    width: .35rem;
+    height: .65rem;
+    border: solid var(--vert);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.pm-apercu { position: sticky; top: 1rem; }
+.pm-apercu .carte { margin-top: .8rem; }
+
+@media (max-width: 900px) {
+    .pm-grille { grid-template-columns: 1fr; }
+    .pm-apercu { position: static; }
+}
+@media (max-width: 560px) {
+    .pm-formules { grid-template-columns: 1fr; }
+}
