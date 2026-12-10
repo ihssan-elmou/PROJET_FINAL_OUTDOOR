@@ -35,7 +35,7 @@
 
         <article class="ep-stat">
             <div>
-                <span>Revenus du mois</span>
+               <span>Revenu net du mois</span>
                 <strong>{{ number_format((float) $revenuMois, 0, ',', ' ') }} MAD</strong>
                 <small>Réservations confirmées</small>
             </div>
