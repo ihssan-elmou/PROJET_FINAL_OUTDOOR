@@ -3117,3 +3117,317 @@ main:has(.messages-page) {
 .ep-droite a.icone-bouton:hover {
     background: var(--fond);
 }
+
+/* ==========================================
+   PAGE MES ÉVALUATIONS
+========================================== */
+
+.evaluation-page {
+    max-width: 1100px;
+    margin: 30px auto 90px;
+    padding: 0 24px;
+}
+
+/* En-tête */
+
+.evaluation-entete {
+    margin-bottom: 38px;
+}
+
+.evaluation-surtitre {
+    margin: 0 0 14px;
+    color: var(--vert-fonce);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.evaluation-entete h1 {
+    margin: 0;
+    color: #292d2a;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.evaluation-description {
+    margin: 12px 0 0;
+    color: var(--gris);
+    font-size: 15px;
+}
+
+/* Onglets */
+
+.evaluation-onglets {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    border-bottom: 1px solid var(--bordure);
+    margin-bottom: 30px;
+}
+
+.evaluation-onglet {
+    display: inline-block;
+    padding: 0 2px 13px;
+    margin-bottom: -1px;
+    color: var(--gris);
+    font-size: 14px;
+    font-weight: 700;
+    border-bottom: 2px solid transparent;
+    transition: color .2s ease;
+}
+
+.evaluation-onglet:hover,
+.evaluation-onglet.actif {
+    color: var(--vert-fonce);
+}
+
+.evaluation-onglet.actif {
+    border-bottom-color: var(--vert);
+}
+
+/* Carte principale */
+
+.evaluation-carte {
+    width: 76%;
+    max-width: 820px;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+}
+
+/* Résumé de la location */
+
+.evaluation-resume {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px;
+    margin-bottom: 28px;
+    background: var(--fond);
+    border-radius: 12px;
+}
+
+.evaluation-photo {
+    flex: 0 0 84px;
+    width: 84px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.evaluation-photo-vide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e5e2d9;
+    color: var(--vert-fonce);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.evaluation-resume-infos p {
+    margin: 0;
+}
+
+.evaluation-date,
+.evaluation-proprietaire {
+    color: var(--gris);
+    font-size: 12px;
+}
+
+.evaluation-resume-infos h2 {
+    margin: 5px 0;
+    color: #292d2a;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+/* Question */
+
+.evaluation-question {
+    margin: 0 0 20px;
+    color: #292d2a;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+/* Critères et étoiles */
+
+.evaluation-critere {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 62px;
+    border-bottom: 1px solid var(--bordure);
+    color: #414641;
+    font-size: 13px;
+}
+
+.evaluation-etoiles {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 7px;
+}
+
+.evaluation-etoiles input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.evaluation-etoiles label {
+    color: transparent;
+    -webkit-text-stroke: 1.3px #F5A623;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .15s ease;
+}
+
+.evaluation-etoiles label:hover,
+.evaluation-etoiles label:hover ~ label,
+.evaluation-etoiles input:checked ~ label {
+    color: #F5A623;
+}
+
+.evaluation-etoiles input:focus-visible + label {
+    outline: 2px solid var(--vert);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* Commentaire */
+
+.evaluation-commentaire {
+    margin-top: 25px;
+}
+
+.evaluation-commentaire label {
+    display: block;
+    margin-bottom: 10px;
+    color: #414641;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.evaluation-commentaire textarea {
+    display: block;
+    width: 100%;
+    min-height: 90px;
+    padding: 13px 14px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texte);
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    outline: none;
+}
+
+.evaluation-commentaire textarea::placeholder {
+    color: #9ca3a0;
+}
+
+.evaluation-commentaire textarea:focus {
+    border-color: var(--vert);
+}
+
+/* Information */
+
+.evaluation-information {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-top: 20px;
+    background: var(--fond);
+    border-radius: 9px;
+}
+
+.evaluation-bouclier {
+    flex-shrink: 0;
+    color: var(--vert-fonce);
+    font-size: 23px;
+}
+
+.evaluation-information p {
+    margin: 0;
+    color: var(--gris);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Bouton */
+
+.evaluation-bouton {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 13px 21px;
+    border: none;
+    border-radius: 9px;
+    background: var(--vert);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.evaluation-bouton:hover {
+    background: var(--vert-fonce);
+}
+
+/* Erreur */
+
+.evaluation-erreur {
+    margin-bottom: 20px;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 768px) {
+    .evaluation-page {
+        margin-top: 35px;
+        padding: 0 16px;
+    }
+
+    .evaluation-entete h1 {
+        font-size: 34px;
+    }
+
+    .evaluation-carte {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .evaluation-onglets {
+        gap: 22px;
+    }
+
+    .evaluation-critere {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 0;
+    }
+}
+/* Étoiles d'évaluation en jaune doré */
+.evaluation-etoiles label {
+    -webkit-text-stroke-color: #F5A623;
+}
+
+.evaluation-etoiles label:hover,
+.evaluation-etoiles label:hover ~ label,
+.evaluation-etoiles input:checked ~ label {
+    color: #F5A623;
+}
