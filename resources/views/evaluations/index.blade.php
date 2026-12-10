@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.partenaire')
 
 @section('titre', 'Mes évaluations | OutDoor')
 
-@section('contenu')
+@section('partenaire')
 
 @php
     $onglet = request('onglet', 'rediger');

@@ -23,6 +23,10 @@ Route::middleware(['auth', '2fa', 'partenaire'])
         Route::get('/fiches-clients', [PartenaireReservationController::class, 'fichesClients'])
             ->name('partenaire.fiches-clients');
 
+            Route::get('/fiches-clients/{client}', [PartenaireReservationController::class, 'ficheClient'])
+    ->whereNumber('client')
+    ->name('partenaire.fiches-clients.show');
+
         Route::get('/historique', [PartenaireReservationController::class, 'historique'])
             ->name('partenaire.historique');
 
