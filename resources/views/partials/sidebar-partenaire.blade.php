@@ -41,6 +41,14 @@
         ];
     }
 
+    if (Route::has('partenaire.historique')) {
+    $liens[] = [
+        'libelle' => 'Historique',
+        'url' => route('partenaire.historique'),
+        'actif' => request()->routeIs('partenaire.historique'),
+    ];
+}
+
     if (Route::has('premium.index')) {
         $liens[] = [
             'libelle' => 'Option Premium',
