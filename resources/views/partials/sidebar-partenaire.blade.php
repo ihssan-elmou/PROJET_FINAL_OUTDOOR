@@ -18,6 +18,11 @@
             'url' => route('annonces.create'),
             'actif' => request()->routeIs('annonces.create'),
         ],
+        [
+    'libelle' => 'Évaluations',
+    'url' => route('evaluations.index'),
+    'actif' => request()->routeIs('evaluations.*'),
+],
     ];
 
     if (Route::has('partenaire.reservations')) {
