@@ -234,3 +234,100 @@ document.addEventListener('submit', function (e) {
     // 9. Envoyer la requête
     xhr.send(null);
 });
+
+// ----- Cloche de notifications : mise à jour toutes les 3 secondes (AJAX avec XMLHttpRequest) -----
+(function () {
+    var cloche = document.querySelector('[data-compteur-url]');
+    var badge = cloche ? cloche.querySelector('[data-compteur-badge]') : null;
+    if (!cloche || !badge) return;   // visiteur non connecté, ou cloche absente
+
+    var INTERVALLE = 3000;          // 3 secondes
+
+    function actualiserCloche() {
+        // Inutile d'interroger le serveur si l'onglet est en arrière-plan
+        if (document.visibilityState !== 'visible') return;
+
+        // Création de l'objet XMLHttpRequest (un nouvel objet pour chaque requête)
+        var objetXHR = new XMLHttpRequest();
+
+        // Fonction de rappel : appelée à chaque changement d'état
+        objetXHR.onreadystatechange = function () {
+            // État 4 : les données sont disponibles chez le client ; statut 200 : tout s'est bien passé
+            if (objetXHR.readyState === 4 && objetXHR.status === 200) {
+                try {
+                    var donnees = JSON.parse(objetXHR.responseText);
+                    var nombre = Number(donnees.nombre) || 0;
+
+                    // Mise à jour de la page (DOM)
+                    badge.textContent = nombre > 99 ? '99+' : nombre;
+                    badge.hidden = nombre < 1;
+                } catch (erreur) {
+                    // Réponse inattendue (par exemple session expirée) : on réessaie au prochain tour
+                }
+            }
+        };
+
+        // Configuration : méthode GET, requête asynchrone (true)
+        objetXHR.open('GET', cloche.dataset.compteurUrl, true);
+        objetXHR.setRequestHeader('Accept', 'application/json');
+        objetXHR.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+        // Envoi de la requête
+        objetXHR.send(null);
+    }
+
+    setInterval(actualiserCloche, INTERVALLE);
+    document.addEventListener('visibilitychange', actualiserCloche);   // mise à jour dès qu'on revient sur l'onglet
+})();
+// ----- Badge de messagerie partenaire : actualisation toutes les 3 secondes -----
+(function () {
+    var iconeMessages = document.querySelector('[data-messages-compteur-url]');
+    var badge = iconeMessages
+        ? iconeMessages.querySelector('[data-messages-compteur-badge]')
+        : null;
+
+    // Si l'icône n'existe pas, arrêter le script.
+    if (!iconeMessages || !badge) return;
+
+    var INTERVALLE = 3000;
+
+    function actualiserCompteurMessages() {
+
+        // Ne pas envoyer de requête si l'onglet est invisible.
+        if (document.visibilityState !== 'visible') return;
+
+        var xhr = new XMLHttpRequest();
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                try {
+                    var donnees = JSON.parse(xhr.responseText);
+                    var nombre = Number(donnees.nombre) || 0;
+
+                    // Actualiser le badge.
+                    badge.textContent = nombre > 99 ? '99+' : nombre;
+                    badge.hidden = nombre < 1;
+
+                } catch (erreur) {
+                    console.error('Erreur lors de la lecture du compteur de messages.');
+                }
+            }
+        };
+
+        xhr.open('GET', iconeMessages.dataset.messagesCompteurUrl, true);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+        xhr.send(null);
+    }
+
+    // Actualiser dès le chargement de la page.
+    actualiserCompteurMessages();
+
+    // Actualiser toutes les 3 secondes.
+    setInterval(actualiserCompteurMessages, INTERVALLE);
+
+    // Actualiser lorsqu'on revient sur l'onglet.
+    document.addEventListener('visibilitychange', actualiserCompteurMessages);
+
+})();
