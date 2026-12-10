@@ -27,6 +27,11 @@
             'actif' => request()->routeIs('partenaire.reservations'),
         ];
     }
+        if (Route::has('premium.index')) {
+        $liens[] = ['libelle' => 'Option Premium',
+                    'url' => route('premium.index'),
+                    'actif' => request()->routeIs('premium.*')];
+    }
 @endphp
 
 <aside class="ep-sidebar">
