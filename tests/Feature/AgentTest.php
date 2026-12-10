@@ -26,12 +26,12 @@ class AgentTest extends TestCase
     {
         parent::setUp();
 
-        // Date figée : à 12 h, l'envoi de 9 h du jour même est déjà passé
+        // Date figee : à 12 h, l'envoi de 9 h du jour même est dejà passe
         $this->travelTo(Carbon::parse('2026-12-10 12:00:00'));
         NotificationFacade::fake();
     }
 
-    /** Dates exprimées en jours par rapport à aujourd'hui (négatif = passé). */
+    /** Dates exprimees en jours par rapport à aujourd'hui  */
     private function reservation(StatutReservation $statut, int $debut, int $fin): Reservation
     {
         $annonce = Annonce::factory()->create();
@@ -131,7 +131,7 @@ class AgentTest extends TestCase
         $this->assertDatabaseHas('taches_agent', ['type' => 'rappel_fin', 'destinataire_id' => $r->annonce->partenaire_id]);
     }
 
-    // ---------- Exécution ----------
+    // ---------- Execution ----------
 
     public function test_execute_un_rappel_de_debut_et_previent_le_client(): void
     {
