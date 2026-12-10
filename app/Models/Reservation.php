@@ -72,5 +72,9 @@ class Reservation extends Model
 {
     return $this->hasMany(Evaluation::class);
 }
+public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(Reclamation::class);
+}
 
 }

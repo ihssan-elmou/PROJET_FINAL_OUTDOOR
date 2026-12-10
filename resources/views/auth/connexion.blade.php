@@ -49,12 +49,14 @@
                         Se souvenir de moi
                     </label>
 
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
-                    @endif
+                   <button type="submit" form="form-oublie" class="lien-bouton">Mot de passe oublié ?</button>
                 </div>
 
                 <button type="submit" class="btn btn-large">Se connecter →</button>
+            </form>
+            <form id="form-oublie" method="POST" action="{{ route('password.email') }}">
+            @csrf
+            <input type="hidden" name="email" id="email-oublie">
             </form>
 
             <p class="auth-bas">Pas encore de compte ? <a href="{{ route('inscription') }}">Créer un compte</a></p>
@@ -62,4 +64,20 @@
     </div>
 
 </div>
+<script>
+    document.getElementById('form-oublie').addEventListener('submit', function (e) {
+        const email = document.getElementById('email').value.trim();
+        if (!email) {
+            e.preventDefault();
+            document.getElementById('email').focus();
+            return;
+        }
+        document.getElementById('email-oublie').value = email;
+    });
+</script>
+
+<style>
+    .lien-bouton { background: none; border: 0; padding: 0; cursor: pointer;
+        font: inherit; font-weight: 700; color: #2f5d2a; }
+</style>
 @endsection

@@ -50,6 +50,10 @@
                     class="ep-lien {{ request()->routeIs('admin.categories.*') ? 'actif' : '' }}">
                     Catégories
                     </a>
+                    <a href="{{ route('admin.parametres.edit') }}"
+                    class="ep-lien {{ request()->routeIs('admin.parametres.*') ? 'actif' : '' }}">
+                    Paramètres
+                    </a>
                 </nav>
             </aside>
 

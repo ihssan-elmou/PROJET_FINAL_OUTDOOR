@@ -29,6 +29,10 @@ class DeuxFacteursController extends Controller
         $utilisateur = $id ? Utilisateur::find($id) : null;
 
         if (! $utilisateur) {
+        if ($utilisateur->statut === 'suspendu') {
+        return redirect()->route('connexion')
+        ->withErrors(['email' => 'Votre compte est suspendu. Contactez l’administrateur.']);
+        }
             return redirect()->route('connexion');
         }
 
@@ -57,10 +61,11 @@ class DeuxFacteursController extends Controller
         $request->session()->forget(['2fa_utilisateur_id', '2fa_remember', '2fa_type']);
         $request->session()->regenerate();
         $request->session()->put('2fa_verifie', true);
+       
+        if ($utilisateur->est_admin) {
+        return redirect()->intended(route('admin.tableau'));
+        }
 
-        // Un partenaire arrive sur son tableau de bord, un client sur l'accueil.
-        // Si l'utilisateur voulait ouvrir une page précise avant de se connecter,
-        // il y retourne (intended).
         if ($utilisateur->est_partenaire) {
             return redirect()->intended(route('partenaire.tableau'));
         }

@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\ConnexionController;
 use App\Http\Controllers\Auth\InscriptionController;
 use App\Http\Controllers\DeuxFacteursController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\MotDePasseController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/inscription', [InscriptionController::class, 'create'])->name('inscription');
@@ -13,6 +14,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/connexion', [ConnexionController::class, 'create'])->name('connexion');
     Route::post('/connexion', [ConnexionController::class, 'store'])
         ->middleware('throttle:5,1');
+    Route::get('/mot-de-passe-oublie', [MotDePasseController::class, 'demande'])->name('password.request');
+    Route::post('/mot-de-passe-oublie', [MotDePasseController::class, 'envoyer'])
+        ->middleware('throttle:3,1')
+        ->name('password.email');
+    Route::get('/reinitialiser-mot-de-passe', [MotDePasseController::class, 'formulaire'])->name('password.reset');
+    Route::post('/reinitialiser-mot-de-passe', [MotDePasseController::class, 'reinitialiser'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
 });
 
 Route::get('/2fa', [DeuxFacteursController::class, 'show'])->name('2fa.afficher');
