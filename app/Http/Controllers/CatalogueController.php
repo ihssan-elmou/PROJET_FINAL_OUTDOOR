@@ -40,6 +40,13 @@ class CatalogueController extends Controller
 
         $annonce->load(['photos', 'categorie', 'partenaire']);
 
-        return view('annonces.show', compact('annonce'));
+        $offresPremium = Annonce::actives()->premium()
+    ->where('id', '!=', $annonce->id)
+    ->whereHas('objet', fn ($q) => $q->where('categorie_id', $annonce->categorie_id))
+    ->with('objet')
+    ->limit(4)
+    ->get();
+
+return view('annonces.show', compact('annonce', 'offresPremium'));
     }
 }

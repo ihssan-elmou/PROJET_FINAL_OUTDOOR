@@ -142,6 +142,21 @@
 
     </div>
 </div>
+@if ($offresPremium->isNotEmpty())
+    <section style="margin-top:3rem;">
+        <h2>Offres premium de la catégorie</h2>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+            @foreach ($offresPremium as $offre)
+                <a href="{{ route('annonces.show', $offre) }}"
+                   style="display:block; width:220px; padding:1rem; border:1px solid #ddd; border-radius:12px; background:#fff; text-decoration:none; color:inherit;">
+                    <span class="badge-premium">Premium</span>
+                    <strong style="display:block; margin-top:.5rem;">{{ $offre->titre }}</strong>
+                    <span>{{ $offre->ville }} · {{ $offre->prix_jour }} MAD / jour</span>
+                </a>
+            @endforeach
+        </div>
+    </section>
+@endif
 @endsection
 
 @push('scripts')
