@@ -5,6 +5,13 @@
 @section('contenu')
 <div class="conteneur">
     <h1>Déposer une réclamation</h1>
+    @if ($errors->any())
+    <div class="alerte alerte-ko">
+        @foreach ($errors->all() as $erreur)
+            <p>{{ $erreur }}</p>
+        @endforeach
+    </div>
+@endif
     <p>Réservation : {{ $reservation->annonce->titre }}
        ({{ $reservation->date_debut->format('d/m/Y') }} au {{ $reservation->date_fin->format('d/m/Y') }})</p>
 
