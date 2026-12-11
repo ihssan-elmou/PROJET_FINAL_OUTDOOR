@@ -252,4 +252,31 @@ class PaiementTest extends TestCase
         $this->assertSame('paye', $p->statut);
     }
 
+        public function test_remboursement_total_annule_la_commission(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // 100 MAD
+        $service = app(PaiementService::class);
+        $service->debiter($r);
+
+        $service->rembourser($r, 100);
+
+        $p = \App\Models\Paiement::where('reservation_id', $r->id)->first();
+        $this->assertSame('rembourse', $p->statut);
+        $this->assertEquals(0, $p->commission);
+        $this->assertEquals(0, $p->net_partenaire);
+    }
+
+    public function test_remboursement_partiel_reduit_la_commission(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // 100 MAD, commission 10
+        $service = app(PaiementService::class);
+        $service->debiter($r);
+
+        $service->rembourser($r, 50);
+
+        $p = \App\Models\Paiement::where('reservation_id', $r->id)->first();
+        $this->assertSame('rembourse_partiel', $p->statut);
+        $this->assertEquals(5, $p->commission);
+        $this->assertEquals(45, $p->net_partenaire);
+    }
 }

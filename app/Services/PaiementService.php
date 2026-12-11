@@ -127,11 +127,18 @@ class PaiementService
             return 0.0;
         }
 
-        $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
+                $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
         $this->passerelle->rembourser($paiement->transaction_id ?? $paiement->reference, $montant);
+
+        // La commission ne porte que sur la part que le partenaire garde.
+        $total = (float) $paiement->montant;
+        $partGardee = $total > 0 ? ($total - $montant) / $total : 0;
+
         $paiement->update([
             'montant_rembourse' => $montant,
             'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',
+            'commission'        => round((float) $paiement->commission * $partGardee, 2),
+            'net_partenaire'    => round((float) $paiement->net_partenaire * $partGardee, 2),
         ]);
 
         return $montant;
