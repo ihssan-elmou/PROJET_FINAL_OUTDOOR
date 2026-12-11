@@ -34,7 +34,6 @@
     </nav>
 
     <div class="pr-table-conteneur">
-
         <div class="pr-table-scroll">
             <table class="pr-table">
                 <thead>
@@ -70,7 +69,6 @@
                         <tr>
                             <td>
                                 <div class="pr-objet-client">
-
                                     <div class="pr-avatar">
                                         {{ $initiale }}
                                     </div>
@@ -88,22 +86,14 @@
                                             <small class="pr-sans-note">Pas encore évalué</small>
                                         @endif
                                     </div>
-
                                 </div>
                             </td>
 
                             <td>
                                 <div class="pr-dates">
-                                    <strong>
-                                        {{ $reservation->date_debut->format('d/m/Y') }}
-                                    </strong>
-
+                                    <strong>{{ $reservation->date_debut->format('d/m/Y') }}</strong>
                                     <span>au</span>
-
-                                    <strong>
-                                        {{ $reservation->date_fin->format('d/m/Y') }}
-                                    </strong>
-
+                                    <strong>{{ $reservation->date_fin->format('d/m/Y') }}</strong>
                                     <small>{{ $jours }} jour(s)</small>
                                 </div>
                             </td>
@@ -141,6 +131,22 @@
                             <td>
                                 <div class="pr-actions">
 
+                                    {{-- Signaler un problème --}}
+                                    @if (
+                                        in_array($reservation->statut->value, ['confirmee', 'terminee'])
+                                        && ! $reservation->date_debut->isFuture()
+                                        && now()->lessThanOrEqualTo(
+                                            $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                        )
+                                        && $reservation->reclamations->isEmpty()
+                                    )
+                                        <a href="{{ route('reclamations.create', ['reservation' => $reservation, 'espace' => 'partenaire']) }}"
+                                           title="Signaler un problème">
+                                            Signaler un problème
+                                        </a>
+                                    @endif
+
+                                    {{-- Confirmer et refuser --}}
                                     @if ($reservation->statut === \App\Enums\StatutReservation::EnAttente)
 
                                         <form method="POST"
@@ -171,6 +177,7 @@
 
                                     @endif
 
+                                    {{-- Messagerie --}}
                                     <a href="{{ route('partenaire.messages') }}"
                                        class="pr-action pr-message"
                                        title="Messagerie"
@@ -183,7 +190,6 @@
                         </tr>
 
                     @empty
-
                         <tr>
                             <td colspan="6">
                                 <div class="pr-vide">
@@ -195,7 +201,6 @@
                                 </div>
                             </td>
                         </tr>
-
                     @endforelse
                 </tbody>
             </table>
@@ -206,7 +211,6 @@
                 {{ $reservations->links() }}
             </div>
         @endif
-
     </div>
 
 </div>
