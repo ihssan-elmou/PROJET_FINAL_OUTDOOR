@@ -309,4 +309,27 @@ class PaiementTest extends TestCase
         $this->assertSame(StatutReservation::Confirmee, $r->fresh()->statut);
         $this->assertSame('paye', \App\Models\Paiement::where('reservation_id', $r->id)->first()->statut);
     }
+
+        public function test_reservation_non_payee_dans_le_delai_est_annulee(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $p = app(PaiementService::class)->preparer($r);
+        \App\Models\Paiement::where('id', $p->id)->update(['created_at' => now()->subHours(25)]);
+
+        $this->artisan('paiements:expirer')->assertSuccessful();
+
+        $this->assertSame(StatutReservation::Annulee, $r->fresh()->statut);
+        $this->assertSame('echoue', $p->fresh()->statut);
+    }
+
+    public function test_reservation_recente_ou_deja_payee_n_est_pas_annulee(): void
+    {
+        $recente = $this->reservation(10, StatutReservation::Confirmee);
+        $pRecent = app(PaiementService::class)->preparer($recente);
+
+        $this->artisan('paiements:expirer')->assertSuccessful();
+
+        $this->assertSame(StatutReservation::Confirmee, $recente->fresh()->statut);
+        $this->assertSame('en_attente', $pRecent->fresh()->statut);
+    }
 }

@@ -50,7 +50,18 @@ class PaiementController extends Controller
         $transactionId = $request->query('transaction_id');
 
         if (! $request->boolean('echec') && $transactionId && $passerelle->verifier($transactionId, $paiement)) {
+            $dejaPaye = $paiement->statut === 'paye';
             $service->marquerPaye($paiement, $transactionId);
+
+            if (! $dejaPaye) {
+                try {
+                    $paiement->reservation->client->notify(new \App\Notifications\PaiementRecu($paiement));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+                \App\Models\Notification::envoyer($paiement->reservation->client_id, "Paiement de {$paiement->montant} DH enregistré pour « {$paiement->reservation->annonce->titre} ».");
+                \App\Models\Notification::envoyer($paiement->reservation->annonce->partenaire_id, "Le client a payé la réservation de « {$paiement->reservation->annonce->titre} ».");
+            }
 
             return redirect()->route('reservations.index')->with('succes', 'Paiement réussi. Votre réservation est confirmée.');
         }

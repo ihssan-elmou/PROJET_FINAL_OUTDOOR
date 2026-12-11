@@ -41,6 +41,11 @@
                     </div>
                     <span class="badge-statut {{ $classe }}">{{ $texte }}</span>
 
+                    @if ($r->statut->value === 'confirmee' && in_array($r->id, $aPayer))
+    <span class="badge-statut badge-attente">À payer</span>
+    <a href="{{ route('paiement.payer', $r) }}" class="btn btn-primaire">Payer maintenant</a>
+@endif
+
 @if (in_array($r->statut->value, ['en_attente', 'confirmee']) && $r->date_debut->gt(today()))
     <form method="POST" action="{{ route('reservations.annuler', $r) }}">
         @csrf
