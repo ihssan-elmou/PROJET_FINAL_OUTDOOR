@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\Reservation;
+use App\Models\Paiement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -65,10 +66,12 @@ class PartenaireController extends Controller
             ->where('evaluations.visible', true)
             ->count();
 
-        $revenuMois = (clone $reservationsDuPartenaire)
-            ->where('statut', StatutReservation::Confirmee->value)
-            ->whereBetween('date_debut', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
-            ->sum('prix_total');
+        $revenuMois = Paiement::where('type', 'location')
+            ->where('statut', 'paye')
+            ->whereHas('reservation', fn ($r) => $r
+            ->whereHas('annonce.objet', $deMoi)
+            ->whereBetween('date_debut', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()]))
+            ->sum('net_partenaire');
 
         $prochainesReservations = (clone $reservationsDuPartenaire)
             ->whereIn('statut', [StatutReservation::EnAttente->value, StatutReservation::Confirmee->value])

@@ -9,6 +9,8 @@ use App\Models\Reservation;
 use App\Models\Utilisateur;
 use App\Services\PaiementService;
 use App\Services\ReservationService;
+use App\Models\Parametre;
+use App\Services\Paiement\PasserellePaiement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -169,4 +171,165 @@ class PaiementTest extends TestCase
         app(ReservationService::class)->annulerParPartenaire($r, $partenaire);
     }
     
+        public function test_la_commission_par_defaut_est_retenue(): void
+    {
+        $r = $this->reservation(10);   // prix_total = 100
+
+        app(PaiementService::class)->debiter($r);
+
+        $p = $this->paiement($r);
+        $this->assertEquals(10, $p->commission);        // 10 % par défaut
+        $this->assertEquals(90, $p->net_partenaire);
+    }
+
+    public function test_la_commission_suit_le_parametre_de_l_admin(): void
+    {
+        Parametre::definir('commission_pct', 20);
+        $r = $this->reservation(10);
+
+        app(PaiementService::class)->debiter($r);
+
+        $p = $this->paiement($r);
+        $this->assertEquals(20, $p->commission);
+        $this->assertEquals(80, $p->net_partenaire);
+    }
+
+        public function test_la_passerelle_est_appelee_au_debit_et_au_remboursement(): void
+    {
+        $fausse = new class implements PasserellePaiement {
+            public array $appels = [];
+
+            public function encaisser(Reservation $reservation, float $montant): string
+            {
+                $this->appels[] = ['encaisser', $montant];
+                return 'FAKE-1';
+            }
+
+            public function rembourser(string $reference, float $montant): void
+            {
+                $this->appels[] = ['rembourser', $reference, $montant];
+            }
+        };
+        $this->app->instance(PasserellePaiement::class, $fausse);
+
+        $r = $this->reservationPayee(10);   // prix_total = 100
+        $this->assertSame('FAKE-1', $this->paiement($r)->reference);
+
+        app(PaiementService::class)->rembourser($r, 50);
+
+        $this->assertSame(['rembourser', 'FAKE-1', 50.0], $fausse->appels[1]);
+    }
+
+        public function test_preparer_cree_un_paiement_en_attente(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // prix_total = 100
+
+        $p = app(PaiementService::class)->preparer($r);
+
+        $this->assertSame('en_attente', $p->statut);
+        $this->assertEquals(100, $p->montant);
+        $this->assertEquals(10, $p->commission);
+        $this->assertSame($p->id, app(PaiementService::class)->preparer($r)->id);   // pas de doublon
+    }
+
+    public function test_marquer_paye_enregistre_la_transaction(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $service = app(PaiementService::class);
+
+        $p = $service->marquerPaye($service->preparer($r), 'tr_123');
+
+        $this->assertSame('paye', $p->statut);
+        $this->assertSame('tr_123', $p->transaction_id);
+    }
+
+    public function test_avec_la_passerelle_simulee_la_confirmation_paye_tout_de_suite(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+
+        $p = app(PaiementService::class)->declencher($r);
+
+        $this->assertSame('paye', $p->statut);
+    }
+
+        public function test_remboursement_total_annule_la_commission(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // 100 MAD
+        $service = app(PaiementService::class);
+        $service->debiter($r);
+
+        $service->rembourser($r, 100);
+
+        $p = \App\Models\Paiement::where('reservation_id', $r->id)->first();
+        $this->assertSame('rembourse', $p->statut);
+        $this->assertEquals(0, $p->commission);
+        $this->assertEquals(0, $p->net_partenaire);
+    }
+
+    public function test_remboursement_partiel_reduit_la_commission(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // 100 MAD, commission 10
+        $service = app(PaiementService::class);
+        $service->debiter($r);
+
+        $service->rembourser($r, 50);
+
+        $p = \App\Models\Paiement::where('reservation_id', $r->id)->first();
+        $this->assertSame('rembourse_partiel', $p->statut);
+        $this->assertEquals(5, $p->commission);
+        $this->assertEquals(45, $p->net_partenaire);
+    }
+
+        public function test_remboursement_refuse_n_annule_pas_la_reservation(): void
+    {
+        $passerelle = new class implements \App\Services\Paiement\PasserellePaiement {
+            public function encaisser(\App\Models\Reservation $reservation, float $montant): string
+            {
+                return 'PAY-FAKE';
+            }
+
+            public function rembourser(string $reference, float $montant): void
+            {
+                throw new \RuntimeException('refus');
+            }
+        };
+
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $service = new PaiementService($passerelle);
+        $service->debiter($r);
+        $this->app->instance(PaiementService::class, $service);
+
+        try {
+            app(\App\Services\ReservationService::class)->annuler($r, $r->client);
+            $this->fail('Une exception était attendue');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('refus', $e->getMessage());
+        }
+
+        $this->assertSame(StatutReservation::Confirmee, $r->fresh()->statut);
+        $this->assertSame('paye', \App\Models\Paiement::where('reservation_id', $r->id)->first()->statut);
+    }
+
+        public function test_reservation_non_payee_dans_le_delai_est_annulee(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $p = app(PaiementService::class)->preparer($r);
+        \App\Models\Paiement::where('id', $p->id)->update(['created_at' => now()->subHours(25)]);
+
+        $this->artisan('paiements:expirer')->assertSuccessful();
+
+        $this->assertSame(StatutReservation::Annulee, $r->fresh()->statut);
+        $this->assertSame('echoue', $p->fresh()->statut);
+    }
+
+    public function test_reservation_recente_ou_deja_payee_n_est_pas_annulee(): void
+    {
+        $recente = $this->reservation(10, StatutReservation::Confirmee);
+        $pRecent = app(PaiementService::class)->preparer($recente);
+
+        $this->artisan('paiements:expirer')->assertSuccessful();
+
+        $this->assertSame(StatutReservation::Confirmee, $recente->fresh()->statut);
+        $this->assertSame('en_attente', $pRecent->fresh()->statut);
+    }
 }

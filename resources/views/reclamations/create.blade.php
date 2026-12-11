@@ -1,14 +1,21 @@
-@extends('layouts.app')
+@extends($espace === 'partenaire' ? 'layouts.partenaire' : 'layouts.app')
 
 @section('titre', 'Déposer une réclamation | OutDoor')
 
-@section('contenu')
+@section($espace === 'partenaire' ? 'partenaire' : 'contenu')
 <div class="conteneur">
     <h1>Déposer une réclamation</h1>
+    @if ($errors->any())
+    <div class="alerte alerte-ko">
+        @foreach ($errors->all() as $erreur)
+            <p>{{ $erreur }}</p>
+        @endforeach
+    </div>
+@endif
     <p>Réservation : {{ $reservation->annonce->titre }}
        ({{ $reservation->date_debut->format('d/m/Y') }} au {{ $reservation->date_fin->format('d/m/Y') }})</p>
 
-    <form method="POST" action="{{ route('reclamations.store', $reservation) }}">
+     <form method="POST" action="{{ route('reclamations.store', ['reservation' => $reservation, 'espace' => $espace]) }}">
         @csrf
 
         <div class="champ">

@@ -121,7 +121,7 @@ public function confirmer(Reservation $reservation): Reservation
         $r->update(['statut' => StatutReservation::Confirmee]);
 
         // R18 : débit à la confirmation
-        app(PaiementService::class)->debiter($r);
+        app(PaiementService::class)->declencher($r);
 
         $r->update(['statut' => StatutReservation::Confirmee,
                     'etait_confirmee' => true,

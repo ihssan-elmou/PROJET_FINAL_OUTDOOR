@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Paiement extends Model
 {
     protected $fillable = [
-        'reservation_id', 'annonce_id', 'type', 'montant',
-        'montant_rembourse', 'statut', 'reference', 'date_paiement',
+        'reservation_id', 'annonce_id', 'type', 'montant', 'commission', 'net_partenaire',
+        'montant_rembourse', 'statut', 'reference', 'date_paiement','transaction_id',
     ];
 
     protected $casts = [
         'montant'           => 'decimal:2',
+        'commission'        => 'decimal:2',
+        'net_partenaire'    => 'decimal:2',
         'montant_rembourse' => 'decimal:2',
         'date_paiement'     => 'datetime',
     ];

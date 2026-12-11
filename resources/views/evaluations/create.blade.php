@@ -1,36 +1,228 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container">
-    <h1>Donner mon avis</h1>
-    <p>{{ $reservation->annonce->titre }}</p>
+@section('titre', 'Donner mon avis | OutDoor')
 
-    @if ($errors->any()) <p class="alerte-erreur">{{ $errors->first() }}</p> @endif
+@section('contenu')
 
-    <form method="POST" action="{{ route('evaluations.store', $reservation) }}">
-        @csrf
+@php
+    $annonce = $reservation->annonce;
+    $photo = $annonce->photoPrincipale;
+    $partenaire = $annonce->partenaire;
 
-        @if ($estClient)
-            <h3>L'objet</h3>
-            <select name="note_objet" required>
-                @for ($i = 5; $i >= 1; $i--) <option value="{{ $i }}">{{ $i }}/5</option> @endfor
-            </select>
-            <textarea name="commentaire_objet" maxlength="1000">{{ old('commentaire_objet') }}</textarea>
+    $commentaireInitial = old(
+        'commentaire_objet',
+        old('commentaire_partenaire', old('commentaire_client', ''))
+    );
+@endphp
 
-            <h3>Le loueur</h3>
-            <select name="note_partenaire" required>
-                @for ($i = 5; $i >= 1; $i--) <option value="{{ $i }}">{{ $i }}/5</option> @endfor
-            </select>
-            <textarea name="commentaire_partenaire" maxlength="1000">{{ old('commentaire_partenaire') }}</textarea>
-        @else
-            <h3>Le client</h3>
-            <select name="note_client" required>
-                @for ($i = 5; $i >= 1; $i--) <option value="{{ $i }}">{{ $i }}/5</option> @endfor
-            </select>
-            <textarea name="commentaire_client" maxlength="1000">{{ old('commentaire_client') }}</textarea>
+<section class="evaluation-page">
+
+    <div class="evaluation-entete">
+        <p class="evaluation-surtitre">CONFIANCE PARTAGÉE</p>
+
+        <h1>Mes évaluations</h1>
+
+        <p class="evaluation-description">
+            Vos retours aident toute la communauté.
+        </p>
+    </div>
+
+    <div class="evaluation-onglets">
+        <a href="{{ route('evaluations.index') }}"
+           class="evaluation-onglet actif">
+            À rédiger
+        </a>
+
+        <a href="{{ route('evaluations.index', ['onglet' => 'recues']) }}"
+           class="evaluation-onglet">
+            Reçues
+        </a>
+
+        <a href="{{ route('evaluations.index', ['onglet' => 'historique']) }}"
+           class="evaluation-onglet">
+            Historique
+        </a>
+    </div>
+
+    <div class="evaluation-carte">
+
+        <div class="evaluation-resume">
+
+            @if ($photo)
+                <img
+                    src="{{ $photo->url }}"
+                    alt="{{ $annonce->titre }}"
+                    class="evaluation-photo"
+                >
+            @else
+                <div class="evaluation-photo evaluation-photo-vide">
+                    OutDoor
+                </div>
+            @endif
+
+            <div class="evaluation-resume-infos">
+
+                <p class="evaluation-date">
+                    Location terminée le
+                    {{ $reservation->date_fin->translatedFormat('j F') }}
+                </p>
+
+                <h2>{{ $annonce->titre }}</h2>
+
+                <p class="evaluation-proprietaire">
+                    {{ $estClient ? 'Proposée par' : 'Location effectuée par' }}
+
+                    @if ($estClient)
+                        {{ $partenaire?->prenom }} {{ $partenaire?->nom }}
+                    @else
+                        {{ $reservation->client?->prenom }}
+                        {{ $reservation->client?->nom }}
+                    @endif
+                </p>
+
+            </div>
+        </div>
+
+        @if ($errors->any())
+            <div class="alerte-erreur evaluation-erreur">
+                {{ $errors->first() }}
+            </div>
         @endif
 
-        <button type="submit">Envoyer</button>
-    </form>
-</div>
+        <form
+            method="POST"
+            action="{{ route('evaluations.store', $reservation) }}"
+            id="form-evaluation"
+        >
+            @csrf
+
+            <h3 class="evaluation-question">
+                Comment s'est passée votre location ?
+            </h3>
+
+            @if ($estClient)
+
+                <div class="evaluation-critere">
+                    <span>État de l'objet</span>
+
+                    <div class="evaluation-etoiles">
+                        @for ($i = 1; $i <= 5; $i++)
+                            <input
+                                type="radio"
+                                id="objet-{{ $i }}"
+                                name="note_objet"
+                                value="{{ $i }}"
+                                {{ old('note_objet') == $i ? 'checked' : '' }}
+                                required
+                            >
+
+                            <label for="objet-{{ $i }}"
+                                   aria-label="{{ $i }} sur 5">
+                                ★
+                            </label>
+                        @endfor
+                    </div>
+                </div>
+
+                <div class="evaluation-critere">
+                    <span>Sympathie de la propriétaire</span>
+
+                    <div class="evaluation-etoiles">
+                        @for ($i = 1; $i <= 5; $i++)
+                            <input
+                                type="radio"
+                                id="partenaire-{{ $i }}"
+                                name="note_partenaire"
+                                value="{{ $i }}"
+                                {{ old('note_partenaire') == $i ? 'checked' : '' }}
+                                required
+                            >
+
+                            <label for="partenaire-{{ $i }}"
+                                   aria-label="{{ $i }} sur 5">
+                                ★
+                            </label>
+                        @endfor
+                    </div>
+                </div>
+
+                <input type="hidden" name="commentaire_objet" id="commentaire-objet">
+                <input type="hidden" name="commentaire_partenaire" id="commentaire-partenaire">
+
+            @else
+
+                <div class="evaluation-critere">
+                    <span>Sympathie du client</span>
+
+                    <div class="evaluation-etoiles">
+                        @for ($i = 1; $i <= 5; $i++)
+                            <input
+                                type="radio"
+                                id="client-{{ $i }}"
+                                name="note_client"
+                                value="{{ $i }}"
+                                {{ old('note_client') == $i ? 'checked' : '' }}
+                                required
+                            >
+
+                            <label for="client-{{ $i }}"
+                                   aria-label="{{ $i }} sur 5">
+                                ★
+                            </label>
+                        @endfor
+                    </div>
+                </div>
+
+                <input type="hidden" name="commentaire_client" id="commentaire-client">
+
+            @endif
+
+            <div class="evaluation-commentaire">
+                <label for="commentaire-commun">
+                    VOTRE COMMENTAIRE
+                </label>
+
+                <textarea
+                    id="commentaire-commun"
+                    maxlength="1000"
+                    placeholder="Partagez votre expérience avec la communauté..."
+                >{{ $commentaireInitial }}</textarea>
+            </div>
+
+<button type="submit" class="evaluation-bouton">
+                Envoyer mon évaluation
+            </button>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formulaire = document.getElementById('form-evaluation');
+
+    formulaire.addEventListener('submit', function () {
+        const commentaire = document.getElementById('commentaire-commun').value;
+
+        const commentaireObjet = document.getElementById('commentaire-objet');
+        const commentairePartenaire = document.getElementById('commentaire-partenaire');
+        const commentaireClient = document.getElementById('commentaire-client');
+
+        if (commentaireObjet) {
+            commentaireObjet.value = commentaire;
+        }
+
+        if (commentairePartenaire) {
+            commentairePartenaire.value = commentaire;
+        }
+
+        if (commentaireClient) {
+            commentaireClient.value = commentaire;
+        }
+    });
+});
+</script>
+
 @endsection

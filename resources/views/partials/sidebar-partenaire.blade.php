@@ -18,6 +18,11 @@
             'url' => route('annonces.create'),
             'actif' => request()->routeIs('annonces.create'),
         ],
+        [
+            'libelle' => 'Évaluations',
+            'url' => route('evaluations.index'),
+            'actif' => request()->routeIs('evaluations.*'),
+        ],
     ];
 
     if (Route::has('partenaire.reservations')) {
@@ -27,10 +32,37 @@
             'actif' => request()->routeIs('partenaire.reservations'),
         ];
     }
-        if (Route::has('premium.index')) {
-        $liens[] = ['libelle' => 'Option Premium',
-                    'url' => route('premium.index'),
-                    'actif' => request()->routeIs('premium.*')];
+
+    if (Route::has('partenaire.fiches-clients')) {
+        $liens[] = [
+            'libelle' => 'Fiches clients',
+            'url' => route('partenaire.fiches-clients'),
+            'actif' => request()->routeIs('partenaire.fiches-clients*'),
+        ];
+    }
+
+    if (Route::has('partenaire.historique')) {
+        $liens[] = [
+            'libelle' => 'Historique',
+            'url' => route('partenaire.historique'),
+            'actif' => request()->routeIs('partenaire.historique'),
+        ];
+    }
+
+    if (Route::has('reclamations.index')) {
+        $liens[] = [
+            'libelle' => 'Mes réclamations',
+            'url' => route('reclamations.index', ['espace' => 'partenaire']),
+            'actif' => request()->routeIs('reclamations.*'),
+        ];
+    }
+
+    if (Route::has('premium.index')) {
+        $liens[] = [
+            'libelle' => 'Option Premium',
+            'url' => route('premium.index'),
+            'actif' => request()->routeIs('premium.*'),
+        ];
     }
 @endphp
 

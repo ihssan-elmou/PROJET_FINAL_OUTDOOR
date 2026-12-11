@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\PaiementController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', '2fa'])->group(function () {
@@ -10,6 +11,8 @@ Route::middleware(['auth', '2fa'])->group(function () {
     Route::get('/annonces/{annonce}/reserver', [ReservationController::class, 'create'])->name('reservations.create');
     Route::post('/annonces/{annonce}/reserver', [ReservationController::class, 'store'])->name('reservations.store');
     Route::post('/reservations/{reservation}/annuler', [ReservationController::class, 'annuler']) ->name('reservations.annuler');
+    Route::get('/reservations/{reservation}/payer', [PaiementController::class, 'payer'])->name('paiement.payer');
+    Route::get('/paiement/{paiement}/retour', [PaiementController::class, 'retour'])->name('paiement.retour');
 
     // Partenaire : accepter ou refuser
     Route::middleware('partenaire')->prefix('partenaire')->name('partenaire.')->group(function () {

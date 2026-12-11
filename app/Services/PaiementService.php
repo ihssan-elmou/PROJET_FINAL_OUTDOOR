@@ -6,9 +6,21 @@ use App\Models\Paiement;
 use App\Models\Reservation;
 use Illuminate\Support\Str;
 use App\Models\Parametre;
+use App\Services\Paiement\PasserellePaiement;
+use App\Services\Paiement\SimulePasserelle;
+use App\Services\Paiement\YouCanPayPasserelle;
 
 class PaiementService
 {
+
+    private PasserellePaiement $passerelle;
+
+       public function __construct(?PasserellePaiement $passerelle = null)
+    {
+        $this->passerelle = $passerelle ?? (config('services.paiement.passerelle') === 'youcanpay'
+            ? new YouCanPayPasserelle()
+            : new SimulePasserelle());
+    }
     /** R18 : débit à la confirmation du partenaire (paiement simulé). */
     public function debiter(Reservation $reservation): Paiement
     {
@@ -19,15 +31,76 @@ class PaiementService
             return $existant; // évite un double débit
         }
 
+        $montant    = (float) $reservation->prix_total;
+        $commission = round($montant * Parametre::valeur('commission_pct') / 100, 2);
+
         return Paiement::create([
             'reservation_id' => $reservation->id,
             'annonce_id'     => $reservation->annonce_id,
             'type'           => 'location',
-            'montant'        => $reservation->prix_total,
+            'montant'        => $montant,
+            'commission'     => $commission,
+            'net_partenaire' => round($montant - $commission, 2),
             'statut'         => 'paye',
-            'reference'      => 'PAY-' . strtoupper(Str::random(10)),
+            'reference'      => $this->passerelle->encaisser($reservation, $montant),
             'date_paiement'  => now(),
         ]);
+    }
+
+        /** Paiement simulé : tout de suite. Vraie passerelle : on prépare un paiement en attente. */
+    public function declencher(Reservation $reservation): Paiement
+    {
+        return $this->passerelle instanceof SimulePasserelle
+            ? $this->debiter($reservation)
+            : $this->preparer($reservation);
+    }
+
+    /** Crée le paiement « en attente » : le client le règle ensuite sur la page de paiement. */
+    public function preparer(Reservation $reservation): Paiement
+    {
+        $existant = Paiement::where('reservation_id', $reservation->id)
+            ->where('type', 'location')
+            ->first();
+        if ($existant) {
+            return $existant;
+        }
+
+        $montant    = (float) $reservation->prix_total;
+        $commission = round($montant * Parametre::valeur('commission_pct') / 100, 2);
+
+        return Paiement::create([
+            'reservation_id' => $reservation->id,
+            'annonce_id'     => $reservation->annonce_id,
+            'type'           => 'location',
+            'montant'        => $montant,
+            'commission'     => $commission,
+            'net_partenaire' => round($montant - $commission, 2),
+            'statut'         => 'en_attente',
+            'reference'      => 'PAY-' . strtoupper(Str::random(10)),
+        ]);
+    }
+
+    /** Le client a payé : on enregistre la transaction de la passerelle. */
+    public function marquerPaye(Paiement $paiement, string $transactionId): Paiement
+    {
+        if ($paiement->statut === 'paye') {
+            return $paiement;   // évite un double traitement
+        }
+
+        $paiement->update([
+            'statut'         => 'paye',
+            'transaction_id' => $transactionId,
+            'date_paiement'  => now(),
+        ]);
+
+        return $paiement;
+    }
+
+    public function marquerEchoue(Paiement $paiement): void
+    {
+        if ($paiement->statut === 'en_attente') {
+            $paiement->update(['statut' => 'echoue']);
+        }
     }
 
     /** R31 : 100 % à 7 jours ou plus, 50 % de 2 à 6 jours, 0 % en dessous. */
@@ -54,11 +127,18 @@ class PaiementService
             return 0.0;
         }
 
-        $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
+                $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
+        $this->passerelle->rembourser($paiement->transaction_id ?? $paiement->reference, $montant);
+
+        // La commission ne porte que sur la part que le partenaire garde.
+        $total = (float) $paiement->montant;
+        $partGardee = $total > 0 ? ($total - $montant) / $total : 0;
 
         $paiement->update([
             'montant_rembourse' => $montant,
             'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',
+            'commission'        => round((float) $paiement->commission * $partGardee, 2),
+            'net_partenaire'    => round((float) $paiement->net_partenaire * $partGardee, 2),
         ]);
 
         return $montant;
