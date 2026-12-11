@@ -18,4 +18,5 @@ Route::patch('/categories/{categorie}', [CategorieController::class, 'update'])-
 Route::delete('/categories/{categorie}', [CategorieController::class, 'destroy'])->name('categories.destroy');
 Route::get('/parametres', [ParametreController::class, 'edit'])->name('parametres.edit');
 Route::put('/parametres', [ParametreController::class, 'update'])->name('parametres.update');
+Route::put('/parametres/tarifs/{categorie}', [ParametreController::class, 'updateTarif'])->name('parametres.tarifs.update');
 });

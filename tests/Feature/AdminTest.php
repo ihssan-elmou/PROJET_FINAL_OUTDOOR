@@ -88,4 +88,38 @@ public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
         $this->assertSame('suspendu', $client->fresh()->statut);
         \Illuminate\Support\Facades\Notification::assertSentTo($client, \App\Notifications\CompteSuspendu::class);
     }
+    
+       public function test_admin_enregistre_un_tarif_par_categorie(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        $categorie = \App\Models\Categorie::create(['nom' => 'Caravaning test']);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->put(route('admin.parametres.tarifs.update', $categorie), ['prix' => [7 => 100, 15 => 150, 30 => 200]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('tarifs_premium', ['categorie_id' => $categorie->id, 'jours' => 7, 'prix' => 100]);
+    }
+
+    public function test_case_vide_supprime_le_tarif(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        $categorie = \App\Models\Categorie::create(['nom' => 'Tentes test']);
+        \App\Models\TarifPremium::create(['categorie_id' => $categorie->id, 'jours' => 7, 'prix' => 50]);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->put(route('admin.parametres.tarifs.update', $categorie), ['prix' => [7 => '']])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('tarifs_premium', ['categorie_id' => $categorie->id, 'jours' => 7]);
+    }
+
+    public function test_non_admin_ne_peut_pas_acceder_aux_parametres(): void
+    {
+        $client = Utilisateur::factory()->create(['est_admin' => false]);
+
+        $this->actingAs($client)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.parametres.edit'))
+            ->assertForbidden();
+    }
 }
