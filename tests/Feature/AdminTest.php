@@ -140,4 +140,51 @@ public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
             ->get(route('admin.comptes-bloques.index'))
             ->assertForbidden();
     }
+    
+    public function test_admin_voit_et_change_le_statut_d_une_reclamation(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        $client = Utilisateur::factory()->create();
+        $annonce = \App\Models\Annonce::factory()->create();
+
+        $reservation = \App\Models\Reservation::create([
+            'client_id'       => $client->id,
+            'annonce_id'      => $annonce->id,
+            'date_debut'      => today()->subDays(3),
+            'date_fin'        => today()->subDay(),
+            'statut'          => \App\Enums\StatutReservation::Terminee,
+            'prix_total'      => 100,
+            'date_expiration' => now()->addHours(48),
+        ]);
+
+        $reclamation = \App\Models\Reclamation::create([
+            'reservation_id' => $reservation->id,
+            'auteur_id'      => $client->id,
+            'espace_auteur'  => 'client',
+            'motif'          => 'autre',
+            'description'    => 'Description de test suffisamment longue.',
+            'statut'         => 'ouverte',
+            'date_creation'  => now(),
+        ]);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.reclamations.index'))
+            ->assertOk()
+            ->assertSee($client->email);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->patch(route('admin.reclamations.statut', $reclamation), ['statut' => 'cloturee'])
+            ->assertRedirect();
+
+        $this->assertSame('cloturee', $reclamation->fresh()->statut);
+    }
+
+    public function test_non_admin_ne_peut_pas_voir_les_reclamations(): void
+    {
+        $client = Utilisateur::factory()->create();
+
+        $this->actingAs($client)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.reclamations.index'))
+            ->assertForbidden();
+    }
 }
