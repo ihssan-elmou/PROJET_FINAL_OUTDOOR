@@ -34,5 +34,11 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    
+    'youcanpay' => [
+        'public_key'  => env('YOUCANPAY_PUBLIC_KEY'),
+        'private_key' => env('YOUCANPAY_PRIVATE_KEY'),
+        'sandbox'     => env('YOUCANPAY_SANDBOX', true),
+    ],
 
 ];

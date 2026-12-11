@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cda2add6397422fb1a2eb5b9207f1575",
+    "content-hash": "2bc69638beba48cf2ee45beca326ca1e",
     "packages": [
         {
             "name": "brick/math",
@@ -6316,6 +6316,55 @@
             ],
             "time": "2026-04-26T05:33:54+00:00",
             "published-time": "2026-04-26T05:43:38+00:00"
+        },
+        {
+            "name": "youcanpay/payment-sdk",
+            "version": "v0.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/youcan-shop/youcan-payment-php-sdk.git",
+                "reference": "8c2e5fdfa2e8047af49290bb42255a12447d24a7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/youcan-shop/youcan-payment-php-sdk/zipball/8c2e5fdfa2e8047af49290bb42255a12447d24a7",
+                "reference": "8c2e5fdfa2e8047af49290bb42255a12447d24a7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-curl": "*",
+                "nesbot/carbon": "^2.0 || ^3.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^11.5"
+            },
+            "suggest": {
+                "guzzlehttp/guzzle": "^6.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "YouCan\\Pay\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Younes RAFIE",
+                    "email": "younes@youcan.shop"
+                }
+            ],
+            "description": "YouCan Pay SDK",
+            "support": {
+                "issues": "https://github.com/youcan-shop/youcan-payment-php-sdk/issues",
+                "source": "https://github.com/youcan-shop/youcan-payment-php-sdk/tree/v0.2.0"
+            },
+            "time": "2026-05-11T14:56:57+00:00",
+            "published-time": "2026-05-11T14:57:28+00:00"
         }
     ],
     "packages-dev": [
