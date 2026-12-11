@@ -22,6 +22,7 @@ class Parametre extends Model
         'premium_prix_15j' => ['libelle' => 'Prix du Premium 15 jours (DH)', 'defaut' => 150,  'min' => 1, 'max' => 10000],
         'premium_prix_30j' => ['libelle' => 'Prix du Premium 30 jours (DH)', 'defaut' => 200, 'min' => 1, 'max' => 10000],
         'commission_pct'   => ['libelle' => 'Commission de la plateforme (%)', 'defaut' => 10, 'min' => 0, 'max' => 50],
+        'paiement_delai_heures' => ['libelle' => 'Délai pour payer après confirmation (heures)', 'defaut' => 24, 'min' => 1, 'max' => 72],
     ];
 
     /** Valeur enregistrée par l'admin, sinon valeur par défaut. */

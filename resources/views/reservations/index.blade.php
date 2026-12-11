@@ -50,6 +50,7 @@
                         <span>→ {{ $r->date_fin->format('d/m/Y') }}</span>
                     </div>
 
+
                     <div class="ligne-corps">
                         <a href="{{ route('annonces.show', $r->annonce) }}">
                             <strong>{{ $r->annonce->titre }}</strong>
@@ -64,6 +65,14 @@
                     <span class="badge-statut {{ $classe }}">
                         {{ $texte }}
                     </span>
+
+                                        {{-- Paiement en ligne --}}
+                    @if ($r->statut->value === 'confirmee' && in_array($r->id, $aPayer))
+                        <span class="badge-statut badge-attente">À payer</span>
+                        <a href="{{ route('paiement.payer', $r) }}" class="btn btn-primaire">
+                            Payer maintenant
+                        </a>
+                    @endif
 
                     {{-- Bouton Annuler --}}
                     @if (
