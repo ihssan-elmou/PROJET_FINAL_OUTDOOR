@@ -42,6 +42,11 @@
                 Mes réservations
             </a>
 
+            <a href="{{ route('reclamations.index', ['espace' => 'client']) }}"
+   class="{{ request()->routeIs('reclamations.*') ? 'actif' : '' }}">
+    Mes réclamations
+</a>
+
             @if (Route::has('favoris.index'))
                 <a href="{{ route('favoris.index') }}"
                    class="{{ request()->routeIs('favoris.*') ? 'actif' : '' }}">
