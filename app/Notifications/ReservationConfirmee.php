@@ -16,15 +16,30 @@ class ReservationConfirmee extends Notification
         return ['mail'];
     }
 
-    public function toMail($notifiable): MailMessage
+        public function toMail($notifiable): MailMessage
     {
         $r = $this->reservation;
 
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject('Réservation confirmée')
             ->greeting('Bonjour ' . $notifiable->surnom . ',')
             ->line("Votre réservation de « {$r->annonce->titre} » est confirmée.")
-            ->line("Du {$r->date_debut->format('d/m/Y')} au {$r->date_fin->format('d/m/Y')}.")
-            ->action('Mes réservations', route('reservations.index'));
+            ->line("Du {$r->date_debut->format('d/m/Y')} au {$r->date_fin->format('d/m/Y')}.");
+
+        $paiement = \App\Models\Paiement::where('reservation_id', $r->id)
+            ->where('type', 'location')
+            ->first();
+
+        // Paiement en ligne : le client doit encore payer
+        if ($paiement && $paiement->statut === 'en_attente') {
+            $heures = \App\Models\Parametre::valeur('paiement_delai_heures');
+
+            $mail->line("Pour finaliser votre réservation, payez {$r->prix_total} MAD dans les {$heures} heures, sinon elle sera annulée et les dates libérées.")
+                ->action('Payer maintenant', route('paiement.payer', $r));
+        } else {
+            $mail->action('Mes réservations', route('reservations.index'));
+        }
+
+        return $mail->salutation(new \Illuminate\Support\HtmlString("Cordialement,<br>L'équipe Outdoor"));
     }
 }
