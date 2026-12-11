@@ -45,11 +45,11 @@ class ReclamationTest extends TestCase
         ], $surcharge);
     }
 
-    private function poster(Utilisateur $user, Reservation $r, array $donnees)
+       private function poster(Utilisateur $user, Reservation $r, array $donnees, string $espace = 'client')
     {
         return $this->actingAs($user)
             ->withSession(['2fa_verifie' => true])
-            ->post(route('reclamations.store', $r), $donnees);
+            ->post(route('reclamations.store', ['reservation' => $r, 'espace' => $espace]), $donnees);
     }
 
     public function test_client_depose_une_reclamation(): void
@@ -57,7 +57,7 @@ class ReclamationTest extends TestCase
         $r = $this->reservation();
 
         $this->poster($r->client, $r, $this->donnees())
-            ->assertRedirect(route('reclamations.index'));
+            ->assertRedirect(route('reclamations.index', ['espace' => 'client']));
 
         $this->assertDatabaseHas('reclamations', [
             'reservation_id' => $r->id,
@@ -71,9 +71,8 @@ class ReclamationTest extends TestCase
         $r = $this->reservation();
         $partenaire = $this->partenaire($r);
 
-        $this->poster($partenaire, $r, $this->donnees(['motif' => 'materiel_manquant']))
-            ->assertRedirect(route('reclamations.index'));
-
+        $this->poster($partenaire, $r, $this->donnees(['motif' => 'materiel_manquant']), 'partenaire')
+                ->assertRedirect(route('reclamations.index', ['espace' => 'partenaire']));
         $this->assertDatabaseHas('reclamations', [
             'reservation_id' => $r->id,
             'auteur_id' => $partenaire->id,

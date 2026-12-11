@@ -7,9 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Reclamation extends Model
 {
-    protected $fillable = [
-        'reservation_id', 'auteur_id', 'motif', 'description', 'statut', 'date_creation',
-    ];
+   protected $fillable = [
+    'reservation_id',
+    'auteur_id',
+    'espace_auteur',
+    'motif',
+    'description',
+    'statut',
+    'date_creation',
+];
 
     protected $casts = [
         'date_creation' => 'datetime',

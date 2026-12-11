@@ -19,13 +19,26 @@ class ReservationController extends Controller
 {
     public function __construct(private ReservationService $service) {}
 
-    public function index()
+        public function index()
     {
-        $reservations = Reservation::with('annonce')
+        $reservations = Reservation::with([
+    'annonce',
+    'reclamations' => function ($query) {
+    $query->where('auteur_id', auth()->id())
+          ->where('espace_auteur', 'client');
+},
+])
             ->where('client_id', auth()->id())
             ->latest()->get();
 
-        return view('reservations.index', compact('reservations'));
+        // Réservations confirmées dont le paiement est encore à faire
+        $aPayer = Paiement::where('type', 'location')
+            ->where('statut', 'en_attente')
+            ->whereIn('reservation_id', $reservations->pluck('id'))
+            ->pluck('reservation_id')
+            ->all();
+
+        return view('reservations.index', compact('reservations', 'aPayer'));
     }
 
 public function create(Annonce $annonce)
@@ -44,7 +57,10 @@ public function create(Annonce $annonce)
             $reservation = $this->service->creerDemande(auth()->user(), $annonce, $request->validated());
         } catch (\DomainException $e) { // couvre aussi ChevauchementException
             return back()->withInput()->withErrors(['date_debut' => $e->getMessage()]);
-        }
+        } catch (\RuntimeException $e) {
+        report($e);
+        return back()->withErrors(['reservation' => "Le remboursement a été refusé par la passerelle de paiement. La réservation n'a pas été annulée : réessayez plus tard ou contactez le support."]);
+    }
 
 try {
     $annonce->partenaire->notify(new DemandeReservation($reservation));
@@ -79,17 +95,26 @@ try {
     report($e);
 }
 
-try {
-    $paiement = Paiement::where('reservation_id', $reservation->id)->where('type', 'location')->first();
-    if ($paiement) {
+      $paiement = Paiement::where('reservation_id', $reservation->id)->where('type', 'location')->first();
+$paye = $paiement && $paiement->statut === 'paye';
+
+if ($paye) {
+    try {
         $reservation->client->notify(new PaiementRecu($paiement));
+    } catch (\Throwable $e) {
+        report($e);
     }
-} catch (\Throwable $e) {
-    report($e);
 }
 
 Notification::envoyer($reservation->client_id, "Votre réservation « {$reservation->annonce->titre} » a été confirmée.");
-Notification::envoyer($reservation->client_id, "Paiement de {$reservation->prix_total} DH enregistré pour « {$reservation->annonce->titre} ».");
+
+if ($paye) {
+    Notification::envoyer($reservation->client_id, "Paiement de {$reservation->prix_total} DH enregistré pour « {$reservation->annonce->titre} ».");
+} else {
+    $heures = \App\Models\Parametre::valeur('paiement_delai_heures');
+    Notification::envoyer($reservation->client_id, "Payez votre réservation « {$reservation->annonce->titre} » dans les {$heures} h depuis « Mes réservations », sinon elle sera annulée.");
+}
+
         return back()->with('succes', 'Réservation confirmée.');
 
     }

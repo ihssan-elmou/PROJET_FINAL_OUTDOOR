@@ -34,7 +34,14 @@ class PartenaireReservationController extends Controller
     }
 
     $requete = $this->reservationsDeMoi()
-        ->with(['annonce', 'client']);
+       ->with([
+    'annonce',
+    'client',
+    'reclamations' => function ($query) {
+    $query->where('auteur_id', auth()->id())
+          ->where('espace_auteur', 'partenaire');
+},
+]);
 
     switch ($filtre) {
         case 'en_attente':
@@ -156,8 +163,16 @@ class PartenaireReservationController extends Controller
             $filtre = 'toutes';
         }
 
-        $requete = $this->reservationsDeMoi()->with(['annonce', 'client'])
-            ->whereIn('statut', $filtre === 'toutes' ? $statuts : [$filtre]);
+        $requete = $this->reservationsDeMoi()
+    ->with([
+        'annonce',
+        'client',
+       'reclamations' => function ($query) {
+    $query->where('auteur_id', auth()->id())
+          ->where('espace_auteur', 'partenaire');
+},
+    ])
+    ->whereIn('statut', $filtre === 'toutes' ? $statuts : [$filtre]);
 
         $reservations = $requete->latest('date_fin')->paginate(15)->withQueryString();
 

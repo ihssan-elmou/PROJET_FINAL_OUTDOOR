@@ -18,12 +18,14 @@ class PaiementRecu extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+        public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
             ->subject('Paiement reçu')
-            ->line("Votre paiement de {$this->paiement->montant} DH a bien été reçu.")
+            ->greeting('Bonjour ' . $notifiable->surnom . ',')
+            ->line('Votre paiement de ' . number_format($this->paiement->montant, 2, ',', ' ') . ' MAD a bien été reçu.')
             ->line("Référence : {$this->paiement->reference}")
-            ->action('Mes réservations', route('reservations.index'));
+            ->action('Mes réservations', route('reservations.index'))
+            ->salutation(new \Illuminate\Support\HtmlString("Cordialement,<br>L'équipe Outdoor"));
     }
 }

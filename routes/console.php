@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('reservations:expirer')->everyFiveMinutes();
 Schedule::command('agent:executer')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('paiements:expirer')->everyFiveMinutes();

@@ -31,6 +31,23 @@
 
     {{-- Avatar partenaire --}}
     @include('partials.menu-avatar', ['espace' => 'partenaire'])
+    {{-- Déconnexion --}}
+<form method="POST" action="{{ route('deconnexion') }}">
+    @csrf
+
+    <button type="submit"
+            class="nav-deconnexion"
+            aria-label="Déconnexion"
+            title="Déconnexion">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 17l5-5-5-5"/>
+            <path d="M15 12H3"/>
+            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+        </svg>
+
+    </button>
+</form>
 
 </div>
     </header>
