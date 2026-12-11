@@ -29,11 +29,12 @@ class DeuxFacteursController extends Controller
         $utilisateur = $id ? Utilisateur::find($id) : null;
 
         if (! $utilisateur) {
-        if ($utilisateur->statut === 'suspendu') {
-        return redirect()->route('connexion')
-        ->withErrors(['email' => 'Votre compte est suspendu. Contactez l’administrateur.']);
-        }
             return redirect()->route('connexion');
+        }
+
+        if ($utilisateur->statut === 'suspendu') {
+                return redirect()->route('connexion')
+                ->withErrors(['email' => 'Connexion impossible : votre compte est suspendu.']);
         }
 
         $type = $request->session()->get('2fa_type', 'connexion');
@@ -41,14 +42,15 @@ class DeuxFacteursController extends Controller
         if (! $deuxFacteurs->verifier($utilisateur, $request->input('code'), $type)) {
             return back()->withErrors(['code' => 'Code incorrect ou expiré.']);
         }
-        if ($request->session()->get('2fa_type') === 'inscription' && ! $utilisateur->email_verifie_le) {
+
+        if ($type === 'inscription' && ! $utilisateur->email_verifie_le) {
             $utilisateur->email_verifie_le = now();
             $utilisateur->save();
         }
 
         Auth::login($utilisateur, (bool) $request->session()->get('2fa_remember', false));
 
-    if ($request->boolean('appareil_confiance')) {
+        if ($request->boolean('appareil_confiance')) {
             $jeton = $appareils->creer($utilisateur);
 
             cookie()->queue(
@@ -61,9 +63,9 @@ class DeuxFacteursController extends Controller
         $request->session()->forget(['2fa_utilisateur_id', '2fa_remember', '2fa_type']);
         $request->session()->regenerate();
         $request->session()->put('2fa_verifie', true);
-       
+
         if ($utilisateur->est_admin) {
-        return redirect()->intended(route('admin.tableau'));
+            return redirect()->intended(route('admin.tableau'));
         }
 
         if ($utilisateur->est_partenaire) {
@@ -85,6 +87,7 @@ class DeuxFacteursController extends Controller
         $type = $request->session()->get('2fa_type', 'connexion');
 
         $deuxFacteurs->envoyer($utilisateur, $type);
+
         return back()->with('status', 'Un nouveau code vous a été envoyé par email.');
     }
 }

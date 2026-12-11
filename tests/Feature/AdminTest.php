@@ -74,4 +74,18 @@ public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
         ->assertSee('Zbloque')
         ->assertDontSee('Zlibre');
 }
+
+    public function test_suspension_envoie_un_mail_au_client(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        $client = Utilisateur::factory()->create();
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->patch(route('admin.utilisateurs.suspendre', $client))
+            ->assertRedirect();
+
+        $this->assertSame('suspendu', $client->fresh()->statut);
+        \Illuminate\Support\Facades\Notification::assertSentTo($client, \App\Notifications\CompteSuspendu::class);
+    }
 }

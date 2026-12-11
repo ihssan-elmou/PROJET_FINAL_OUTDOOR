@@ -7,6 +7,7 @@ use App\Models\Utilisateur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Notifications\CompteSuspendu;
 
 class UtilisateurController extends Controller
 {
@@ -37,16 +38,18 @@ $requete->where('statut', $statut);
         return view('admin.utilisateurs', compact('utilisateurs', 'recherche', 'statut'));
     }
 
-    public function suspendre(Utilisateur $utilisateur): RedirectResponse
+        public function suspendre(Utilisateur $utilisateur): RedirectResponse
     {
         abort_if($utilisateur->est_admin, 403);
 
-        $utilisateur->statut = 'suspendu';
-        $utilisateur->save();
+        if ($utilisateur->statut !== 'suspendu') {
+            $utilisateur->statut = 'suspendu';
+            $utilisateur->save();
+            $utilisateur->notify(new CompteSuspendu());
+        }
 
         return back()->with('succes', 'Compte suspendu.');
     }
-
     public function reactiver(Utilisateur $utilisateur): RedirectResponse
     {
         $utilisateur->statut = 'actif';
