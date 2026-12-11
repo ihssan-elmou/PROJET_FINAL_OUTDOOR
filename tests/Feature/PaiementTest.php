@@ -220,4 +220,36 @@ class PaiementTest extends TestCase
         $this->assertSame(['rembourser', 'FAKE-1', 50.0], $fausse->appels[1]);
     }
 
+        public function test_preparer_cree_un_paiement_en_attente(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // prix_total = 100
+
+        $p = app(PaiementService::class)->preparer($r);
+
+        $this->assertSame('en_attente', $p->statut);
+        $this->assertEquals(100, $p->montant);
+        $this->assertEquals(10, $p->commission);
+        $this->assertSame($p->id, app(PaiementService::class)->preparer($r)->id);   // pas de doublon
+    }
+
+    public function test_marquer_paye_enregistre_la_transaction(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $service = app(PaiementService::class);
+
+        $p = $service->marquerPaye($service->preparer($r), 'tr_123');
+
+        $this->assertSame('paye', $p->statut);
+        $this->assertSame('tr_123', $p->transaction_id);
+    }
+
+    public function test_avec_la_passerelle_simulee_la_confirmation_paye_tout_de_suite(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+
+        $p = app(PaiementService::class)->declencher($r);
+
+        $this->assertSame('paye', $p->statut);
+    }
+
 }
