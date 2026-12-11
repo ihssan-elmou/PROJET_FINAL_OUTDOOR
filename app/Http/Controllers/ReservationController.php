@@ -44,7 +44,10 @@ public function create(Annonce $annonce)
             $reservation = $this->service->creerDemande(auth()->user(), $annonce, $request->validated());
         } catch (\DomainException $e) { // couvre aussi ChevauchementException
             return back()->withInput()->withErrors(['date_debut' => $e->getMessage()]);
-        }
+        } catch (\RuntimeException $e) {
+        report($e);
+        return back()->withErrors(['reservation' => "Le remboursement a été refusé par la passerelle de paiement. La réservation n'a pas été annulée : réessayez plus tard ou contactez le support."]);
+    }
 
 try {
     $annonce->partenaire->notify(new DemandeReservation($reservation));

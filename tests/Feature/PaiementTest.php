@@ -279,4 +279,34 @@ class PaiementTest extends TestCase
         $this->assertEquals(5, $p->commission);
         $this->assertEquals(45, $p->net_partenaire);
     }
+
+        public function test_remboursement_refuse_n_annule_pas_la_reservation(): void
+    {
+        $passerelle = new class implements \App\Services\Paiement\PasserellePaiement {
+            public function encaisser(\App\Models\Reservation $reservation, float $montant): string
+            {
+                return 'PAY-FAKE';
+            }
+
+            public function rembourser(string $reference, float $montant): void
+            {
+                throw new \RuntimeException('refus');
+            }
+        };
+
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $service = new PaiementService($passerelle);
+        $service->debiter($r);
+        $this->app->instance(PaiementService::class, $service);
+
+        try {
+            app(\App\Services\ReservationService::class)->annuler($r, $r->client);
+            $this->fail('Une exception était attendue');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('refus', $e->getMessage());
+        }
+
+        $this->assertSame(StatutReservation::Confirmee, $r->fresh()->statut);
+        $this->assertSame('paye', \App\Models\Paiement::where('reservation_id', $r->id)->first()->statut);
+    }
 }
