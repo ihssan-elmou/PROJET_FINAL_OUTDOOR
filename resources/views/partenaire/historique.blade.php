@@ -60,6 +60,7 @@
                         <th>DATES</th>
                         <th>MONTANT</th>
                         <th>STATUT</th>
+                        <th>ACTIONS</th>
                     </tr>
                 </thead>
 
@@ -79,6 +80,7 @@
                             );
 
                             $statut = $reservation->statut->value;
+
                             $jours = $reservation->date_debut->diffInDays(
                                 $reservation->date_fin
                             ) + 1;
@@ -128,11 +130,30 @@
                                     {{ $libellesStatuts[$statut] ?? $statut }}
                                 </span>
                             </td>
+
+                            <td>
+                                @if (
+                                    in_array($statut, ['confirmee', 'terminee'])
+                                    && ! $reservation->date_debut->isFuture()
+                                    && now()->lessThanOrEqualTo(
+                                        $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                    )
+                                    && $reservation->reclamations->isEmpty()
+                                )
+                                    <a href="{{ route('reclamations.create', ['reservation' => $reservation, 'espace' => 'partenaire']) }}"
+                                       class="pr-action"
+                                       title="Signaler un problème">
+                                        Signaler un problème
+                                    </a>
+                                @else
+                                    <span class="pr-delai pr-delai-neutre">—</span>
+                                @endif
+                            </td>
                         </tr>
 
                     @empty
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <div class="pr-vide">
                                     <span>○</span>
                                     <strong>Aucune réservation dans l'historique</strong>
