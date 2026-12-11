@@ -6,9 +6,18 @@ use App\Models\Paiement;
 use App\Models\Reservation;
 use Illuminate\Support\Str;
 use App\Models\Parametre;
+use App\Services\Paiement\PasserellePaiement;
+use App\Services\Paiement\SimulePasserelle;
 
 class PaiementService
 {
+
+    private PasserellePaiement $passerelle;
+
+    public function __construct(?PasserellePaiement $passerelle = null)
+    {
+        $this->passerelle = $passerelle ?? new SimulePasserelle();
+    }
     /** R18 : débit à la confirmation du partenaire (paiement simulé). */
     public function debiter(Reservation $reservation): Paiement
     {
@@ -30,7 +39,7 @@ class PaiementService
             'commission'     => $commission,
             'net_partenaire' => round($montant - $commission, 2),
             'statut'         => 'paye',
-            'reference'      => 'PAY-' . strtoupper(Str::random(10)),
+            'reference'      => $this->passerelle->encaisser($reservation, $montant),
             'date_paiement'  => now(),
         ]);
     }
@@ -60,7 +69,7 @@ class PaiementService
         }
 
         $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
-
+        $this->passerelle->rembourser($paiement->reference, $montant);
         $paiement->update([
             'montant_rembourse' => $montant,
             'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',

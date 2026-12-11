@@ -10,6 +10,7 @@ use App\Models\Utilisateur;
 use App\Services\PaiementService;
 use App\Services\ReservationService;
 use App\Models\Parametre;
+use App\Services\Paiement\PasserellePaiement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -191,6 +192,32 @@ class PaiementTest extends TestCase
         $p = $this->paiement($r);
         $this->assertEquals(20, $p->commission);
         $this->assertEquals(80, $p->net_partenaire);
+    }
+
+        public function test_la_passerelle_est_appelee_au_debit_et_au_remboursement(): void
+    {
+        $fausse = new class implements PasserellePaiement {
+            public array $appels = [];
+
+            public function encaisser(Reservation $reservation, float $montant): string
+            {
+                $this->appels[] = ['encaisser', $montant];
+                return 'FAKE-1';
+            }
+
+            public function rembourser(string $reference, float $montant): void
+            {
+                $this->appels[] = ['rembourser', $reference, $montant];
+            }
+        };
+        $this->app->instance(PasserellePaiement::class, $fausse);
+
+        $r = $this->reservationPayee(10);   // prix_total = 100
+        $this->assertSame('FAKE-1', $this->paiement($r)->reference);
+
+        app(PaiementService::class)->rembourser($r, 50);
+
+        $this->assertSame(['rembourser', 'FAKE-1', 50.0], $fausse->appels[1]);
     }
 
 }
