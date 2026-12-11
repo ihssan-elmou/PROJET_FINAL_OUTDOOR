@@ -6,6 +6,7 @@ use App\Models\Reservation;
 use App\Models\Paiement;
 use YouCan\Pay\YouCanPay;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use LogicException;
 use RuntimeException;
 
@@ -27,16 +28,26 @@ class YouCanPayPasserelle implements PasserellePaiement
 
     public function rembourser(string $reference, float $montant): void
     {
-        $reponse = Http::withBasicAuth((string) config('services.youcanpay.private_key'), '')
+        // Le sandbox de YouCan Pay n'a pas d'API de remboursement : on n'appelle rien.
+        if (config('services.youcanpay.sandbox')) {
+            Log::info('YouCanPay sandbox : remboursement non envoye a la passerelle', [
+                'transaction' => $reference,
+                'montant'     => $montant,
+            ]);
+
+            return;
+        }
+
+        $reponse = Http::withBasicAuth(config('services.youcanpay.private_key'), '')
             ->acceptJson()
-            ->post($this->urlApi() . 'v2/refunds', [
+            ->post('https://youcanpay.com/api/v2/refunds', [
                 'transaction_id' => $reference,
                 'amount'         => (int) round($montant * 100),   // en centimes
                 'reason'         => 'requested-by-customer',
             ]);
 
         if ($reponse->failed()) {
-            throw new RuntimeException('Remboursement refusé par YouCan Pay (HTTP ' . $reponse->status() . ').');
+            throw new RuntimeException('Remboursement refusé par YouCan Pay (HTTP ' . $reponse->status() . ') ' . $reponse->body());
         }
     }
 
