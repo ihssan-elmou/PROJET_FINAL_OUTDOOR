@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\ParametreController;
+use App\Http\Controllers\Admin\CompteBloqueController;
 
 Route::middleware(['auth', '2fa', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 Route::get('/', [TableauDeBordController::class, 'index'])->name('tableau');
@@ -19,4 +20,5 @@ Route::delete('/categories/{categorie}', [CategorieController::class, 'destroy']
 Route::get('/parametres', [ParametreController::class, 'edit'])->name('parametres.edit');
 Route::put('/parametres', [ParametreController::class, 'update'])->name('parametres.update');
 Route::put('/parametres/tarifs/{categorie}', [ParametreController::class, 'updateTarif'])->name('parametres.tarifs.update');
+Route::get('/comptes-bloques', [CompteBloqueController::class, 'index'])->name('comptes-bloques.index');
 });

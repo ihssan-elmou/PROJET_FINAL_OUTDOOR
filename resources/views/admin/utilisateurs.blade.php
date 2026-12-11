@@ -22,7 +22,6 @@
                 <option value="">Tous les statuts</option>
                 <option value="actif" @selected($statut === 'actif')>Actif</option>
                 <option value="suspendu" @selected($statut === 'suspendu')>Suspendu</option>
-                <option value="bloque" @selected($statut === 'bloque')>Réservations bloquées</option>
             </select>
         </div>
         <noscript><button type="submit" class="btn">Filtrer</button></noscript>
@@ -59,15 +58,6 @@
                                     {{ $actif ? 'Suspendre' : 'Réactiver' }}
                                 </button>
                             </form>
-
-                            @if ($utilisateur->reservations_bloquees_jusqua && $utilisateur->reservations_bloquees_jusqua->isFuture())
-                                <form method="POST" action="{{ route('admin.utilisateurs.debloquer', $utilisateur) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="btn btn-contour">Débloquer</button>
-                                </form>
-                                <small>Bloqué jusqu'au {{ $utilisateur->reservations_bloquees_jusqua->format('d/m/Y') }}</small>
-                            @endif
                         @endunless
                     </span>
                 </div>

@@ -54,6 +54,11 @@
                     class="ep-lien {{ request()->routeIs('admin.parametres.*') ? 'actif' : '' }}">
                     Paramètres
                     </a>
+                    <a href="{{ route('admin.comptes-bloques.index') }}"
+                       class="ep-lien {{ request()->routeIs('admin.comptes-bloques.*') ? 'actif' : '' }}">
+                        Réservations suspendues
+                    </a>
+
                 </nav>
             </aside>
 

@@ -122,4 +122,22 @@ public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
             ->get(route('admin.parametres.edit'))
             ->assertForbidden();
     }
+    
+    public function test_page_comptes_bloques_liste_email_et_refuse_un_non_admin(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        Utilisateur::factory()->create(['email' => 'bloque@example.com', 'reservations_bloquees_jusqua' => now()->addDays(5)]);
+        Utilisateur::factory()->create(['email' => 'libre@example.com']);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.comptes-bloques.index'))
+            ->assertSee('bloque@example.com')
+            ->assertDontSee('libre@example.com');
+
+        $client = Utilisateur::factory()->create();
+
+        $this->actingAs($client)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.comptes-bloques.index'))
+            ->assertForbidden();
+    }
 }
