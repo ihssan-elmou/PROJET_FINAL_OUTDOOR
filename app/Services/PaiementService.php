@@ -8,15 +8,18 @@ use Illuminate\Support\Str;
 use App\Models\Parametre;
 use App\Services\Paiement\PasserellePaiement;
 use App\Services\Paiement\SimulePasserelle;
+use App\Services\Paiement\YouCanPayPasserelle;
 
 class PaiementService
 {
 
     private PasserellePaiement $passerelle;
 
-    public function __construct(?PasserellePaiement $passerelle = null)
+       public function __construct(?PasserellePaiement $passerelle = null)
     {
-        $this->passerelle = $passerelle ?? new SimulePasserelle();
+        $this->passerelle = $passerelle ?? (config('services.paiement.passerelle') === 'youcanpay'
+            ? new YouCanPayPasserelle()
+            : new SimulePasserelle());
     }
     /** R18 : débit à la confirmation du partenaire (paiement simulé). */
     public function debiter(Reservation $reservation): Paiement
@@ -69,7 +72,7 @@ class PaiementService
         }
 
         $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
-        $this->passerelle->rembourser($paiement->reference, $montant);
+        $this->passerelle->rembourser($paiement->transaction_id ?? $paiement->reference, $montant);
         $paiement->update([
             'montant_rembourse' => $montant,
             'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',
