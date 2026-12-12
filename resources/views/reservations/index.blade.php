@@ -17,12 +17,6 @@
 <div class="conteneur">
     <h1>Mes réservations</h1>
 
-    @if (session('succes'))
-        <div class="alerte alerte-ok">
-            {{ session('succes') }}
-        </div>
-    @endif
-
     @if ($errors->has('reservation'))
         <div class="alerte alerte-ko">
             {{ $errors->first('reservation') }}
@@ -65,6 +59,16 @@
                     <span class="badge-statut {{ $classe }}">
                         {{ $texte }}
                     </span>
+                    {{-- Bouton Évaluer --}}
+@if (
+    $r->statut->value === 'terminee'
+    && $r->evaluations->isEmpty()
+)
+    <a href="{{ route('evaluations.create', $r) }}"
+       class="btn btn-primaire">
+        Évaluer
+    </a>
+@endif
 
                                         {{-- Paiement en ligne --}}
                     @if ($r->statut->value === 'confirmee' && in_array($r->id, $aPayer))

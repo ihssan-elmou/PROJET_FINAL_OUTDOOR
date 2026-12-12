@@ -18,6 +18,21 @@ class CatalogueController extends Controller
             ->disponible($request->input('date_debut'), $request->input('date_fin'))
             ->avecLivraison($request->boolean('livraison'))
             ->with(['photos', 'categorie', 'partenaire']);
+                    $requete->addSelect([
+            'note_moyenne' => Evaluation::query()
+                ->selectRaw('AVG(evaluations.note)')
+                ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+                ->whereColumn('reservations.annonce_id', 'annonces.id')
+                ->where('evaluations.cible', 'objet')
+                ->where('evaluations.visible', true),
+
+            'nb_avis' => Evaluation::query()
+                ->selectRaw('COUNT(*)')
+                ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+                ->whereColumn('reservations.annonce_id', 'annonces.id')
+                ->where('evaluations.cible', 'objet')
+                ->where('evaluations.visible', true),
+        ]);
 
         match ($request->input('tri')) {
             'prix_asc'  => $requete->orderBy('prix_jour'),
