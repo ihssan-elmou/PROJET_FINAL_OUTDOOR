@@ -135,6 +135,7 @@
                                 @if (
                                     in_array($statut, ['confirmee', 'terminee'])
                                     && ! $reservation->date_debut->isFuture()
+                                    && today()->greaterThan($reservation->date_fin)
                                     && now()->lessThanOrEqualTo(
                                         $reservation->date_fin->copy()->endOfDay()->addHours(48)
                                     )

@@ -10,7 +10,7 @@ use App\Services\Paiement\PasserellePaiement;
 use App\Services\Paiement\SimulePasserelle;
 use App\Services\Paiement\YouCanPayPasserelle;
 use App\Enums\StatutReservation;
-use App\Models\Notification; 
+use App\Models\Notification;
 use App\Notifications\PaiementRecu;
 
 

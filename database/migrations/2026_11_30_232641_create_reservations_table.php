@@ -25,10 +25,10 @@ return new class extends Migration
             $table->string('annulee_par', 20)->nullable();            // client | partenaire | systeme (R26)
             $table->boolean('tardive')->default(false);               // R24
             $table->dateTime('date_annulation')->nullable();
-            $table->boolean('etait_confirmee')->default(false);       // compteur d'annulations 
+            $table->boolean('etait_confirmee')->default(false);       // compteur d'annulations
             $table->index(['annonce_id', 'date_debut', 'date_fin']);  // chevauchements (R6)
             $table->timestamps();
-                 
+
             // Caution
             $table->decimal('caution_montant', 8, 2)->default(0);
             $table->enum('caution_statut', ['non_debitee', 'en_litige', 'liberee', 'retenue'])->default('non_debitee');

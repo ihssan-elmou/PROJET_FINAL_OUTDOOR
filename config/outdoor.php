@@ -6,5 +6,5 @@ return [
     'max_relances'                 => 2,
     'jours_commentaire_unilateral' => 7,        // R10
     'premium'                      => [7 => 9, 15 => 16, 30 => 25],
-    'expiration_demande_heures'    => 48,
+    'expiration_demande_heures'    => 24,
 ];

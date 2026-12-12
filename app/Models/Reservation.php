@@ -113,7 +113,7 @@ public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
         return $this->finDeLocation()->addHours(Parametre::valeur('caution_delai_heures'));
     }
 
-    
+
     public function peutDemanderRetenue(): bool
     {
         return (float) $this->caution_montant > 0

@@ -12,8 +12,8 @@ class Parametre extends Model
 
     /** Source unique : libellé, valeur par défaut et bornes autorisées. */
     public const DEFINITIONS = [
-        'expiration_demande_heures' => ['libelle' => "Expiration d'une demande (heures)", 'defaut' => 48, 'min' => 1, 'max' => 168],
-        'annulation_tardive_jours'  => ['libelle' => "Annulation tardive : moins de … jours", 'defaut' => 2,  'min' => 1, 'max' => 14],
+        'expiration_demande_heures' => ['libelle' => "Expiration d'une demande (heures)", 'defaut' => 24, 'min' => 1, 'max' => 168],
+        'annulation_tardive_jours'  => ['libelle' => "Annulation tardive : moins de … jours", 'defaut' => 2, 'min' => 1, 'max' => 14],
         'remboursement_total_jours' => ['libelle' => 'Remboursement à 100 % à partir de … jours',    'defaut' => 7,  'min' => 2, 'max' => 60],
         'remboursement_partiel_jours' => ['libelle' => 'Remboursement partiel à partir de … jours',   'defaut' => 2,  'min' => 1, 'max' => 30],
         'remboursement_partiel_pct' => ['libelle' => 'Pourcentage du remboursement partiel (%)',     'defaut' => 50, 'min' => 1, 'max' => 99],

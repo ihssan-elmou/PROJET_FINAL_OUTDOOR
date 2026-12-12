@@ -39,7 +39,7 @@
                             @break
 
                         @case('non_conforme')
-                            Non conforme à l’annonce
+                            Non conforme
                             @break
 
                         @case('autre')
