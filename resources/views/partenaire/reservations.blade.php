@@ -18,7 +18,7 @@
             <p class="pr-surtitre">LOCATIONS</p>
             <h1>Réservations reçues</h1>
             <p class="pr-description">
-                Répondez aux demandes dans les 24 heures.
+                 Répondez aux demandes dans les {{ \App\Models\Parametre::valeur('expiration_demande_heures') }} heures.
             </p>
         </div>
     </div>
