@@ -17,12 +17,6 @@
 <div class="conteneur">
     <h1>Mes réservations</h1>
 
-    @if (session('succes'))
-        <div class="alerte alerte-ok">
-            {{ session('succes') }}
-        </div>
-    @endif
-
     @if ($errors->has('reservation'))
         <div class="alerte alerte-ko">
             {{ $errors->first('reservation') }}

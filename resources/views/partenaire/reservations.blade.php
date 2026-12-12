@@ -177,6 +177,25 @@
 
                                     @endif
 
+                                    {{-- Annuler une réservation confirmée --}}
+                                    @if (
+                                        $reservation->statut === \App\Enums\StatutReservation::Confirmee
+                                        && $reservation->date_debut->isFuture()
+                                    )
+                                        <form method="POST"
+                                              action="{{ route('partenaire.reservations.annuler', $reservation) }}"
+                                              onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ? Le client sera remboursé intégralement.')">
+                                            @csrf
+
+                                            <button type="submit"
+                                                    class="pr-action pr-refuser"
+                                                    title="Annuler la réservation"
+                                                    aria-label="Annuler la réservation">
+                                                Annuler
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     {{-- Messagerie --}}
                                     <a href="{{ route('partenaire.messages') }}"
                                        class="pr-action pr-message"
