@@ -12,8 +12,8 @@ class Parametre extends Model
 
     /** Source unique : libellé, valeur par défaut et bornes autorisées. */
     public const DEFINITIONS = [
-        'expiration_demande_heures' => ['libelle' => "Expiration d'une demande (heures)",           'defaut' => 48, 'min' => 1, 'max' => 168],
-        'annulation_tardive_jours'  => ['libelle' => "Annulation tardive : moins de … jours",       'defaut' => 2,  'min' => 1, 'max' => 14],
+        'expiration_demande_heures' => ['libelle' => "Expiration d'une demande (heures)", 'defaut' => 48, 'min' => 1, 'max' => 168],
+        'annulation_tardive_jours'  => ['libelle' => "Annulation tardive : moins de … jours", 'defaut' => 2,  'min' => 1, 'max' => 14],
         'remboursement_total_jours' => ['libelle' => 'Remboursement à 100 % à partir de … jours',    'defaut' => 7,  'min' => 2, 'max' => 60],
         'remboursement_partiel_jours' => ['libelle' => 'Remboursement partiel à partir de … jours',   'defaut' => 2,  'min' => 1, 'max' => 30],
         'remboursement_partiel_pct' => ['libelle' => 'Pourcentage du remboursement partiel (%)',     'defaut' => 50, 'min' => 1, 'max' => 99],
@@ -23,6 +23,7 @@ class Parametre extends Model
         'premium_prix_30j' => ['libelle' => 'Prix du Premium 30 jours (DH)', 'defaut' => 200, 'min' => 1, 'max' => 10000],
         'commission_pct'   => ['libelle' => 'Commission de la plateforme (%)', 'defaut' => 10, 'min' => 0, 'max' => 50],
         'paiement_delai_heures' => ['libelle' => 'Délai pour payer après confirmation (heures)', 'defaut' => 24, 'min' => 1, 'max' => 72],
+        'caution_delai_heures' => ['libelle' => 'Caution : délai pour demander une retenue après la fin (heures)', 'defaut' => 48, 'min' => 1, 'max' => 168],
     ];
 
     /** Valeur enregistrée par l'admin, sinon valeur par défaut. */

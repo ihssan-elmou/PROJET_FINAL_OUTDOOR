@@ -15,6 +15,7 @@ class Reclamation extends Model
     'description',
     'statut',
     'date_creation',
+    'reponse_admin',
 ];
 
     protected $casts = [

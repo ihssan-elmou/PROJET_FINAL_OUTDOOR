@@ -16,12 +16,14 @@ return new class extends Migration
         $table->foreignId('reservation_id')->constrained('reservations')->cascadeOnDelete();
         $table->foreignId('auteur_id')->constrained('utilisateurs');
         $table->enum('cible', ['objet', 'partenaire', 'client']);
-        $table->unsignedTinyInteger('note');                      // 1 à 5, validé dans le code
+        $table->unsignedTinyInteger('note');                     
         $table->text('commentaire')->nullable();
-        $table->boolean('visible')->default(false);               // R9, R10
+        $table->boolean('visible')->default(false);             
         $table->dateTime('date_reponse')->nullable();
-
-        $table->unique(['reservation_id', 'auteur_id', 'cible']); // R16
+        $table->boolean('masque')->default(false);          // avis masqué par l'admin
+        $table->string('motif_masquage')->nullable();
+        $table->dateTime('masque_le')->nullable();
+        $table->unique(['reservation_id', 'auteur_id', 'cible']); 
         $table->timestamps();
     });
 }
