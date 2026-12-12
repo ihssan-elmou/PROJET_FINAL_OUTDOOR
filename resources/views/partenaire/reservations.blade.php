@@ -18,7 +18,7 @@
             <p class="pr-surtitre">LOCATIONS</p>
             <h1>Réservations reçues</h1>
             <p class="pr-description">
-                Répondez aux demandes dans les 48 heures.
+                Répondez aux demandes dans les 24 heures.
             </p>
         </div>
     </div>
@@ -134,7 +134,7 @@
                                     {{-- Signaler un problème --}}
                                     @if (
                                         in_array($reservation->statut->value, ['confirmee', 'terminee'])
-                                        && ! $reservation->date_debut->isFuture()
+                                        && today()->greaterThan($reservation->date_fin)
                                         && now()->lessThanOrEqualTo(
                                             $reservation->date_fin->copy()->endOfDay()->addHours(48)
                                         )

@@ -28,7 +28,7 @@
             <div>
                 <span>Demandes à traiter</span>
                 <strong>{{ $demandes->count() }}</strong>
-                <small>Réponse sous 48 heures</small>
+                <small>Réponse sous {{ \App\Models\Parametre::valeur('expiration_demande_heures') }} heures</small>
             </div>
 
         </article>

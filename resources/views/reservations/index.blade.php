@@ -100,6 +100,7 @@
                     @if (
                         in_array($r->statut->value, ['confirmee', 'terminee'])
                         && ! $r->date_debut->isFuture()
+                        && today()->greaterThan($r->date_fin)
                         && now()->lessThanOrEqualTo(
                             $r->date_fin->copy()->endOfDay()->addHours(48)
                         )

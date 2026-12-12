@@ -17,7 +17,7 @@ class ParametreTest extends TestCase
 
     public function test_valeur_par_defaut_sans_enregistrement(): void
     {
-        $this->assertSame(48, Parametre::valeur('expiration_demande_heures'));
+        $this->assertSame(24, Parametre::valeur('expiration_demande_heures'));
     }
 
     public function test_valeur_modifiee_par_l_admin(): void
