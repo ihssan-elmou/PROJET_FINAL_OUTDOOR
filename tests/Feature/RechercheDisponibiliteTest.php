@@ -34,19 +34,24 @@ class RechercheDisponibiliteTest extends TestCase
         ]));
     }
 
-    public function test_annonce_reservee_ou_en_attente_n_apparait_pas(): void
+        public function test_annonce_en_attente_de_confirmation_n_apparait_pas(): void
     {
         $libre = Annonce::factory()->create(['titre' => 'Annonce libre test']);
         $attente = Annonce::factory()->create(['titre' => 'Annonce attente test']);
-        $confirmee = Annonce::factory()->create(['titre' => 'Annonce confirmee test']);
         $this->reserver($attente, StatutReservation::EnAttente);
-        $this->reserver($confirmee, StatutReservation::Confirmee);
 
         $this->chercher()
             ->assertOk()
             ->assertSee('Annonce libre test')
-            ->assertDontSee('Annonce attente test')
-            ->assertDontSee('Annonce confirmee test');
+            ->assertDontSee('Annonce attente test');
+    }
+
+    public function test_annonce_confirmee_reste_affichee(): void
+    {
+        $annonce = Annonce::factory()->create(['titre' => 'Annonce confirmee test']);
+        $this->reserver($annonce, StatutReservation::Confirmee);
+
+        $this->chercher()->assertSee('Annonce confirmee test');
     }
 
     public function test_une_demande_expiree_ne_masque_plus_l_annonce(): void

@@ -71,7 +71,7 @@ public function scopeActives(Builder $query): Builder
                      ->whereNotIn($query->getModel()->getTable() . '.id', function ($sous) use ($debut, $fin) {
                          $sous->select('annonce_id')
                               ->from('reservations')
-                              ->whereIn('statut', ['en_attente', 'confirmee'])
+                              ->where('statut', 'en_attente')
                               ->where('date_debut', '<=', $fin)
                               ->where('date_fin', '>=', $debut);
                      });
