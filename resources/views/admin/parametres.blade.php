@@ -7,6 +7,7 @@
         'Réservations' => ['expiration_demande_heures', 'annulation_tardive_jours'],
         'Remboursements' => ['remboursement_total_jours', 'remboursement_partiel_jours', 'remboursement_partiel_pct'],
         'Premium et avis' => ['premium_prix_7j', 'premium_prix_15j', 'premium_prix_30j', 'avis_delai_jours'],
+        'Caution' => ['caution_delai_heures'],
     ];
 @endphp
 @php

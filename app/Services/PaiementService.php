@@ -9,6 +9,10 @@ use App\Models\Parametre;
 use App\Services\Paiement\PasserellePaiement;
 use App\Services\Paiement\SimulePasserelle;
 use App\Services\Paiement\YouCanPayPasserelle;
+use App\Enums\StatutReservation;
+use App\Models\Notification;
+use App\Notifications\PaiementRecu;
+
 
 class PaiementService
 {
@@ -142,5 +146,46 @@ class PaiementService
         ]);
 
         return $montant;
+    }
+
+        /**
+     * Point unique pour enregistrer un paiement réussi (page de retour ET webhook).
+     * Retourne 'paye', 'deja' (déjà traité) ou 'rembourse' (réservation annulée entre-temps).
+     */
+    public function enregistrerPaiementRecu(Paiement $paiement, string $transactionId): string
+    {
+        if ($paiement->statut === 'paye') {
+            return 'deja';
+        }
+
+        $reservation = $paiement->reservation;
+
+        // Réservation annulée entre-temps (délai de paiement dépassé) : on rembourse tout de suite
+        if ($reservation->statut !== StatutReservation::Confirmee) {
+            $this->passerelle->rembourser($transactionId, (float) $paiement->montant);
+            $paiement->update([
+                'statut'            => 'rembourse',
+                'transaction_id'    => $transactionId,
+                'montant_rembourse' => $paiement->montant,
+                'commission'        => 0,
+                'net_partenaire'    => 0,
+            ]);
+
+            return 'rembourse';
+        }
+
+        $this->marquerPaye($paiement, $transactionId);
+
+        try {
+            $reservation->client->notify(new PaiementRecu($paiement));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        $titre = $reservation->annonce->titre;
+        Notification::envoyer($reservation->client_id, "Paiement de {$paiement->montant} DH enregistré pour « {$titre} ».");
+        Notification::envoyer($reservation->annonce->partenaire_id, "Le client a payé la réservation de « {$titre} ».");
+
+        return 'paye';
     }
 }

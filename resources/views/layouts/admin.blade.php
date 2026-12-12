@@ -54,6 +54,10 @@
                     class="ep-lien {{ request()->routeIs('admin.parametres.*') ? 'actif' : '' }}">
                     Paramètres
                     </a>
+                    <a href="{{ route('admin.cautions.index') }}"
+                       class="ep-lien {{ request()->routeIs('admin.cautions.*') ? 'actif' : '' }}">
+                        Litiges de caution
+                    </a>
                 </nav>
             </aside>
 

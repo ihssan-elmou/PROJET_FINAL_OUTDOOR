@@ -10,12 +10,15 @@ class Evaluation extends Model
     protected $fillable = [
         'reservation_id', 'auteur_id', 'cible', 'note',
         'commentaire', 'visible', 'date_reponse',
+        'masque', 'motif_masquage', 'masque_le',
     ];
 
     protected $casts = [
         'note' => 'integer',
         'visible' => 'boolean',
         'date_reponse' => 'datetime',
+        'masque' => 'boolean',
+        'masque_le' => 'datetime',
     ];
 
     public function reservation(): BelongsTo
