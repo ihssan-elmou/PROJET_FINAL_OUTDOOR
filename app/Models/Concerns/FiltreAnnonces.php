@@ -55,6 +55,7 @@ public function scopeActives(Builder $query): Builder
     }
 
     /** Disponible sur toute la période demandée (dates de l'annonce) */
+       /** Disponible sur la période demandée : dates de l'annonce, et aucune réservation en attente ou confirmée */
     public function scopeDisponible(Builder $query, $debut, $fin): Builder
     {
         if (blank($debut) || blank($fin)) {
@@ -65,9 +66,16 @@ public function scopeActives(Builder $query): Builder
                      ->where(function (Builder $q) use ($fin) {
                          $q->whereNull('date_fin_dispo')
                            ->orWhere('date_fin_dispo', '>=', $fin);
+                     })
+                     // Pas de réservation confirmée ou en attente qui chevauche la période
+                     ->whereNotIn($query->getModel()->getTable() . '.id', function ($sous) use ($debut, $fin) {
+                         $sous->select('annonce_id')
+                              ->from('reservations')
+                              ->whereIn('statut', ['en_attente', 'confirmee'])
+                              ->where('date_debut', '<=', $fin)
+                              ->where('date_fin', '>=', $debut);
                      });
     }
-
         /** Annonces avec livraison possible (si la case est cochée) */
     public function scopeAvecLivraison(Builder $query, $actif): Builder
     {

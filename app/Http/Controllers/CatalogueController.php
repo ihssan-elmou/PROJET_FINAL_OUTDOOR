@@ -39,7 +39,7 @@ class CatalogueController extends Controller
             'prix_desc' => $requete->orderByDesc('prix_jour'),
             'recentes'  => $requete->latest('id'),
             default     => $requete
-                ->orderByRaw('COALESCE(premium_debut <= CURDATE() AND premium_fin >= CURDATE(), 0) DESC')
+                ->orderByRaw('COALESCE(premium_debut <= ? AND premium_fin >= ?, 0) DESC', [today()->toDateString(), today()->toDateString()])
                 ->latest('id'),
         };
 
