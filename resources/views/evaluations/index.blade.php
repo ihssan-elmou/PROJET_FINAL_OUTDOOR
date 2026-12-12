@@ -1,11 +1,12 @@
-@extends('layouts.partenaire')
+@extends(request('espace') === 'partenaire' ? 'layouts.partenaire' : 'layouts.app')
 
 @section('titre', 'Mes évaluations | OutDoor')
 
-@section('partenaire')
+@section(request('espace') === 'partenaire' ? 'partenaire' : 'contenu')
 
 @php
     $onglet = request('onglet', 'rediger');
+    $espace = request('espace') === 'partenaire' ? 'partenaire' : 'client';
 @endphp
 
 <section class="evaluation-page">
@@ -21,20 +22,22 @@
 
     {{-- Navigation --}}
     <div class="evaluation-onglets">
-        <a href="{{ route('evaluations.index') }}"
+
+        <a href="{{ route('evaluations.index', ['espace' => $espace]) }}"
            class="evaluation-onglet {{ $onglet === 'rediger' ? 'actif' : '' }}">
             À rédiger
         </a>
 
-        <a href="{{ route('evaluations.index', ['onglet' => 'recues']) }}"
+        <a href="{{ route('evaluations.index', ['espace' => $espace, 'onglet' => 'recues']) }}"
            class="evaluation-onglet {{ $onglet === 'recues' ? 'actif' : '' }}">
             Reçues
         </a>
 
-        <a href="{{ route('evaluations.index', ['onglet' => 'historique']) }}"
+        <a href="{{ route('evaluations.index', ['espace' => $espace, 'onglet' => 'historique']) }}"
            class="evaluation-onglet {{ $onglet === 'historique' ? 'actif' : '' }}">
             Historique
         </a>
+
     </div>
 
     {{-- ONGLET : À RÉDIGER --}}
@@ -65,6 +68,7 @@
                     @endif
 
                     <div class="evaluation-resume-infos">
+
                         <p class="evaluation-date">
                             Location terminée le
                             {{ $r->date_fin->translatedFormat('j F') }}
@@ -81,6 +85,7 @@
                                 {{ $r->client?->prenom }} {{ $r->client?->nom }}
                             @endif
                         </p>
+
                     </div>
                 </div>
 
@@ -99,10 +104,13 @@
 
                         {{-- Note de l'objet --}}
                         <div class="evaluation-critere">
+
                             <span>État de l'objet</span>
 
                             <div class="evaluation-etoiles">
+
                                 @for ($i = 1; $i <= 5; $i++)
+
                                     <input type="radio"
                                            id="objet-{{ $r->id }}-{{ $i }}"
                                            name="note_objet"
@@ -112,16 +120,21 @@
 
                                     <label for="objet-{{ $r->id }}-{{ $i }}"
                                            aria-label="{{ $i }} sur 5">★</label>
+
                                 @endfor
+
                             </div>
                         </div>
 
                         {{-- Note du partenaire --}}
                         <div class="evaluation-critere">
+
                             <span>Sympathie de la propriétaire</span>
 
                             <div class="evaluation-etoiles">
+
                                 @for ($i = 1; $i <= 5; $i++)
+
                                     <input type="radio"
                                            id="partenaire-{{ $r->id }}-{{ $i }}"
                                            name="note_partenaire"
@@ -131,7 +144,9 @@
 
                                     <label for="partenaire-{{ $r->id }}-{{ $i }}"
                                            aria-label="{{ $i }} sur 5">★</label>
+
                                 @endfor
+
                             </div>
                         </div>
 
@@ -142,10 +157,13 @@
 
                         {{-- Note du client --}}
                         <div class="evaluation-critere">
+
                             <span>Sympathie du client</span>
 
                             <div class="evaluation-etoiles">
+
                                 @for ($i = 1; $i <= 5; $i++)
+
                                     <input type="radio"
                                            id="client-{{ $r->id }}-{{ $i }}"
                                            name="note_client"
@@ -155,7 +173,9 @@
 
                                     <label for="client-{{ $r->id }}-{{ $i }}"
                                            aria-label="{{ $i }} sur 5">★</label>
+
                                 @endfor
+
                             </div>
                         </div>
 
@@ -165,18 +185,21 @@
 
                     {{-- Commentaire commun --}}
                     <div class="evaluation-commentaire">
+
                         <label>VOTRE COMMENTAIRE</label>
 
                         <textarea maxlength="1000"
                                   class="commentaire-commun"
                                   placeholder="Partagez votre expérience avec la communauté...">{{ old('commentaire_objet', old('commentaire_partenaire', old('commentaire_client', ''))) }}</textarea>
+
                     </div>
 
-<button type="submit" class="evaluation-bouton">
+                    <button type="submit" class="evaluation-bouton">
                         Envoyer mon évaluation
                     </button>
 
                 </form>
+
             </div>
 
         @empty
@@ -197,6 +220,7 @@
             <div class="evaluation-carte evaluation-avis-carte">
 
                 <div class="evaluation-avis-entete">
+
                     <div>
                         <h2>{{ $e->reservation->annonce->titre }}</h2>
 
@@ -208,6 +232,7 @@
                     </div>
 
                     <strong>{{ $e->note }}/5 ★</strong>
+
                 </div>
 
                 <p class="evaluation-avis-commentaire">
@@ -234,11 +259,13 @@
             <div class="evaluation-carte evaluation-avis-carte">
 
                 <div class="evaluation-avis-entete">
+
                     <div>
                         <h2>{{ $e->reservation->annonce->titre }}</h2>
 
                         <p>
                             @switch($e->cible)
+
                                 @case('objet')
                                     Évaluation de l'objet
                                     @break
@@ -250,11 +277,13 @@
                                 @case('client')
                                     Évaluation du client
                                     @break
+
                             @endswitch
                         </p>
                     </div>
 
                     <strong>{{ $e->note }}/5 ★</strong>
+
                 </div>
 
                 <p class="evaluation-avis-commentaire">
@@ -290,7 +319,9 @@ document.querySelectorAll('.form-evaluation-carte').forEach(function(form) {
         form.querySelectorAll(
             'input[name="commentaire_objet"], input[name="commentaire_partenaire"], input[name="commentaire_client"]'
         ).forEach(function(champ) {
+
             champ.value = commentaire;
+
         });
 
     });

@@ -59,6 +59,16 @@
                     <span class="badge-statut {{ $classe }}">
                         {{ $texte }}
                     </span>
+                    {{-- Bouton Évaluer --}}
+@if (
+    $r->statut->value === 'terminee'
+    && $r->evaluations->isEmpty()
+)
+    <a href="{{ route('evaluations.create', $r) }}"
+       class="btn btn-primaire">
+        Évaluer
+    </a>
+@endif
 
                                         {{-- Paiement en ligne --}}
                     @if ($r->statut->value === 'confirmee' && in_array($r->id, $aPayer))
