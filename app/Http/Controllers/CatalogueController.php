@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Annonce;
 use App\Models\Categorie;
+use App\Models\Evaluation;
 use Illuminate\Http\Request;
 
 class CatalogueController extends Controller
@@ -47,6 +48,25 @@ class CatalogueController extends Controller
     ->limit(4)
     ->get();
 
-return view('annonces.show', compact('annonce', 'offresPremium'));
+        // Avis publiés sur cet objet (cahier des charges : visibles quand les deux ont répondu, ou après 7 jours)
+        $avisObjet = Evaluation::with('auteur')
+            ->where('cible', 'objet')
+            ->where('visible', true)
+            ->whereHas('reservation', fn ($q) => $q->where('annonce_id', $annonce->id))
+            ->latest('date_reponse')
+            ->get();
+        $noteObjet = $avisObjet->avg('note');
+
+        // Réputation du partenaire (avis publiés sur lui, toutes annonces confondues)
+        $avisPartenaire = Evaluation::where('cible', 'partenaire')
+            ->where('visible', true)
+            ->whereHas('reservation.annonce.objet', fn ($q) => $q->where('proprietaire_id', $annonce->partenaire_id));
+        $notePartenaire = $avisPartenaire->avg('note');
+        $nbAvisPartenaire = $avisPartenaire->count();
+
+        return view('annonces.show', compact(
+            'annonce', 'offresPremium', 'avisObjet', 'noteObjet', 'notePartenaire', 'nbAvisPartenaire'
+        ));
     }
+
 }
