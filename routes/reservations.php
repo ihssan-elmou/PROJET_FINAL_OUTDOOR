@@ -3,6 +3,7 @@
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\PaiementController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CautionController;
 
 Route::middleware(['auth', '2fa'])->group(function () {
 
@@ -19,5 +20,6 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('/reservations/{reservation}/confirmer', [ReservationController::class, 'confirmer'])->name('reservations.confirmer');
         Route::post('/reservations/{reservation}/refuser', [ReservationController::class, 'refuser'])->name('reservations.refuser');
         Route::post('/reservations/{reservation}/annuler', [ReservationController::class, 'annulerParPartenaire'])->name('reservations.annuler');
+        Route::post('/reservations/{reservation}/caution', [CautionController::class, 'demander'])->name('caution.demander');
     });
 });
