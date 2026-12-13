@@ -17,8 +17,9 @@ class EvaluationService
         Reservation $reservation,
         Utilisateur $auteur,
         string $cible,
-        int $note,
-        ?string $commentaire = null
+       int $note,
+       ?string $commentaire = null,
+       ?array $reponses = null
     ): Evaluation {
         if ($reservation->statut !== StatutReservation::Terminee) {
             throw new DomainException("On ne peut évaluer qu'une réservation terminée.");
@@ -47,13 +48,14 @@ class EvaluationService
             throw new DomainException('Vous avez déjà donné cet avis.');
         }
 
-        return DB::transaction(function () use ($reservation, $auteur, $cible, $note, $commentaire) {
+        return DB::transaction(function () use ($reservation, $auteur, $cible, $note, $commentaire, $reponses) {
             $evaluation = Evaluation::create([
                 'reservation_id' => $reservation->id,
                 'auteur_id' => $auteur->id,
                 'cible' => $cible,
                 'note' => $note,
                 'commentaire' => $commentaire,
+                'reponses' => $reponses,
                 'visible' => false,
             ]);
 
