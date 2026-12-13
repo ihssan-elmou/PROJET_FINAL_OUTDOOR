@@ -128,7 +128,7 @@
 
     <div class="paiement-entete">
         <h1>Finaliser mon paiement</h1>
-        <p>Quelques étapes pour confirmer votre réservation.</p>
+        <p>{{ $sousTitre ?? 'Quelques étapes pour confirmer votre réservation.' }}</p>
     </div>
 
     <div class="paiement-carte">
@@ -204,7 +204,7 @@
                     return;
                 }
 
-                window.location = @json(route('paiement.retour', $paiement))
+                window.location = @json($urlRetour ?? route('paiement.retour', $paiement))
                     + '?transaction_id=' + encodeURIComponent(id);
             })
             .catch(function (erreur) {

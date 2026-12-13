@@ -80,7 +80,7 @@
                     <li>Présence sur la page d'accueil</li>
                 </ul>
 
-                <button type="submit" class="btn btn-large" @disabled($nbPremiums >= $maxPremiums)>Simuler le paiement et activer</button>
+                <button type="submit" class="btn btn-large" @disabled($nbPremiums >= $maxPremiums)>{{ config('services.paiement.passerelle') === 'youcanpay' ? 'Payer en ligne et activer' : 'Simuler le paiement et activer' }}</button>
             </section>
 
             <aside class="ep-bloc pm-apercu" id="apercu" hidden>
@@ -113,10 +113,17 @@
             <article class="ep-demande">
                 <div class="ep-demande-info">
                     <strong>{{ $paiement->annonce?->titre ?? 'Annonce indisponible' }}</strong>
-                    <small>{{ $paiement->reference }} · {{ \Illuminate\Support\Carbon::parse($paiement->date_paiement)->format('d/m/Y') }}</small>
+                    <small>{{ $paiement->reference }} · {{ ($paiement->date_paiement ?? $paiement->created_at)->format('d/m/Y') }}</small>
                 </div>
                 <div class="ep-demande-prix">
                     <strong>{{ number_format((float) $paiement->montant, 0, ',', ' ') }} MAD</strong>
+                    @if ($paiement->statut === 'en_attente')
+                        <a href="{{ route('premium.payer', $paiement) }}" class="btn btn-contour">Payer</a>
+                    @elseif ($paiement->statut === 'rembourse')
+                        <small>Remboursé</small>
+                    @elseif ($paiement->statut !== 'paye')
+                        <small>Non payé</small>
+                    @endif
                 </div>
             </article>
         @empty
