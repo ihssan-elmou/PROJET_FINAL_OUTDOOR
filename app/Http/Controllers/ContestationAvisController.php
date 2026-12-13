@@ -12,63 +12,38 @@ class ContestationAvisController extends Controller
     public function store(Request $request, Evaluation $evaluation)
     {
         $user = $request->user();
+        $reservation = $evaluation->reservation()->with('annonce')->firstOrFail();
 
-        // Charger les informations nécessaires
-        $evaluation->load('reservation.annonce.objet');
+        // Seule la personne concernée par l'avis peut le contester
+        $concerne = $evaluation->cible === 'client'
+            ? $reservation->client_id === $user->id
+            : $reservation->annonce->partenaire_id === $user->id;
+        abort_unless($concerne, 403);
 
-        $reservation = $evaluation->reservation;
-
-        // Vérifier que l'avis est visible et non masqué
-        abort_unless($evaluation->visible && !$evaluation->masque, 404);
-
-        // Vérifier que l'utilisateur est bien la personne évaluée
-        $estConcerne = false;
-
-        if ($evaluation->cible === 'partenaire') {
-            $estConcerne = $reservation->annonce->objet->proprietaire_id == $user->id;
-        } elseif ($evaluation->cible === 'client') {
-            $estConcerne = $reservation->client_id == $user->id;
-        }
-
-        abort_unless($estConcerne, 403);
-
-        // Vérifier que cet avis n'a pas déjà été contesté par cet utilisateur
-        $dejaConteste = ContestationAvis::where('evaluation_id', $evaluation->id)
-            ->where('auteur_id', $user->id)
-            ->exists();
-
-        if ($dejaConteste) {
-            return back()->withErrors([
-                'contestation' => 'Vous avez déjà contesté cet avis.'
-            ]);
-        }
-
-        // Valider les données du formulaire
-        $donnees = $request->validate([
-            'motif' => [
-                'required',
-                Rule::in(array_keys(ContestationAvis::MOTIFS)),
-            ],
-            'details' => [
-                'required_if:motif,autre',
-                'nullable',
-                'string',
-                'max:1000',
-            ],
+            $donnees = $request->validate([
+            'motif'   => ['required', Rule::in(array_keys(ContestationAvis::MOTIFS))],
+            'details' => ['nullable', 'string', 'max:300', Rule::requiredIf($request->input('motif') === 'autre')],
         ]);
 
-        // Enregistrer la contestation
+        if (! $evaluation->visible) {
+            return back()->withErrors(['contestation' => "Cet avis n'est pas publié : il ne peut pas être contesté."]);
+        }
+
+        if ($evaluation->created_at->lt(now()->subDays(ContestationAvis::DELAI_JOURS))) {
+            return back()->withErrors(['contestation' => 'Le délai pour contester cet avis est dépassé.']);
+        }
+
+        if (ContestationAvis::where('evaluation_id', $evaluation->id)->exists()) {
+            return back()->withErrors(['contestation' => 'Cet avis a déjà été contesté.']);
+        }
+
         ContestationAvis::create([
             'evaluation_id' => $evaluation->id,
-            'auteur_id' => $user->id,
-            'motif' => $donnees['motif'],
-            'details' => $donnees['details'] ?? null,
-            'statut' => 'ouverte',
+            'auteur_id'     => $user->id,
+            'motif'         => $donnees['motif'],
+            'details'       => $donnees['details'] ?? null,
         ]);
 
-        return back()->with(
-            'succes',
-            'Votre contestation a été envoyée avec succès.'
-        );
+        return back()->with('succes', "Votre contestation a été transmise à l'administrateur.");
     }
 }

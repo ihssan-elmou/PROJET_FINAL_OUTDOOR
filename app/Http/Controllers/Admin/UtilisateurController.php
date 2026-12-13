@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Utilisateur;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -24,41 +23,16 @@ class UtilisateurController extends Controller
                         ->orWhere('email', 'like', "%{$recherche}%");
                 });
             })
-->when(in_array($statut, ['actif', 'suspendu'], true), function ($requete) use ($statut) {
-$requete->where('statut', $statut);
-})
-->when($statut === 'bloque', function ($requete) {
-    $requete->where('reservations_bloquees_jusqua', '>', now());
-})
+            ->when(in_array($statut, ['actif', 'suspendu'], true), function ($requete) use ($statut) {
+                $requete->where('statut', $statut);
+            })
+            ->when($statut === 'bloque', function ($requete) {
+                $requete->where('reservations_bloquees_jusqua', '>', now());
+            })
             ->orderBy('nom')
             ->paginate(10)
             ->withQueryString();
 
         return view('admin.utilisateurs', compact('utilisateurs', 'recherche', 'statut'));
     }
-
-    public function suspendre(Utilisateur $utilisateur): RedirectResponse
-    {
-        abort_if($utilisateur->est_admin, 403);
-
-        $utilisateur->statut = 'suspendu';
-        $utilisateur->save();
-
-        return back()->with('succes', 'Compte suspendu.');
-    }
-
-    public function reactiver(Utilisateur $utilisateur): RedirectResponse
-    {
-        $utilisateur->statut = 'actif';
-        $utilisateur->save();
-
-        return back()->with('succes', 'Compte réactivé.');
-    }
-    public function debloquer(Utilisateur $utilisateur): RedirectResponse
- {
-    $utilisateur->reservations_bloquees_jusqua = null;
-    $utilisateur->save();
-
-    return back()->with('succes', 'Réservations débloquées.');
-}
 }

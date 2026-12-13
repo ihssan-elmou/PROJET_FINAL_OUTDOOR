@@ -233,13 +233,29 @@ public function annulerParPartenaire(Reservation $reservation, Utilisateur $part
     }
 
     /** Paliers : 2 = avertissement, 3 = une seule demande en attente, 4 et plus = blocage 14 jours. */
+        /** Paliers : 2 = avertissement, 3 = une seule demande en attente, 4 et plus = blocage 14 jours ; au 3e blocage, suspension. */
     private function appliquerPaliers(Utilisateur $client): void
     {
         $n = $this->annulationsRecentes($client);
 
         if ($n >= 4) {
+            // Un blocage est déjà en cours : on ne le recompte pas.
+            if ($client->reservations_bloquees_jusqua?->isFuture()) {
+                return;
+            }
+
+            $client->increment('nb_blocages_reservation');
+
+            if ($client->nb_blocages_reservation >= 3) {
+                $client->statut = 'suspendu';
+                $client->save();
+                $client->notify(new \App\Notifications\CompteSuspendu());
+
+                return;
+            }
+
             $client->update(['reservations_bloquees_jusqua' => now()->addDays(14)]);
-            Notification::envoyer($client->id, 'Vos réservations sont suspendues pendant 14 jours à cause de vos annulations répétées. Un administrateur examinera votre compte.');
+            Notification::envoyer($client->id, 'Vos réservations sont suspendues pendant 14 jours à cause de vos annulations répétées. Au 3e blocage, votre compte sera suspendu.');
         } elseif ($n === 3) {
             Notification::envoyer($client->id, "Attention : 3 annulations en 90 jours. Vous ne pouvez plus avoir qu'une seule demande en attente à la fois.");
         } elseif ($n === 2) {
