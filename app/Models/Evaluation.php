@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Evaluation extends Model
 {
     protected $fillable = [
-        'reservation_id', 'auteur_id', 'cible', 'note',
-        'commentaire', 'visible', 'date_reponse',
-        'masque', 'motif_masquage', 'masque_le',
-    ];
+    'reservation_id', 'auteur_id', 'cible', 'note',
+    'commentaire', 'reponses', 'visible', 'date_reponse',
+    'masque', 'motif_masquage', 'masque_le',
+];
 
     protected $casts = [
         'note' => 'integer',
@@ -20,6 +20,7 @@ class Evaluation extends Model
         'date_reponse' => 'datetime',
         'masque' => 'boolean',
         'masque_le' => 'datetime',
+        'reponses' => 'array',
     ];
 
     public function reservation(): BelongsTo

@@ -3300,6 +3300,38 @@ main:has(.messages-page) {
     border-radius: 3px;
 }
 
+/* Questions à choix multiples du questionnaire */
+
+.evaluation-choix-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 16px;
+}
+
+.evaluation-choix-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: #414641;
+    font-size: 12px;
+}
+
+.evaluation-choix-options input[type="radio"] {
+    accent-color: var(--vert);
+    cursor: pointer;
+}
+
+/* Adaptation mobile */
+
+@media (max-width: 800px) {
+    .evaluation-choix-options {
+        justify-content: flex-start;
+        gap: 12px;
+    }
+}
 /* Commentaire */
 
 .evaluation-commentaire {
@@ -4174,5 +4206,677 @@ main:has(.messages-page) {
     .proprietaire-contact .btn {
         width: 100%;
         text-align: center;
+    }
+}
+/* =========================================
+   CONTESTATION DES AVIS
+========================================= */
+
+.evaluation-contestation {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--bordure);
+}
+
+/* Bouton Contester cet avis */
+
+.btn-contester {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 11px 18px;
+    border: 1px solid var(--vert);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--vert-fonce);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    transition: all 0.2s ease;
+}
+
+.btn-contester::-webkit-details-marker {
+    display: none;
+}
+
+.btn-contester::after {
+    content: "+";
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.evaluation-contestation[open] .btn-contester::after {
+    content: "−";
+}
+
+.btn-contester:hover {
+    background: var(--vert);
+    color: #fff;
+}
+
+/* Formulaire */
+
+.form-contestation {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 22px;
+    background: var(--fond);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+}
+
+.form-contestation .form-groupe {
+    margin-bottom: 0;
+}
+
+.form-contestation label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--texte);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-contestation select,
+.form-contestation textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--texte);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-contestation select {
+    cursor: pointer;
+}
+
+.form-contestation textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-contestation select:focus,
+.form-contestation textarea:focus {
+    outline: none;
+    border-color: var(--vert);
+    box-shadow: 0 0 0 3px rgba(0, 120, 70, 0.10);
+}
+
+/* Bouton Envoyer */
+
+.btn-contestation-envoyer {
+    align-self: flex-start;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: var(--vert);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-contestation-envoyer:hover {
+    background: var(--vert-fonce);
+    transform: translateY(-1px);
+}
+
+/* Confirmation */
+
+.evaluation-contestation-envoyee {
+    margin-top: 15px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: #eaf6ee;
+    color: var(--vert-fonce);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .form-contestation {
+        padding: 16px;
+    }
+
+    .btn-contester,
+    .btn-contestation-envoyer {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* ===== Correction navbar grand écran ===== */
+
+@media (min-width: 801px) {
+    .entete {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .entete-gauche {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 0.6rem;
+    }
+
+    .menu {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        white-space: nowrap;
+    }
+
+    .menu > a:not(.icone-bouton) {
+        font-size: 0.82rem;
+    }
+
+    .menu-icones,
+    .menu-profil,
+    .menu > form {
+        flex-shrink: 0;
+    }
+
+    .menu-profil {
+        gap: 0.35rem;
+    }
+
+    .menu-nom {
+        font-size: 0.8rem;
+    }
+
+    .nav-deconnexion {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* ==========================================
+   CENTRE DES RÉCLAMATIONS - OUTDOOR
+========================================== */
+
+.reclamations-page {
+    max-width: 1100px;
+    margin: 40px auto 80px;
+    padding: 0 24px;
+}
+
+.reclamations-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 32px;
+    border-radius: 18px;
+    border: 1px solid var(--bordure);
+    margin-bottom: 25px;
+}
+
+.reclamations-surtitre,
+.reclamations-section-surtitre {
+    color: var(--vert);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.reclamations-entete h1 {
+    font-size: 2rem;
+    margin: 10px 0;
+    color: var(--texte);
+}
+
+.reclamations-entete p {
+    color: var(--gris);
+    margin: 0;
+}
+
+.reclamations-icone-entete {
+    width: 75px;
+    height: 75px;
+    border-radius: 20px;
+    background: var(--vert-clair);
+    color: var(--vert);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+}
+
+.reclamations-statistiques {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 35px;
+}
+
+.reclamation-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    padding: 22px;
+    border: 1px solid var(--bordure);
+    border-radius: 15px;
+}
+
+.reclamation-stat-icone {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.reclamation-stat-icone.recue {
+    background: #fff0e6;
+    color: #c66a25;
+}
+
+.reclamation-stat-icone.deposee {
+    background: var(--vert-clair);
+    color: var(--vert);
+}
+
+.reclamation-stat-card span {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--gris);
+}
+
+.reclamation-stat-card strong {
+    display: block;
+    font-size: 1.5rem;
+    margin-top: 5px;
+    color: var(--texte);
+}
+
+.reclamations-section {
+    margin-top: 35px;
+}
+
+.reclamations-section-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.reclamations-section-entete h2 {
+    margin: 7px 0;
+    font-size: 1.45rem;
+    color: var(--texte);
+}
+
+.reclamations-section-entete p {
+    margin: 0;
+    color: var(--gris);
+    font-size: 0.9rem;
+}
+
+.reclamations-compteur {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 50%;
+    background: var(--vert-clair);
+    color: var(--vert);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 800;
+}
+
+.reclamations-liste {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.reclamations-vide {
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cbd5c0;
+    border-radius: 16px;
+    padding: 45px 20px;
+}
+
+.reclamations-vide-icone {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: var(--vert-clair);
+    color: var(--vert);
+    font-size: 1.7rem;
+    font-weight: bold;
+}
+
+.reclamations-vide h3 {
+    margin: 0 0 8px;
+    color: var(--texte);
+}
+
+.reclamations-vide p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: var(--gris);
+    line-height: 1.6;
+}
+
+.reclamations-alerte {
+    padding: 15px 20px;
+    background: var(--rouge-clair);
+    color: var(--rouge);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* Carte individuelle */
+
+.reclamation-carte {
+    background: #fff;
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    padding: 24px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.reclamation-carte:hover {
+    box-shadow: 0 8px 25px rgba(31, 77, 43, 0.07);
+    transform: translateY(-2px);
+}
+
+.reclamation-carte-entete {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.reclamation-carte-titre {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.reclamation-picto {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    background: var(--vert-clair);
+    color: var(--vert);
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.reclamation-carte-titre h3 {
+    margin: 0 0 5px;
+    font-size: 1.05rem;
+    color: var(--texte);
+}
+
+.reclamation-date {
+    font-size: 0.8rem;
+    color: var(--gris);
+}
+
+.reclamation-badge {
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-terminee {
+    background: var(--vert-clair);
+    color: var(--vert);
+}
+
+.badge-attente {
+    background: #fff4df;
+    color: #a36b12;
+}
+
+.reclamation-infos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    padding: 20px 0;
+    margin-top: 18px;
+    border-top: 1px solid var(--bordure);
+    border-bottom: 1px solid var(--bordure);
+}
+
+.reclamation-info span,
+.reclamation-description > span,
+.reclamation-photos > span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--gris);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.reclamation-info strong {
+    color: var(--texte);
+    font-size: 0.9rem;
+}
+
+.reclamation-info .montant-accorde {
+    color: var(--vert);
+}
+
+.reclamation-description {
+    margin-top: 20px;
+}
+
+.reclamation-description p,
+.reclamation-reponse p,
+.reclamation-decision p {
+    color: var(--texte);
+    line-height: 1.7;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.reclamation-photos {
+    margin-top: 20px;
+}
+
+.reclamation-photos-liste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.reclamation-photos-liste a {
+    display: block;
+    width: 90px;
+    height: 90px;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid var(--bordure);
+}
+
+.reclamation-photos-liste img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.reclamation-photos-liste a:hover img {
+    transform: scale(1.08);
+}
+
+.reclamation-reponse,
+.reclamation-decision {
+    padding: 15px 18px;
+    margin-top: 20px;
+    border-radius: 10px;
+    background: #f5f8f3;
+    border-left: 4px solid var(--vert);
+}
+
+.reclamation-reponse strong,
+.reclamation-decision strong {
+    color: var(--vert-fonce);
+}
+
+.reclamation-action {
+    margin-top: 25px;
+    padding: 20px;
+    background: #fafbf8;
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+}
+
+.reclamation-delai {
+    margin-bottom: 18px;
+    color: #9a6518;
+    font-size: 0.87rem;
+}
+
+.reclamation-action .champ {
+    margin-bottom: 15px;
+}
+
+.reclamation-action .champ label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+.reclamation-action textarea,
+.reclamation-action input[type="file"] {
+    width: 100%;
+}
+
+.reclamation-action textarea {
+    padding: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 9px;
+    font: inherit;
+    resize: vertical;
+}
+
+.reclamation-boutons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.reclamation-boutons button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.reclamation-btn-accepter {
+    background: var(--vert);
+    color: white;
+    border: 1px solid var(--vert);
+}
+
+.reclamation-btn-accepter:hover {
+    background: var(--vert-fonce);
+}
+
+.reclamation-btn-contester {
+    background: white;
+    color: var(--rouge);
+    border: 1px solid #e5b8b8;
+}
+
+.reclamation-btn-contester:hover {
+    background: var(--rouge-clair);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+
+    .reclamations-page {
+        margin-top: 25px;
+        padding: 0 15px;
+    }
+
+    .reclamations-entete {
+        padding: 22px;
+    }
+
+    .reclamations-entete h1 {
+        font-size: 1.5rem;
+    }
+
+    .reclamations-icone-entete {
+        width: 50px;
+        height: 50px;
+        font-size: 1.7rem;
+        border-radius: 13px;
+    }
+
+    .reclamations-statistiques {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .reclamations-section-entete h2 {
+        font-size: 1.2rem;
+    }
+
+    .reclamation-carte {
+        padding: 17px;
+    }
+
+    .reclamation-carte-entete {
+        flex-direction: column;
+    }
+
+    .reclamation-infos {
+        gap: 18px;
+    }
+
+    .reclamation-boutons button {
+        width: 100%;
     }
 }

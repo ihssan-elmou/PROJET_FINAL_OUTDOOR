@@ -34,6 +34,41 @@ class CatalogueController extends Controller
                 ->where('evaluations.visible', true),
         ]);
 
+                // Filtrer par note moyenne de l'objet
+        if ($request->filled('note_objet')) {
+            $requete->whereRaw(
+                '(SELECT AVG(evaluations.note)
+                  FROM evaluations
+                  INNER JOIN reservations
+                    ON reservations.id = evaluations.reservation_id
+                  WHERE reservations.annonce_id = annonces.id
+                    AND evaluations.cible = ?
+                    AND evaluations.visible = ?) >= ?',
+                ['objet', true, (int) $request->input('note_objet')]
+            );
+        }
+
+        // Filtrer par note moyenne du partenaire
+        if ($request->filled('note_partenaire')) {
+            $requete->whereRaw(
+                '(SELECT AVG(evaluations.note)
+                  FROM evaluations
+                  INNER JOIN reservations
+                    ON reservations.id = evaluations.reservation_id
+                  INNER JOIN annonces AS annonces_evaluees
+                    ON annonces_evaluees.id = reservations.annonce_id
+                  INNER JOIN objets AS objets_evalues
+                    ON objets_evalues.id = annonces_evaluees.objet_id
+                  WHERE objets_evalues.proprietaire_id = (
+                      SELECT objets_proprietaire.proprietaire_id
+                      FROM objets AS objets_proprietaire
+                      WHERE objets_proprietaire.id = annonces.objet_id
+                  )
+                  AND evaluations.cible = ?
+                  AND evaluations.visible = ?) >= ?',
+                ['partenaire', true, (int) $request->input('note_partenaire')]
+            );
+        }
         match ($request->input('tri')) {
             'prix_asc'  => $requete->orderBy('prix_jour'),
             'prix_desc' => $requete->orderByDesc('prix_jour'),

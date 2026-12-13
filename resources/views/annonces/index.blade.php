@@ -30,6 +30,7 @@
             </div>
 
             <form id="form-filtres" method="GET" action="{{ route('annonces.index') }}">
+
                 <div class="champ">
                     <label for="ville">Ville</label>
                     <input type="text" id="ville" name="ville" value="{{ request('ville') }}" placeholder="Tétouan">
@@ -44,6 +45,32 @@
                                 {{ $categorie->nom }}
                             </option>
                         @endforeach
+                    </select>
+                </div>
+
+                {{-- Filtre par note de l'objet --}}
+                <div class="champ">
+                    <label for="note_objet">Note de l'objet</label>
+                    <select id="note_objet" name="note_objet">
+                        <option value="">Toutes les notes</option>
+                        @for ($note = 5; $note >= 1; $note--)
+                            <option value="{{ $note }}" @selected(request('note_objet') == $note)>
+                                {{ $note }} étoiles et plus
+                            </option>
+                        @endfor
+                    </select>
+                </div>
+
+                {{-- Filtre par note du partenaire --}}
+                <div class="champ">
+                    <label for="note_partenaire">Note du partenaire</label>
+                    <select id="note_partenaire" name="note_partenaire">
+                        <option value="">Toutes les notes</option>
+                        @for ($note = 5; $note >= 1; $note--)
+                            <option value="{{ $note }}" @selected(request('note_partenaire') == $note)>
+                                {{ $note }} étoiles et plus
+                            </option>
+                        @endfor
                     </select>
                 </div>
 
