@@ -15,12 +15,31 @@ class Reclamation extends Model
     'description',
     'statut',
     'date_creation',
-    'reponse_admin',
+    'reponse_admin', // motif de la décision de l'agent
+    'montant_demande',
+    'montant_accorde',
+    'reponse',
+    'reponse_texte',
+    'date_limite_reponse',
 ];
 
     protected $casts = [
-        'date_creation' => 'datetime',
+        'date_creation'       => 'datetime',
+        'date_limite_reponse' => 'datetime',
     ];
+
+    public function photos(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PhotoReclamation::class);
+    }
+
+    /** L'autre partie : celle qui doit répondre. */
+    public function destinataireId(): int
+    {
+        return (int) ($this->espace_auteur === 'client'
+            ? $this->reservation->annonce->partenaire_id
+            : $this->reservation->client_id);
+    }
 
     public function reservation(): BelongsTo
     {
