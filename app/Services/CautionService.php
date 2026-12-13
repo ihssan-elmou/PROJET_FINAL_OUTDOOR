@@ -141,6 +141,10 @@ class CautionService
         $nb = 0;
 
         Reservation::where('caution_statut', StatutCaution::NonDebitee)
+            // La caution reste bloquée tant qu'une réclamation du partenaire est ouverte
+            ->whereDoesntHave('reclamations', fn ($q) => $q->where('espace_auteur', 'partenaire')
+                ->where('statut', '!=', 'cloturee')
+                ->whereNotNull('date_limite_reponse'))
             ->where('caution_montant', '>', 0)
             ->whereIn('statut', [StatutReservation::Confirmee, StatutReservation::Terminee])
             ->whereDate('date_fin', '<=', today())
