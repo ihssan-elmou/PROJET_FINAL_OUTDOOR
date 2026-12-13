@@ -381,5 +381,16 @@ public function test_admin_est_redirige_vers_l_administration(): void
         ->post(route('2fa.verifier'), ['code' => $code])
         ->assertRedirect(route('admin.tableau'));
 }
+
+    public function test_compte_suspendu_ne_passe_pas_la_2fa(): void
+    {
+        $utilisateur = Utilisateur::factory()->create(['statut' => 'suspendu']);
+        $code = app(DeuxFacteursService::class)->generer($utilisateur);
+
+        $this->withSession(['2fa_utilisateur_id' => $utilisateur->id])
+            ->post(route('2fa.verifier'), ['code' => $code]);
+
+        $this->assertGuest();
+    }
 }
 
