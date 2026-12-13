@@ -18,6 +18,7 @@ class Utilisateur extends Authenticatable
     protected $fillable = [
         'nom', 'prenom', 'surnom', 'email', 'password',
         'telephone', 'adresse', 'ville', 'est_partenaire','reservations_bloquees_jusqua',
+        'nb_blocages_reservation',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -28,9 +29,8 @@ class Utilisateur extends Authenticatable
         'date_inscription' => 'datetime',
         'password'         => 'hashed',
         'reservations_bloquees_jusqua' => 'datetime',
+        'nb_blocages_reservation' => 'integer',
     ];
-
-    // ---------- Relations ----------
 
     
     public function objets(): HasMany

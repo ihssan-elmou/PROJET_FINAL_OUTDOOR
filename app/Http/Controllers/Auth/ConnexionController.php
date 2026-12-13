@@ -33,7 +33,7 @@ class ConnexionController extends Controller{
 
         if ($utilisateur->statut === 'suspendu') {
         return back()
-        ->withErrors(['email' => 'Votre compte est suspendu. Contactez l’administrateur.'])
+        ->withErrors(['email' => 'Connexion impossible : votre compte est suspendu.'])
         ->onlyInput('email');
         }
         $jeton = $request->cookie(AppareilConfianceService::NOM_COOKIE);
