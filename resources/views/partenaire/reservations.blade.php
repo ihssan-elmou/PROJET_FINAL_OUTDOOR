@@ -140,7 +140,7 @@
                                         in_array($reservation->statut->value, ['confirmee', 'terminee'])
                                         && today()->greaterThan($reservation->date_fin)
                                         && now()->lessThanOrEqualTo(
-                                            $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                            $reservation->limiteReclamation()
                                         )
                                         && $reservation->reclamations->isEmpty()
                                     )

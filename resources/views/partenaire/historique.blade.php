@@ -141,7 +141,7 @@
                                     && ! $reservation->date_debut->isFuture()
                                     && today()->greaterThan($reservation->date_fin)
                                     && now()->lessThanOrEqualTo(
-                                        $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                        $reservation->limiteReclamation()
                                     )
                                     && $reservation->reclamations->isEmpty()
                                 )

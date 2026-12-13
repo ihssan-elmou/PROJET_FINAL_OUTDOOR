@@ -176,8 +176,8 @@ class ReclamationController extends Controller
             return 'Cette réservation ne peut pas faire l’objet d’une réclamation.';
         }
 
-        if (now()->greaterThan($reservation->date_fin->copy()->endOfDay()->addHours(48))) {
-            return 'Le délai de 48 heures après la fin de la location est dépassé.';
+                if (now()->greaterThan($reservation->limiteReclamation())) {
+            return 'Le délai pour réclamer (jusqu’au ' . $reservation->limiteReclamation()->format('d/m/Y H:i') . ') est dépassé.';
         }
 
         if ($espace === 'partenaire'

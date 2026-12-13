@@ -76,7 +76,7 @@ class EtatDesLieuxController extends Controller
         $d = $request->validate(['reponse' => ['required', 'in:valide,desaccord']]);
 
         // Une seule réponse possible, et seulement dans le délai
-        $modifies = now()->lte($reservation->finDeLocation()->addHours(48))
+        $modifies = now()->lte($reservation->limiteReclamation())
             ? EtatDesLieux::whereKey($etat->id)->whereNull('reponse')
                 ->update(['reponse' => $d['reponse'], 'repondu_le' => now()])
             : 0;
@@ -101,7 +101,7 @@ class EtatDesLieuxController extends Controller
         return $client ? 'client' : 'partenaire';
     }
 
-    /** Départ : pendant la location. Retour : du dernier jour jusqu'à 48 h après. */
+    /** Départ : pendant la location. Retour : du dernier jour jusqu’à la limite de réclamation */
     private function ouvert(Reservation $reservation, string $moment): bool
     {
         if (! in_array($reservation->statut, [StatutReservation::Confirmee, StatutReservation::Terminee], true)) {
@@ -110,7 +110,7 @@ class EtatDesLieuxController extends Controller
 
         return $moment === 'depart'
             ? now()->between($reservation->date_debut->copy()->startOfDay(), $reservation->finDeLocation())
-            : now()->between($reservation->date_fin->copy()->startOfDay(), $reservation->finDeLocation()->addHours(48));
+            : now()->between($reservation->date_fin->copy()->startOfDay(), $reservation->limiteReclamation());
     }
 
     private function prevenirAutre(Reservation $reservation, string $message): void

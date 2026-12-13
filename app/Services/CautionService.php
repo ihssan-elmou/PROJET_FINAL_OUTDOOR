@@ -11,7 +11,7 @@ use App\Models\Reservation;
 class CautionService
 {
      
-    /** Libère les cautions sans demande une fois le délai écoulé. Renvoie le nombre de cautions libérées. */
+    
     public function libererAutomatiquement(): int
     {
         $nb = 0;
@@ -27,11 +27,11 @@ class CautionService
             ->with('annonce.objet')
             ->chunkById(100, function ($lot) use (&$nb) {
                 foreach ($lot as $r) {
-                    if ($r->limiteDemandeRetenue()->isFuture()) {
+                    if ($r->limiteReclamation()->isFuture()) {
                         continue;
                     }
 
-                    // Mise à jour conditionnelle : si le partenaire vient de faire une demande, on n'écrase rien.
+                    // Mise à jour conditionnelle : si le partenaire vient de faire une reclamation, on n'écrase rien.
                     $modifiees = Reservation::whereKey($r->id)
                         ->where('caution_statut', StatutCaution::NonDebitee)
                         ->update(['caution_statut' => StatutCaution::Liberee, 'caution_traitee_le' => now()]);
@@ -39,8 +39,8 @@ class CautionService
                     if ($modifiees === 1) {
                         $nb++;
                         $titre = $r->annonce->titre;
-                        Notification::envoyer($r->client_id, "Votre caution pour « {$titre} » est libérée : aucune retenue n'a été demandée.");
-                        Notification::envoyer($r->annonce->partenaire_id, "La caution de « {$titre} » est libérée : le délai pour demander une retenue est écoulé.");
+                        Notification::envoyer($r->client_id, "Votre caution pour « {$titre} » est libérée : aucune réclamation n'a été déposée.");
+                        Notification::envoyer($r->annonce->partenaire_id, "La caution de « {$titre} » est libérée : le délai de réclamation est écoulé");
                     }
                 }
             });

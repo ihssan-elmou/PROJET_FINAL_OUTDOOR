@@ -105,7 +105,7 @@
                         in_array($r->statut->value, ['confirmee', 'terminee'])
                         && ! $r->date_debut->isFuture()
                         && now()->lessThanOrEqualTo(
-                            $r->date_fin->copy()->endOfDay()->addHours(48)
+                            $r->limiteReclamation()
                         )
                         && $r->reclamations->isEmpty()
                     )
