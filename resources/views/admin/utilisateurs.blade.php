@@ -3,6 +3,8 @@
 @section('titre', 'Utilisateurs')
 
 @section('contenu')
+    @php $colonnes = 'grid-template-columns: minmax(0, 1.5fr) minmax(0, 2.6fr) minmax(0, .9fr) minmax(0, .8fr) minmax(0, 1.3fr);'; @endphp
+
     <div class="ep-titre">
         <div>
             <p class="ep-date">Administration</p>
@@ -29,17 +31,17 @@
 
     <div id="resultats">
         <div class="tableau">
-            <div class="tableau-ligne tableau-entete">
+            <div class="tableau-ligne tableau-entete" style="{{ $colonnes }}">
                 <span>NOM</span><span>EMAIL</span><span>RÔLE</span>
-                <span>STATUT</span><span>ACTIVITÉ</span><span>ACTIONS</span>
+                <span>STATUT</span><span>ACTIVITÉ</span>
             </div>
 
             @forelse ($utilisateurs as $utilisateur)
-                <div class="tableau-ligne">
-                <div class="admin-personne">
-                <span class="avatar">{{ mb_strtoupper(mb_substr($utilisateur->prenom, 0, 1) . mb_substr($utilisateur->nom, 0, 1)) }}</span>
-                <strong>{{ $utilisateur->prenom }} {{ $utilisateur->nom }}</strong>
-                </div>
+                <div class="tableau-ligne" style="{{ $colonnes }}">
+                    <div class="admin-personne">
+                        <span class="avatar">{{ mb_strtoupper(mb_substr($utilisateur->prenom, 0, 1) . mb_substr($utilisateur->nom, 0, 1)) }}</span>
+                        <strong>{{ $utilisateur->prenom }} {{ $utilisateur->nom }}</strong>
+                    </div>
                     <span>{{ $utilisateur->email }}</span>
                     <span>{{ $utilisateur->est_admin ? 'Admin' : ($utilisateur->est_partenaire ? 'Partenaire' : 'Client') }}</span>
                     <span>
@@ -48,18 +50,6 @@
                         </span>
                     </span>
                     <span>{{ $utilisateur->reservations_count }} réserv. / {{ $utilisateur->annonces_count }} ann.</span>
-                    <span>
-                        @unless ($utilisateur->est_admin)
-                            @php($actif = $utilisateur->statut === 'actif')
-                            <form method="POST" action="{{ route($actif ? 'admin.utilisateurs.suspendre' : 'admin.utilisateurs.reactiver', $utilisateur) }}">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="btn {{ $actif ? 'btn-danger' : 'btn-contour' }}">
-                                    {{ $actif ? 'Suspendre' : 'Réactiver' }}
-                                </button>
-                            </form>
-                        @endunless
-                    </span>
                 </div>
             @empty
                 <p class="aucun-resultat">Aucun utilisateur trouvé.</p>

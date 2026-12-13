@@ -11,9 +11,6 @@ use App\Http\Controllers\Admin\ContestationAvisController;
 Route::middleware(['auth', '2fa', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 Route::get('/', [TableauDeBordController::class, 'index'])->name('tableau');
 Route::get('/utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs.index');
-Route::patch('/utilisateurs/{utilisateur}/suspendre', [UtilisateurController::class, 'suspendre'])->name('utilisateurs.suspendre');
-Route::patch('/utilisateurs/{utilisateur}/reactiver', [UtilisateurController::class, 'reactiver'])->name('utilisateurs.reactiver');
-Route::patch('/utilisateurs/{utilisateur}/debloquer', [UtilisateurController::class, 'debloquer'])->name('utilisateurs.debloquer');
 Route::get('/categories', [CategorieController::class, 'index'])->name('categories.index');
 Route::post('/categories', [CategorieController::class, 'store'])->name('categories.store');
 Route::patch('/categories/{categorie}', [CategorieController::class, 'update'])->name('categories.update');

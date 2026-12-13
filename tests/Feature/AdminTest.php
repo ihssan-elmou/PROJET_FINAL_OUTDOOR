@@ -2,18 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\Categorie;
-use App\Models\Parametre;
-use App\Models\TarifPremium;
-use App\Models\Utilisateur;
-use App\Notifications\CompteSuspendu;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
-use Tests\TestCase;
 use App\Enums\StatutReservation;
 use App\Models\Annonce;
+use App\Models\Categorie;
 use App\Models\Paiement;
+use App\Models\Parametre;
 use App\Models\Reservation;
+use App\Models\TarifPremium;
+use App\Models\Utilisateur;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class AdminTest extends TestCase
 {
@@ -61,18 +59,6 @@ class AdminTest extends TestCase
         ], $surcharge);
     }
 
-    public function test_admin_debloque_un_client(): void
-    {
-        $admin = Utilisateur::factory()->create(['est_admin' => true]);
-        $client = Utilisateur::factory()->create(['reservations_bloquees_jusqua' => now()->addDays(10)]);
-
-        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
-            ->patch(route('admin.utilisateurs.debloquer', $client))
-            ->assertRedirect();
-
-        $this->assertNull($client->fresh()->reservations_bloquees_jusqua);
-    }
-
     public function test_filtre_bloques_liste_seulement_les_clients_bloques(): void
     {
         $admin = Utilisateur::factory()->create(['est_admin' => true]);
@@ -85,18 +71,33 @@ class AdminTest extends TestCase
             ->assertDontSee('Zlibre');
     }
 
-    public function test_suspension_envoie_un_mail_au_client(): void
+    public function test_l_admin_ne_peut_ni_suspendre_ni_reactiver_ni_debloquer(): void
     {
-        Notification::fake();
         $admin = Utilisateur::factory()->create(['est_admin' => true]);
-        $client = Utilisateur::factory()->create();
+        $client = Utilisateur::factory()->create(['reservations_bloquees_jusqua' => now()->addDays(10)]);
+
+        foreach (['suspendre', 'reactiver', 'debloquer'] as $action) {
+            $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+                ->patch('/admin/utilisateurs/'.$client->id.'/'.$action)
+                ->assertNotFound();
+        }
+
+        $client->refresh();
+        $this->assertSame('actif', $client->statut);
+        $this->assertNotNull($client->reservations_bloquees_jusqua);
+    }
+
+    public function test_la_page_utilisateurs_est_en_lecture_seule(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        Utilisateur::factory()->create(['email' => 'lecture@example.com']);
 
         $this->actingAs($admin)->withSession(['2fa_verifie' => true])
-            ->patch(route('admin.utilisateurs.suspendre', $client))
-            ->assertRedirect();
-
-        $this->assertSame('suspendu', $client->fresh()->statut);
-        Notification::assertSentTo($client, CompteSuspendu::class);
+            ->get(route('admin.utilisateurs.index'))
+            ->assertOk()
+            ->assertSee('lecture@example.com')
+            ->assertDontSee('Suspendre')
+            ->assertDontSee('Réactiver');
     }
 
     public function test_admin_enregistre_un_tarif_par_categorie(): void
@@ -142,7 +143,8 @@ class AdminTest extends TestCase
         $this->actingAs($admin)->withSession(['2fa_verifie' => true])
             ->get(route('admin.comptes-bloques.index'))
             ->assertSee('bloque@example.com')
-            ->assertDontSee('libre@example.com');
+            ->assertDontSee('libre@example.com')
+            ->assertDontSee('Débloquer');
 
         $client = Utilisateur::factory()->create();
 
@@ -150,7 +152,8 @@ class AdminTest extends TestCase
             ->get(route('admin.comptes-bloques.index'))
             ->assertForbidden();
     }
-        public function test_tableau_de_bord_affiche_les_indicateurs_du_mois(): void
+
+    public function test_tableau_de_bord_affiche_les_indicateurs_du_mois(): void
     {
         $admin = Utilisateur::factory()->create(['est_admin' => true]);
         $client = Utilisateur::factory()->create();
