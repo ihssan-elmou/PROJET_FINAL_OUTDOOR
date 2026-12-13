@@ -24,7 +24,18 @@
     <header class="fiche-entete">
         <div>
             <h1>{{ $annonce->titre }}</h1>
-            <p class="fiche-lieu">{{ $annonce->ville }} · @include('partials.etoiles', ['note' => null]) Pas encore d'avis</p>
+            <p class="fiche-lieu">
+    {{ $annonce->ville }} ·
+
+    @if ($avisObjet->isNotEmpty())
+        @include('partials.etoiles', ['note' => $noteObjet])
+        <strong>{{ number_format($noteObjet, 1, ',', ' ') }}/5</strong>
+        ({{ $avisObjet->count() }} avis)
+    @else
+        @include('partials.etoiles', ['note' => null])
+        Pas encore d'avis
+    @endif
+</p>
         </div>
         <div class="fiche-badges">
             @if ($annonce->est_premium)
@@ -72,10 +83,22 @@
            <section class="fiche-bloc proprietaire">
     <div class="avatar">{{ $initiales }}</div>
 
-    <div>
-        <small>PROPRIÉTAIRE</small>
-        <strong>{{ $annonce->partenaire->surnom }}</strong>
+    <div class="proprietaire-infos">
+    <small>PROPRIÉTAIRE</small>
+    <strong>{{ $annonce->partenaire->surnom }}</strong>
+
+    <div class="note-partenaire">
+        @if ($nbAvisPartenaire > 0)
+            @include('partials.etoiles', ['note' => $notePartenaire])
+            <span>
+                {{ number_format($notePartenaire, 1, ',', ' ') }}/5
+                ({{ $nbAvisPartenaire }} avis)
+            </span>
+        @else
+            <span class="texte-gris">Pas encore d'avis</span>
+        @endif
     </div>
+</div>
 
     <div class="proprietaire-contact">
         @auth
@@ -142,6 +165,33 @@
 
     </div>
 </div>
+<section class="conteneur avis-section">
+    <h2>Avis des clients</h2>
+
+    @forelse ($avisObjet as $avis)
+        <article class="avis-carte">
+            <div class="avis-entete">
+                <div>
+                    <strong>{{ $avis->auteur?->surnom ?? 'Client' }}</strong>
+
+                    <div class="avis-etoiles">
+                        @include('partials.etoiles', ['note' => $avis->note])
+                    </div>
+                </div>
+
+                <time datetime="{{ $avis->created_at?->toDateString() }}">
+                    {{ $avis->created_at?->format('d/m/Y') ?? '' }}
+                </time>
+            </div>
+
+            @if ($avis->commentaire)
+                <p class="avis-commentaire">{{ $avis->commentaire }}</p>
+            @endif
+        </article>
+    @empty
+        <p class="texte-gris">Aucun avis publié pour le moment.</p>
+    @endforelse
+</section>
 @if ($offresPremium->isNotEmpty())
     <section style="margin-top:3rem;">
         <h2>Offres premium de la catégorie</h2>

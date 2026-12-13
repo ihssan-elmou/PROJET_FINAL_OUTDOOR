@@ -21,12 +21,15 @@ class ReservationController extends Controller
 
         public function index()
     {
-        $reservations = Reservation::with([
+       $reservations = Reservation::with([
     'annonce',
+    'evaluations' => function ($query) {
+        $query->where('auteur_id', auth()->id());
+    },
     'reclamations' => function ($query) {
-    $query->where('auteur_id', auth()->id())
-          ->where('espace_auteur', 'client');
-},
+        $query->where('auteur_id', auth()->id())
+              ->where('espace_auteur', 'client');
+    },
 ])
             ->where('client_id', auth()->id())
             ->latest()->get();

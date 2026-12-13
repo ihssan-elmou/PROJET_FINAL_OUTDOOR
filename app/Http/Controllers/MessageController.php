@@ -7,6 +7,8 @@ use App\Models\Annonce;
 use App\Models\Message;
 use App\Models\Utilisateur;
 use Illuminate\Http\Request;
+use App\Enums\StatutReservation;
+use App\Models\Reservation;
 
 class MessageController extends Controller
 {
@@ -100,7 +102,7 @@ class MessageController extends Controller
                 ->exists();
 
             if ($estEspacePartenaire) {
-                abort_unless($conversationExiste, 404);
+                abort_unless($conversationExiste || $this->peutContacterClient($annonce, $client), 404);
             }
 
             // Marquer les messages reçus comme lus.
@@ -201,7 +203,7 @@ class MessageController extends Controller
                 ->where('client_id', $client->id)
                 ->exists();
 
-            abort_unless($conversationExiste, 404);
+            abort_unless($conversationExiste || $this->peutContacterClient($annonce, $client), 404);
         }
 
         // Enregistrer le message.
@@ -240,6 +242,15 @@ class MessageController extends Controller
             'client' => $client->id,
         ])->with('success', 'Votre message a été envoyé.');
     }
+
+
+    private function peutContacterClient(Annonce $annonce, Utilisateur $client): bool
+{
+    return Reservation::where('annonce_id', $annonce->id)
+        ->where('client_id', $client->id)
+        ->whereIn('statut', [StatutReservation::Confirmee, StatutReservation::Terminee])
+        ->exists();
+}
 
     /**
      * Compteur AJAX des messages non lus côté client.
@@ -301,11 +312,12 @@ public function compteurPartenaire()
         abort_unless($estClient || $estProprietaire, 403);
 
         // Vérifier que la conversation existe.
+        $conversationExiste = Message::where('annonce_id', $annonce->id)
+        ->where('client_id', $client->id)
+        ->exists();
         abort_unless(
-            Message::where('annonce_id', $annonce->id)
-                ->where('client_id', $client->id)
-                ->exists(),
-            404
+        $conversationExiste || ($estProprietaire && $this->peutContacterClient($annonce, $client)),
+        404
         );
 
         $dernierId = (int) $request->query('dernier_id', 0);

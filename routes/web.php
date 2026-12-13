@@ -13,3 +13,4 @@ require __DIR__.'/favoris.php';
 require __DIR__.'/reclamations.php';
 require __DIR__.'/espace.php';
 require __DIR__.'/profil.php';
+require __DIR__.'/webhooks.php';

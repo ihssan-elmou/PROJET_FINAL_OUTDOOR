@@ -42,6 +42,11 @@
                 Mes réservations
             </a>
 
+           <a href="{{ route('evaluations.index', ['espace' => 'client']) }}"
+   class="{{ request()->routeIs('evaluations.*') ? 'actif' : '' }}">
+    Évaluations
+</a>
+
             <a href="{{ route('reclamations.index', ['espace' => 'client']) }}"
    class="{{ request()->routeIs('reclamations.*') ? 'actif' : '' }}">
     Mes réclamations

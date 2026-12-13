@@ -135,6 +135,7 @@ class PartenaireReservationController extends Controller
         ->where('auteur_id', auth()->id())
         ->where('cible', 'client')
         ->where('visible', true)
+        ->with('reservation:id,client_id')
         ->latest('id')
         ->get()
         ->groupBy(function ($evaluation) {

@@ -49,23 +49,22 @@ class PaiementController extends Controller
 
         $transactionId = $request->query('transaction_id');
 
-        if (! $request->boolean('echec') && $transactionId && $passerelle->verifier($transactionId, $paiement)) {
-            $dejaPaye = $paiement->statut === 'paye';
-            $service->marquerPaye($paiement, $transactionId);
-
-            if (! $dejaPaye) {
-                try {
-                    $paiement->reservation->client->notify(new \App\Notifications\PaiementRecu($paiement));
-                } catch (\Throwable $e) {
-                    report($e);
-                }
-                \App\Models\Notification::envoyer($paiement->reservation->client_id, "Paiement de {$paiement->montant} DH enregistré pour « {$paiement->reservation->annonce->titre} ».");
-                \App\Models\Notification::envoyer($paiement->reservation->annonce->partenaire_id, "Le client a payé la réservation de « {$paiement->reservation->annonce->titre} ».");
-            }
-
-            return redirect()->route('reservations.index')->with('succes', 'Paiement réussi. Votre réservation est confirmée.');
+        if ($request->boolean('echec') || ! $transactionId || ! $passerelle->verifier($transactionId, $paiement)) {
+            return redirect()->route('reservations.index')->with('erreur', 'Le paiement a échoué. Vous pouvez réessayer.');
         }
 
-        return redirect()->route('reservations.index')->with('erreur', 'Le paiement a échoué. Vous pouvez réessayer.');
+        try {
+            $resultat = $service->enregistrerPaiementRecu($paiement, $transactionId);
+        } catch (\RuntimeException $e) {
+            report($e);
+
+            return redirect()->route('reservations.index')->with('erreur', "Le paiement a été reçu mais n'a pas pu être finalisé. Contactez le support.");
+        }
+
+        if ($resultat === 'rembourse') {
+            return redirect()->route('reservations.index')->with('erreur', 'Votre réservation avait expiré faute de paiement dans le délai : le paiement est remboursé.');
+        }
+
+        return redirect()->route('reservations.index')->with('succes', 'Paiement réussi. Votre réservation est confirmée.');
     }
 }

@@ -26,7 +26,7 @@ class DemandeReservation extends Notification
             ->greeting('Bonjour ' . $notifiable->surnom . ',')
             ->line("Demande pour « {$r->annonce->titre} » du {$r->date_debut->format('d/m/Y')} au {$r->date_fin->format('d/m/Y')}.")
             ->line('Montant : ' . number_format($r->prix_total, 2) . ' MAD')
-            ->line('Vous avez ' . config('outdoor.expiration_demande_heures', 48) . ' h pour répondre.')
+            ->line('Vous avez ' . \App\Models\Parametre::valeur('expiration_demande_heures') . ' h pour répondre.')
             ->action('Voir mes demandes', route('partenaire.tableau'));
     }
 }

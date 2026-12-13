@@ -52,9 +52,18 @@
         <h3 class="carte-titre">{{ $annonce->titre }}</h3>
 
         <div class="carte-note">
-            @include('partials.etoiles', ['note' => null])
-            <span>Pas encore d'avis</span>
-        </div>
+    @if ($annonce->nb_avis > 0)
+        @include('partials.etoiles', ['note' => $annonce->note_moyenne])
+
+        <span>
+            <strong>{{ number_format($annonce->note_moyenne, 1, ',', ' ') }}/5</strong>
+            ({{ $annonce->nb_avis }} avis)
+        </span>
+    @else
+        @include('partials.etoiles', ['note' => null])
+        <span>Pas encore d'avis</span>
+    @endif
+</div>
 
         <p class="carte-proprio">Proposé par {{ $annonce->partenaire->surnom }}</p>
 

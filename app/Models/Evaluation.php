@@ -4,18 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Evaluation extends Model
 {
     protected $fillable = [
         'reservation_id', 'auteur_id', 'cible', 'note',
         'commentaire', 'visible', 'date_reponse',
+        'masque', 'motif_masquage', 'masque_le',
     ];
 
     protected $casts = [
         'note' => 'integer',
         'visible' => 'boolean',
         'date_reponse' => 'datetime',
+        'masque' => 'boolean',
+        'masque_le' => 'datetime',
     ];
 
     public function reservation(): BelongsTo
@@ -27,4 +31,9 @@ class Evaluation extends Model
     {
         return $this->belongsTo(Utilisateur::class, 'auteur_id');
     }
+
+    public function contestations(): HasMany
+   {
+    return $this->hasMany(ContestationAvis::class, 'evaluation_id');
+   }
 }

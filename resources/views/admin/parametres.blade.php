@@ -4,24 +4,21 @@
 
 @php
     $groupes = [
-        'Réservations' => [
-            'expiration_demande_heures' => 'Expiration d’une demande (heures)',
-            'annulation_tardive_jours' => 'Annulation tardive : moins de (jours)',
-        ],
-        'Remboursements' => [
-            'remboursement_total_jours' => 'Remboursement à 100 % à partir de (jours)',
-            'remboursement_partiel_jours' => 'Remboursement partiel à partir de (jours)',
-            'remboursement_partiel_pct' => 'Pourcentage du remboursement partiel (%)',
-        ],
-        'Avis' => [
-            'avis_delai_jours' => 'Publication d’un avis seul (jours après la fin)',
-        ],
-        'Prix premium par défaut' => [
-            'premium_prix_7j' => 'Premium 7 jours (DH)',
-            'premium_prix_15j' => 'Premium 15 jours (DH)',
-            'premium_prix_30j' => 'Premium 30 jours (DH)',
+        'Réservations' => ['expiration_demande_heures', 'annulation_tardive_jours', 'paiement_delai_heures'],
+        'Remboursements' => ['remboursement_total_jours', 'remboursement_partiel_jours', 'remboursement_partiel_pct'],
+        'Avis' => ['avis_delai_jours'],
+        'Prix premium par défaut' => ['premium_prix_7j', 'premium_prix_15j', 'premium_prix_30j'],
+        'Commission' => ['commission_pct'],
+        'Réclamations et caution' => [
+            'caution_delai_heures',
+            'reclamation_non_conforme_pct', 'reclamation_manquant_pct',
+            'reclamation_endommage_pct', 'reclamation_autre_pct',
         ],
     ];
+
+    $classees = collect($groupes)->flatten()->all();
+    $autres = array_values(array_diff(array_keys($definitions), $classees));
+    if ($autres) { $groupes['Autres'] = $autres; }
 @endphp
 
 @section('contenu')
@@ -54,7 +51,7 @@
 
     <div class="param-page">
         <h1>Paramètres</h1>
-        <p class="ep-sous-titre">Ces valeurs s’appliquent uniquement aux nouvelles réservations.</p>
+        <p class="ep-sous-titre">Les modifications s’appliquent à partir de leur enregistrement. Les plafonds de réclamation ne changent pas les réclamations déjà déposées.</p>
 
         <form method="POST" action="{{ route('admin.parametres.update') }}">
             @csrf
@@ -63,9 +60,9 @@
             @foreach ($groupes as $titre => $champs)
                 <section class="param-carte">
                     <h2>{{ $titre }}</h2>
-                    @foreach ($champs as $cle => $libelle)
+                    @foreach ($champs as $cle)
                         <div class="param-ligne">
-                            <label for="{{ $cle }}">{{ $libelle }}</label>
+                            <label for="{{ $cle }}">{{ $definitions[$cle]['libelle'] }}</label>
                             <input type="number" id="{{ $cle }}" name="{{ $cle }}"
                                    value="{{ old($cle, $valeurs[$cle]) }}"
                                    min="{{ $definitions[$cle]['min'] }}"

@@ -332,4 +332,71 @@ class PaiementTest extends TestCase
         $this->assertSame(StatutReservation::Confirmee, $recente->fresh()->statut);
         $this->assertSame('en_attente', $pRecent->fresh()->statut);
     }
+
+        private function webhook(array $payload, ?string $signature = null)
+    {
+        config(['services.youcanpay.private_key' => 'pri_test']);
+        $corps = json_encode($payload);
+        $signature ??= hash_hmac('sha256', $corps, 'pri_test');
+
+        return $this->call('POST', route('webhooks.youcanpay'), [], [], [], [
+            'CONTENT_TYPE'             => 'application/json',
+            'HTTP_X_YOUCANPAY_SIGNATURE' => $signature,
+        ], $corps);
+    }
+
+    private function evenementPaye(\App\Models\Paiement $p): array
+    {
+        return [
+            'id' => 'wh_1',
+            'event_name' => 'transaction.paid',
+            'payload' => ['transaction' => [
+                'id' => 'tr_777', 'amount' => 10000, 'currency' => 'MAD', 'order_id' => $p->reference,
+            ]],
+        ];
+    }
+
+    public function test_webhook_signe_marque_le_paiement_paye(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);   // 100 MAD
+        $p = app(PaiementService::class)->preparer($r);
+
+        $this->webhook($this->evenementPaye($p))->assertOk();
+
+        $this->assertSame('paye', $p->fresh()->statut);
+        $this->assertSame('tr_777', $p->fresh()->transaction_id);
+    }
+
+    public function test_webhook_mal_signe_est_refuse(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $p = app(PaiementService::class)->preparer($r);
+
+        $this->webhook($this->evenementPaye($p), 'fausse-signature')->assertStatus(401);
+
+        $this->assertSame('en_attente', $p->fresh()->statut);
+    }
+
+    public function test_webhook_en_double_ne_traite_qu_une_fois(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $p = app(PaiementService::class)->preparer($r);
+
+        $this->webhook($this->evenementPaye($p))->assertOk();
+        $this->webhook($this->evenementPaye($p))->assertOk();
+
+        $this->assertSame('paye', $p->fresh()->statut);
+    }
+
+    public function test_paiement_apres_annulation_est_rembourse(): void
+    {
+        $r = $this->reservation(10, StatutReservation::Confirmee);
+        $p = app(PaiementService::class)->preparer($r);
+        $r->update(['statut' => StatutReservation::Annulee]);
+
+        $this->webhook($this->evenementPaye($p))->assertOk();
+
+        $this->assertSame('rembourse', $p->fresh()->statut);
+        $this->assertEquals(0, $p->fresh()->commission);
+    }
 }

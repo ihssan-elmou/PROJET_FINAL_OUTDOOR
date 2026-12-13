@@ -56,6 +56,6 @@ class FicheAvisTest extends TestCase
 
         $this->get(route('annonces.show', $annonce))
             ->assertOk()
-            ->assertSee("Pas encore d'avis");
+            ->assertSee("Pas encore d'avis", false);
     }
 }

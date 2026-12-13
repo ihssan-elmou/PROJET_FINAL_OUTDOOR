@@ -48,8 +48,8 @@ class ReservationSeeder extends Seeder
                 'frais_livraison'   => $frais,
                 'prix_total'        => $total,
                 'date_expiration'   => $statut === StatutReservation::EnAttente
-                    ? now()->addHours(config('outdoor.expiration_demande_heures', 48))
-                    : null,
+                   ? now()->addHours(\App\Models\Parametre::valeur('expiration_demande_heures'))
+                   : null,
             ]);
         }
     }

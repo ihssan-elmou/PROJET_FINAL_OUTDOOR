@@ -18,7 +18,7 @@
             <p class="pr-surtitre">LOCATIONS</p>
             <h1>Réservations reçues</h1>
             <p class="pr-description">
-                Répondez aux demandes dans les 48 heures.
+                 Répondez aux demandes dans les {{ \App\Models\Parametre::valeur('expiration_demande_heures') }} heures.
             </p>
         </div>
     </div>
@@ -131,12 +131,16 @@
                             <td>
                                 <div class="pr-actions">
 
-                                    {{-- Signaler un problème --}}
+                                    @if (in_array($reservation->statut->value, ['confirmee', 'terminee']) && ! $reservation->date_debut->isFuture())
+                        <a href="{{ route('etats.show', $reservation) }}" class="btn btn-contour">État des lieux</a>
+                    @endif
+
+                    {{-- Signaler un problème --}}
                                     @if (
                                         in_array($reservation->statut->value, ['confirmee', 'terminee'])
-                                        && ! $reservation->date_debut->isFuture()
+                                        && today()->greaterThan($reservation->date_fin)
                                         && now()->lessThanOrEqualTo(
-                                            $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                            $reservation->limiteReclamation()
                                         )
                                         && $reservation->reclamations->isEmpty()
                                     )
@@ -175,6 +179,25 @@
                                             </button>
                                         </form>
 
+                                    @endif
+
+                                    {{-- Annuler une réservation confirmée --}}
+                                    @if (
+                                        $reservation->statut === \App\Enums\StatutReservation::Confirmee
+                                        && $reservation->date_debut->isFuture()
+                                    )
+                                        <form method="POST"
+                                              action="{{ route('partenaire.reservations.annuler', $reservation) }}"
+                                              onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ? Le client sera remboursé intégralement.')">
+                                            @csrf
+
+                                            <button type="submit"
+                                                    class="pr-action pr-refuser"
+                                                    title="Annuler la réservation"
+                                                    aria-label="Annuler la réservation">
+                                                Annuler
+                                            </button>
+                                        </form>
                                     @endif
 
                                     {{-- Messagerie --}}

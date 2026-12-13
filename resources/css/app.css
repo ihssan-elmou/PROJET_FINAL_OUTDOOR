@@ -4079,3 +4079,100 @@ main:has(.messages-page) {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+/* =========================================
+   AVIS CLIENTS - FICHE ANNONCE
+========================================= */
+
+.avis-section {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+}
+
+.avis-section h2 {
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+}
+
+.avis-carte {
+    background: #fff;
+    border: 1px solid var(--bordure, #e5e7eb);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.avis-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.avis-entete strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--texte, #222);
+}
+
+.avis-entete time {
+    color: var(--gris, #777);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.avis-etoiles {
+    margin-top: 0.35rem;
+}
+
+.avis-commentaire {
+    margin: 1rem 0 0;
+    color: var(--texte, #444);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.proprietaire-infos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.note-partenaire {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+}
+
+/* Responsive mobile */
+@media (max-width: 800px) {
+    .avis-section {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .avis-carte {
+        padding: 1rem;
+    }
+
+    .avis-entete {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .proprietaire {
+        flex-wrap: wrap;
+    }
+
+    .proprietaire-contact {
+        width: 100%;
+    }
+
+    .proprietaire-contact .btn {
+        width: 100%;
+        text-align: center;
+    }
+}

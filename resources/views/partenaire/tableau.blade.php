@@ -28,14 +28,14 @@
             <div>
                 <span>Demandes à traiter</span>
                 <strong>{{ $demandes->count() }}</strong>
-                <small>Réponse sous 48 heures</small>
+                <small>Réponse sous {{ \App\Models\Parametre::valeur('expiration_demande_heures') }} heures</small>
             </div>
 
         </article>
 
         <article class="ep-stat">
             <div>
-               <span>Revenu net du mois</span>
+              <span>Revenu net du mois (après commission)</span>
                 <strong>{{ number_format((float) $revenuMois, 0, ',', ' ') }} MAD</strong>
                 <small>Réservations confirmées</small>
             </div>

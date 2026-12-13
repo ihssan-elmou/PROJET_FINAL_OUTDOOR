@@ -27,21 +27,32 @@ class EvaluationController extends Controller
                   ->orWhere(fn ($q) => $q->where('cible', 'client')
                         ->whereHas('reservation', fn ($r) => $r->where('client_id', $user->id)));
             })
-            ->latest()->get();
+            ->latest()
+            ->get();
 
         // Avis que j'ai donnés
         $donnees = Evaluation::with('reservation.annonce')
-            ->where('auteur_id', $user->id)->latest()->get();
+            ->where('auteur_id', $user->id)
+            ->latest()
+            ->get();
 
-        // Réservations terminées que je n'ai pas encore évaluées
+        // Réservations terminées à évaluer selon l'espace actif
         $aEvaluer = Reservation::with('annonce')
             ->where('statut', StatutReservation::Terminee)
-            ->where(function ($q) use ($user) {
-                $q->where('client_id', $user->id)
-                  ->orWhereHas('annonce.objet', fn ($o) => $o->where('proprietaire_id', $user->id));
-            })
-            ->whereDoesntHave('evaluations', fn ($e) => $e->where('auteur_id', $user->id))
-            ->latest('date_fin')->get();
+            ->when(
+                $request->query('espace') === 'partenaire',
+                fn ($q) => $q->whereHas(
+                    'annonce.objet',
+                    fn ($o) => $o->where('proprietaire_id', $user->id)
+                ),
+                fn ($q) => $q->where('client_id', $user->id)
+            )
+            ->whereDoesntHave(
+                'evaluations',
+                fn ($e) => $e->where('auteur_id', $user->id)
+            )
+            ->latest('date_fin')
+            ->get();
 
         return view('evaluations.index', compact('recues', 'donnees', 'aEvaluer'));
     }
@@ -60,7 +71,9 @@ class EvaluationController extends Controller
         }
 
         $dejaFait = Evaluation::where('reservation_id', $reservation->id)
-            ->where('auteur_id', $user->id)->exists();
+            ->where('auteur_id', $user->id)
+            ->exists();
+
         if ($dejaFait) {
             return redirect()->route('evaluations.index')
                 ->withErrors(['evaluation' => 'Vous avez déjà évalué cette réservation.']);
@@ -77,10 +90,29 @@ class EvaluationController extends Controller
 
         try {
             if ($estClient) {
-                $this->service->creer($reservation, $user, 'objet', (int) $d['note_objet'], $d['commentaire_objet'] ?? null);
-                $this->service->creer($reservation, $user, 'partenaire', (int) $d['note_partenaire'], $d['commentaire_partenaire'] ?? null);
+                $this->service->creer(
+                    $reservation,
+                    $user,
+                    'objet',
+                    (int) $d['note_objet'],
+                    $d['commentaire_objet'] ?? null
+                );
+
+                $this->service->creer(
+                    $reservation,
+                    $user,
+                    'partenaire',
+                    (int) $d['note_partenaire'],
+                    $d['commentaire_partenaire'] ?? null
+                );
             } else {
-                $this->service->creer($reservation, $user, 'client', (int) $d['note_client'], $d['commentaire_client'] ?? null);
+                $this->service->creer(
+                    $reservation,
+                    $user,
+                    'client',
+                    (int) $d['note_client'],
+                    $d['commentaire_client'] ?? null
+                );
             }
         } catch (DomainException $e) {
             return back()->withInput()->withErrors(['evaluation' => $e->getMessage()]);

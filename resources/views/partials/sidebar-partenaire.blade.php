@@ -20,7 +20,7 @@
         ],
         [
             'libelle' => 'Évaluations',
-            'url' => route('evaluations.index'),
+            'url' => route('evaluations.index', ['espace' => 'partenaire']),
             'actif' => request()->routeIs('evaluations.*'),
         ],
     ];

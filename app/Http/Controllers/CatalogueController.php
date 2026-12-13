@@ -18,13 +18,28 @@ class CatalogueController extends Controller
             ->disponible($request->input('date_debut'), $request->input('date_fin'))
             ->avecLivraison($request->boolean('livraison'))
             ->with(['photos', 'categorie', 'partenaire']);
+                    $requete->addSelect([
+            'note_moyenne' => Evaluation::query()
+                ->selectRaw('AVG(evaluations.note)')
+                ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+                ->whereColumn('reservations.annonce_id', 'annonces.id')
+                ->where('evaluations.cible', 'objet')
+                ->where('evaluations.visible', true),
+
+            'nb_avis' => Evaluation::query()
+                ->selectRaw('COUNT(*)')
+                ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+                ->whereColumn('reservations.annonce_id', 'annonces.id')
+                ->where('evaluations.cible', 'objet')
+                ->where('evaluations.visible', true),
+        ]);
 
         match ($request->input('tri')) {
             'prix_asc'  => $requete->orderBy('prix_jour'),
             'prix_desc' => $requete->orderByDesc('prix_jour'),
             'recentes'  => $requete->latest('id'),
             default     => $requete
-                ->orderByRaw('COALESCE(premium_debut <= CURDATE() AND premium_fin >= CURDATE(), 0) DESC')
+                ->orderByRaw('COALESCE(premium_debut <= ? AND premium_fin >= ?, 0) DESC', [today()->toDateString(), today()->toDateString()])
                 ->latest('id'),
         };
 

@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\ModeRecuperation;
+use App\Enums\StatutCaution;
 use App\Enums\StatutReservation;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +17,9 @@ class Reservation extends Model
         'mode_recuperation', 'adresse_livraison', 'frais_livraison',
         'prix_total', 'date_expiration', 'annulee_par', 'tardive',
         'date_annulation', 'etait_confirmee',
+        // Caution
+        'caution_montant', 'caution_statut', 'caution_montant_demande', 'caution_motif',
+        'caution_demandee_le', 'caution_montant_retenu', 'caution_decision_motif', 'caution_traitee_le',
     ];
 
     protected function casts(): array
@@ -28,7 +33,24 @@ class Reservation extends Model
             'tardive'  => 'boolean',
             'date_annulation' => 'datetime',
             'etait_confirmee' => 'boolean',
+            // Caution
+            'caution_montant'=> 'decimal:2',
+            'caution_statut' => StatutCaution::class,
+            'caution_montant_demande' => 'decimal:2',
+            'caution_demandee_le' => 'datetime',
+            'caution_montant_retenu'  => 'decimal:2',
+            'caution_traitee_le' => 'datetime',
         ];
+    }
+
+    /** À la création, on copie la caution de l'annonce. */
+    protected static function booted(): void
+    {
+        static::creating(function (Reservation $r) {
+            if (! array_key_exists('caution_montant', $r->getAttributes())) {
+                $r->caution_montant = Annonce::whereKey($r->annonce_id)->value('caution') ?? 0;
+            }
+        });
     }
 
     public function client(): BelongsTo
@@ -41,7 +63,7 @@ class Reservation extends Model
         return $this->belongsTo(Annonce::class);
     }
 
-    /** R6 : réservations qui bloquent la période (confirmées, ou en attente non expirées). */
+    /** réservations qui bloquent la période (confirmées, ou en attente non expirées). */
     public function scopeBloquantes(Builder $query): Builder
     {
         return $query->where(function ($q) {
@@ -76,5 +98,27 @@ public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
 {
     return $this->hasMany(Reclamation::class);
 }
+
+    public function etatsDesLieux(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(EtatDesLieux::class);
+    }
+
+    // --- Caution ---
+
+    /** Dernier instant de la location . */
+    public function finDeLocation(): Carbon
+    {
+        return $this->date_fin->copy()->endOfDay();
+    }
+
+    /**
+     * Dernier instant pour réclamer ou répondre à un état des lieux de retour.
+     * Après cet instant, la caution est libérée automatiquement .
+     */
+    public function limiteReclamation(): Carbon
+    {
+        return $this->finDeLocation()->addHours(Parametre::valeur('caution_delai_heures'));
+    }
 
 }
