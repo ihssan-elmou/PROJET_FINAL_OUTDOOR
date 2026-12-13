@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UtilisateurController;
 use App\Http\Controllers\Admin\CategorieController;
 use App\Http\Controllers\Admin\ParametreController;
 use App\Http\Controllers\Admin\CompteBloqueController;
+use App\Http\Controllers\Admin\ContestationAvisController;
 
 Route::middleware(['auth', '2fa', 'admin'])->prefix('admin')->name('admin.')->group(function () {
 Route::get('/', [TableauDeBordController::class, 'index'])->name('tableau');
@@ -21,4 +22,6 @@ Route::get('/parametres', [ParametreController::class, 'edit'])->name('parametre
 Route::put('/parametres', [ParametreController::class, 'update'])->name('parametres.update');
 Route::put('/parametres/tarifs/{categorie}', [ParametreController::class, 'updateTarif'])->name('parametres.tarifs.update');
 Route::get('/comptes-bloques', [CompteBloqueController::class, 'index'])->name('comptes-bloques.index');
+Route::get('/avis-contestes', [ContestationAvisController::class, 'index'])->name('avis-contestes.index');
+Route::patch('/avis-contestes/{contestation}', [ContestationAvisController::class, 'decider'])->name('avis-contestes.decider');
 });

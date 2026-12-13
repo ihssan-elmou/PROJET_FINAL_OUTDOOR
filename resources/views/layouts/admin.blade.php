@@ -58,6 +58,10 @@
                        class="ep-lien {{ request()->routeIs('admin.comptes-bloques.*') ? 'actif' : '' }}">
                         Réservations suspendues
                     </a>
+                    <a href="{{ route('admin.avis-contestes.index') }}"
+                       class="ep-lien {{ request()->routeIs('admin.avis-contestes.*') ? 'actif' : '' }}">
+                        Avis contestés
+                    </a>
                 </nav>
             </aside>
 
