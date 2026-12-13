@@ -1,70 +1,31 @@
-@extends(
-    request('espace') === 'partenaire'
-        ? 'layouts.partenaire'
-        : 'layouts.app'
-)
+@extends($espace === 'partenaire' ? 'layouts.partenaire' : 'layouts.app')
 
-@section('titre', 'Mes réclamations | OutDoor')
+@section('titre', 'Réclamations | OutDoor')
 
-@section(
-    request('espace') === 'partenaire'
-        ? 'partenaire'
-        : 'contenu'
-)
-
+@section($espace === 'partenaire' ? 'partenaire' : 'contenu')
 <div class="conteneur">
-    <h1>Mes réclamations</h1>
+    <h1>Réclamations</h1>
 
-    @if ($errors->has('reclamation'))
+    @if ($errors->any())
         <div class="alerte alerte-ko">
-            {{ $errors->first('reclamation') }}
+            @foreach ($errors->all() as $erreur)
+                <p>{{ $erreur }}</p>
+            @endforeach
         </div>
     @endif
 
-    @forelse ($reclamations as $reclamation)
-        <article class="ligne">
-            <div class="ligne-corps">
-                <strong>{{ $reclamation->reservation->annonce->titre }}</strong>
-
-                <small class="texte-gris">
-                    Motif :
-
-                    @switch($reclamation->motif)
-                        @case('materiel_endommage')
-                            Matériel endommagé
-                            @break
-
-                        @case('materiel_manquant')
-                            Matériel manquant
-                            @break
-
-                        @case('non_conforme')
-                            Non conforme
-                            @break
-
-                        @case('autre')
-                            Autre
-                            @break
-
-                        @default
-                            {{ $reclamation->motif }}
-                    @endswitch
-
-                    · Déposée le {{ $reclamation->date_creation->format('d/m/Y') }}
-                </small>
-
-                <p>{{ $reclamation->description }}</p>
-            </div>
-
-            <span class="badge-statut badge-neutre">
-                {{ ucfirst(str_replace('_', ' ', $reclamation->statut)) }}
-            </span>
-        </article>
+    <h2>Reçues</h2>
+    @forelse ($recues as $reclamation)
+        @include('reclamations._carte', ['reclamation' => $reclamation, 'recue' => true])
     @empty
-        <p class="aucun-resultat">
-            Vous n’avez déposé aucune réclamation.
-        </p>
+        <p class="aucun-resultat">Aucune réclamation contre vous.</p>
+    @endforelse
+
+    <h2>Déposées</h2>
+    @forelse ($reclamations as $reclamation)
+        @include('reclamations._carte', ['reclamation' => $reclamation, 'recue' => false])
+    @empty
+        <p class="aucun-resultat">Vous n'avez déposé aucune réclamation.</p>
     @endforelse
 </div>
-
 @endsection

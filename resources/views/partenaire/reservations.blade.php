@@ -131,12 +131,16 @@
                             <td>
                                 <div class="pr-actions">
 
-                                    {{-- Signaler un problème --}}
+                                    @if (in_array($reservation->statut->value, ['confirmee', 'terminee']) && ! $reservation->date_debut->isFuture())
+                        <a href="{{ route('etats.show', $reservation) }}" class="btn btn-contour">État des lieux</a>
+                    @endif
+
+                    {{-- Signaler un problème --}}
                                     @if (
                                         in_array($reservation->statut->value, ['confirmee', 'terminee'])
                                         && today()->greaterThan($reservation->date_fin)
                                         && now()->lessThanOrEqualTo(
-                                            $reservation->date_fin->copy()->endOfDay()->addHours(48)
+                                            $reservation->limiteReclamation()
                                         )
                                         && $reservation->reclamations->isEmpty()
                                     )

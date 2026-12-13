@@ -23,7 +23,11 @@ class Parametre extends Model
         'premium_prix_30j' => ['libelle' => 'Prix du Premium 30 jours (DH)', 'defaut' => 200, 'min' => 1, 'max' => 10000],
         'commission_pct'   => ['libelle' => 'Commission de la plateforme (%)', 'defaut' => 10, 'min' => 0, 'max' => 50],
         'paiement_delai_heures' => ['libelle' => 'Délai pour payer après confirmation (heures)', 'defaut' => 24, 'min' => 1, 'max' => 72],
-        'caution_delai_heures' => ['libelle' => 'Caution : délai pour demander une retenue après la fin (heures)', 'defaut' => 48, 'min' => 1, 'max' => 168],
+        'caution_delai_heures' => ['libelle' => 'Caution : délai avant libération automatique (heures)', 'defaut' => 48, 'min' => 1, 'max' => 168],
+        'reclamation_non_conforme_pct' => ['libelle' => 'Objet non conforme (% du prix)', 'defaut' => 100, 'min' => 0, 'max' => 100],
+        'reclamation_manquant_pct'     => ['libelle' => 'Pièces manquantes (% du prix)',  'defaut' => 50,  'min' => 0, 'max' => 100],
+        'reclamation_endommage_pct'    => ['libelle' => 'Objet endommagé (% du prix)',    'defaut' => 50,  'min' => 0, 'max' => 100],
+        'reclamation_autre_pct'        => ['libelle' => 'Autre motif (% du prix)',        'defaut' => 20,  'min' => 0, 'max' => 100],
     ];
 
     /** Valeur enregistrée par l'admin, sinon valeur par défaut. */

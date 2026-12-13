@@ -112,19 +112,13 @@ public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
         return $this->date_fin->copy()->endOfDay();
     }
 
-    /** Après cet instant, le partenaire ne peut plus demander de retenue : la caution est libérée. */
-    public function limiteDemandeRetenue(): Carbon
+    /**
+     * Dernier instant pour réclamer ou répondre à un état des lieux de retour.
+     * Après cet instant, la caution est libérée automatiquement .
+     */
+    public function limiteReclamation(): Carbon
     {
         return $this->finDeLocation()->addHours(Parametre::valeur('caution_delai_heures'));
     }
 
-
-    public function peutDemanderRetenue(): bool
-    {
-        return (float) $this->caution_montant > 0
-            && $this->caution_statut === StatutCaution::NonDebitee
-            && in_array($this->statut, [StatutReservation::Confirmee, StatutReservation::Terminee], true)
-            && $this->date_fin->copy()->startOfDay()->lte(today())
-            && now()->lte($this->limiteDemandeRetenue());
-    }
 }

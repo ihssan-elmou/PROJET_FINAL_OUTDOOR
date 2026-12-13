@@ -4,10 +4,14 @@
 
 @php
     $groupes = [
-        'Réservations' => ['expiration_demande_heures', 'annulation_tardive_jours'],
+        'Réservations' => ['expiration_demande_heures', 'annulation_tardive_jours', 'paiement_delai_heures'],
         'Remboursements' => ['remboursement_total_jours', 'remboursement_partiel_jours', 'remboursement_partiel_pct'],
-        'Premium et avis' => ['premium_prix_7j', 'premium_prix_15j', 'premium_prix_30j', 'avis_delai_jours'],
-        'Caution' => ['caution_delai_heures'],
+        'Premium, avis et commission' => ['premium_prix_7j', 'premium_prix_15j', 'premium_prix_30j', 'avis_delai_jours', 'commission_pct'],
+        'Réclamations et caution' => [
+            'caution_delai_heures',
+            'reclamation_non_conforme_pct', 'reclamation_manquant_pct',
+            'reclamation_endommage_pct', 'reclamation_autre_pct',
+        ],
     ];
 @endphp
 @php
@@ -41,7 +45,7 @@
 
     <div class="param-page">
         <h1>Paramètres</h1>
-        <p class="ep-sous-titre">Ces valeurs s’appliquent uniquement aux nouvelles réservations.</p>
+        <p class="ep-sous-titre">Les modifications s’appliquent à partir de leur enregistrement. Les plafonds de réclamation ne changent pas les réclamations déjà déposées.</p>
 
         <form method="POST" action="{{ route('admin.parametres.update') }}">
             @csrf
