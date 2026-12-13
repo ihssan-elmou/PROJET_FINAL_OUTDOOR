@@ -10,13 +10,15 @@ class ContestationAvis extends Model
     protected $table = 'contestations_avis';
 
     /** Motifs proposés au partenaire ou au client qui conteste un avis. */
-    public const MOTIFS = [
+           public const MOTIFS = [
         'reponses_inexactes' => 'Les réponses ne correspondent pas à la réalité',
-        'represailles'       => 'Avis donné en représailles d\'un désaccord',
-        'autre_reservation'  => 'L\'avis concerne une autre location',
+        'represailles'       => "Avis donné en représailles d'un désaccord",
+        'autre_reservation'  => "L'avis concerne une autre location",
         'autre'              => 'Autre motif (à préciser)',
     ];
 
+        /** Délai pour contester, en jours après la publication de l'avis. */
+    public const DELAI_JOURS = 7;
     protected $fillable = ['evaluation_id', 'auteur_id', 'motif', 'details', 'statut', 'reponse_admin', 'traitee_le'];
 
     protected $casts = [
