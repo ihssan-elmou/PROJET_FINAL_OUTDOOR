@@ -72,7 +72,9 @@ class EvaluationService
         $partenaireAEvalue = $evals->where('cible', 'client')->isNotEmpty();
 
         if ($clientAEvalue && $partenaireAEvalue) {
-            Evaluation::where('reservation_id', $reservation->id)->update(['visible' => true]);
+                        Evaluation::where('reservation_id', $reservation->id)
+                ->where('masque', false)
+                ->update(['visible' => true]);
         }
     }
 
@@ -80,6 +82,7 @@ class EvaluationService
     public function publierEnRetard(): int
     {
         return Evaluation::where('visible', false)
+            ->where('masque', false)
             ->whereHas('reservation', fn ($q) => $q->whereDate('date_fin', '<=', today()->subDays(Parametre::valeur('avis_delai_jours'))))
             ->update(['visible' => true]);
     }
