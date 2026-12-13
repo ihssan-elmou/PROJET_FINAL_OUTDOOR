@@ -132,7 +132,11 @@
                             </td>
 
                             <td>
-                                @if (
+                    @if (in_array($reservation->statut->value, ['confirmee', 'terminee']) && ! $reservation->date_debut->isFuture())
+                        <a href="{{ route('etats.show', $reservation) }}" class="btn btn-contour">État des lieux</a>
+                    @endif
+
+                    @if (
                                     in_array($statut, ['confirmee', 'terminee'])
                                     && ! $reservation->date_debut->isFuture()
                                     && today()->greaterThan($reservation->date_fin)

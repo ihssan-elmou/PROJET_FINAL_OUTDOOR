@@ -96,11 +96,14 @@
                         </form>
                     @endif
 
+                    @if (in_array($r->statut->value, ['confirmee', 'terminee']) && ! $r->date_debut->isFuture())
+                        <a href="{{ route('etats.show', $r) }}" class="btn btn-contour">État des lieux</a>
+                    @endif
+
                     {{-- Bouton Signaler un problème --}}
                     @if (
                         in_array($r->statut->value, ['confirmee', 'terminee'])
                         && ! $r->date_debut->isFuture()
-                        && today()->greaterThan($r->date_fin)
                         && now()->lessThanOrEqualTo(
                             $r->date_fin->copy()->endOfDay()->addHours(48)
                         )
