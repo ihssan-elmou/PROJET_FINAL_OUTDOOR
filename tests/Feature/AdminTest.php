@@ -10,6 +10,10 @@ use App\Notifications\CompteSuspendu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
+use App\Enums\StatutReservation;
+use App\Models\Annonce;
+use App\Models\Paiement;
+use App\Models\Reservation;
 
 class AdminTest extends TestCase
 {
@@ -144,6 +148,63 @@ class AdminTest extends TestCase
 
         $this->actingAs($client)->withSession(['2fa_verifie' => true])
             ->get(route('admin.comptes-bloques.index'))
+            ->assertForbidden();
+    }
+        public function test_tableau_de_bord_affiche_les_indicateurs_du_mois(): void
+    {
+        $admin = Utilisateur::factory()->create(['est_admin' => true]);
+        $client = Utilisateur::factory()->create();
+        $annonce = Annonce::factory()->create();
+
+        $payee = Reservation::create([
+            'client_id'       => $client->id,
+            'annonce_id'      => $annonce->id,
+            'date_debut'      => today()->subDays(3),
+            'date_fin'        => today()->subDay(),
+            'statut'          => StatutReservation::Terminee,
+            'prix_total'      => 370,
+            'date_expiration' => now()->addHours(48),
+        ]);
+
+        Reservation::create([
+            'client_id'       => $client->id,
+            'annonce_id'      => $annonce->id,
+            'date_debut'      => today()->addDays(3),
+            'date_fin'        => today()->addDays(5),
+            'statut'          => StatutReservation::Confirmee,
+            'prix_total'      => 100,
+            'date_expiration' => now()->addHours(48),
+        ]);
+
+        Paiement::create([
+            'reservation_id'    => $payee->id,
+            'annonce_id'        => $annonce->id,
+            'type'              => 'location',
+            'montant'           => 370,
+            'commission'        => 37,
+            'net_partenaire'    => 333,
+            'montant_rembourse' => 0,
+            'statut'            => 'paye',
+            'reference'         => 'PAY-TEST-DASH',
+            'date_paiement'     => now(),
+        ]);
+
+        $this->actingAs($admin)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.tableau'))
+            ->assertOk()
+            ->assertSee('Commissions du mois')
+            ->assertSee('37 MAD')
+            ->assertSee('370 MAD')
+            ->assertViewHas('nbAPayer', 1)
+            ->assertViewHas('nbTerminees', 1);
+    }
+
+    public function test_non_admin_ne_peut_pas_voir_le_tableau_de_bord(): void
+    {
+        $client = Utilisateur::factory()->create();
+
+        $this->actingAs($client)->withSession(['2fa_verifie' => true])
+            ->get(route('admin.tableau'))
             ->assertForbidden();
     }
 }
