@@ -99,9 +99,14 @@ public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
     return $this->hasMany(Reclamation::class);
 }
 
+    public function etatsDesLieux(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(EtatDesLieux::class);
+    }
+
     // --- Caution ---
 
-    /** Dernier instant de la location (le jour de fin inclus). */
+    /** Dernier instant de la location . */
     public function finDeLocation(): Carbon
     {
         return $this->date_fin->copy()->endOfDay();

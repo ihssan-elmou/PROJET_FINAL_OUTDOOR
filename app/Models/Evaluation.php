@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Evaluation extends Model
 {
@@ -30,4 +31,9 @@ class Evaluation extends Model
     {
         return $this->belongsTo(Utilisateur::class, 'auteur_id');
     }
+
+    public function contestations(): HasMany
+   {
+    return $this->hasMany(ContestationAvis::class, 'evaluation_id');
+   }
 }
