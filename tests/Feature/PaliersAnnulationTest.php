@@ -140,4 +140,45 @@ class PaliersAnnulationTest extends TestCase
 
         $this->assertSame(0, $this->service()->annulationsRecentes($client));
     }
+
+    
+    public function test_un_blocage_incremente_le_compteur_de_blocages(): void
+    {
+        $client = Utilisateur::factory()->create();
+        foreach (range(1, 4) as $i) {
+            $this->annulerUneConfirmee($client);
+        }
+
+        $client = $client->fresh();
+        $this->assertSame(1, (int) $client->nb_blocages_reservation);
+        $this->assertNotSame('suspendu', $client->statut);
+    }
+
+    public function test_une_annulation_pendant_un_blocage_n_est_pas_recomptee(): void
+    {
+        $client = Utilisateur::factory()->create();
+        foreach (range(1, 5) as $i) {
+            $this->annulerUneConfirmee($client);
+        }
+
+        $this->assertSame(1, (int) $client->fresh()->nb_blocages_reservation);
+    }
+
+    public function test_le_3e_blocage_suspend_le_compte_et_envoie_le_mail(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $client = Utilisateur::factory()->create();
+        $client->forceFill([
+            'nb_blocages_reservation'      => 2,
+            'reservations_bloquees_jusqua' => now()->subDay(),
+        ])->save();
+
+        foreach (range(1, 4) as $i) {
+            $this->annulerUneConfirmee($client);
+        }
+
+        $this->assertSame('suspendu', $client->fresh()->statut);
+        \Illuminate\Support\Facades\Notification::assertSentTo($client, \App\Notifications\CompteSuspendu::class);
+    }
 }
