@@ -9,7 +9,7 @@ class Paiement extends Model
 {
     protected $fillable = [
         'reservation_id', 'annonce_id', 'type', 'montant', 'commission', 'net_partenaire',
-        'montant_rembourse', 'statut', 'reference', 'date_paiement','transaction_id',
+        'montant_rembourse', 'statut', 'reference', 'date_paiement','transaction_id','duree_jours',
     ];
 
     protected $casts = [
