@@ -2,29 +2,40 @@
 
 namespace App\Services;
 
+use App\Enums\StatutReservation;
+use App\Models\Notification;
 use App\Models\Paiement;
-use App\Models\Reservation;
-use Illuminate\Support\Str;
 use App\Models\Parametre;
+use App\Models\Reservation;
+use App\Notifications\PaiementRecu;
 use App\Services\Paiement\PasserellePaiement;
 use App\Services\Paiement\SimulePasserelle;
 use App\Services\Paiement\YouCanPayPasserelle;
-use App\Enums\StatutReservation;
-use App\Models\Notification;
-use App\Notifications\PaiementRecu;
-
+use Illuminate\Support\Str;
 
 class PaiementService
 {
-
     private PasserellePaiement $passerelle;
 
-       public function __construct(?PasserellePaiement $passerelle = null)
+    public function __construct(?PasserellePaiement $passerelle = null)
     {
         $this->passerelle = $passerelle ?? (config('services.paiement.passerelle') === 'youcanpay'
             ? new YouCanPayPasserelle()
             : new SimulePasserelle());
     }
+
+    /** Vrai si la passerelle est la passerelle simulée (tests, démo). */
+    public function estSimule(): bool
+    {
+        return $this->passerelle instanceof SimulePasserelle;
+    }
+
+    /** Rembourse une transaction (utilisé par le premium quand l'annonce n'est plus éligible). */
+    public function rembourserTransaction(string $reference, float $montant): void
+    {
+        $this->passerelle->rembourser($reference, $montant);
+    }
+
     /** R18 : débit à la confirmation du partenaire (paiement simulé). */
     public function debiter(Reservation $reservation): Paiement
     {
@@ -51,10 +62,10 @@ class PaiementService
         ]);
     }
 
-        /** Paiement simulé : tout de suite. Vraie passerelle : on prépare un paiement en attente. */
+    /** Paiement simulé : tout de suite. Vraie passerelle : on prépare un paiement en attente. */
     public function declencher(Reservation $reservation): Paiement
     {
-        return $this->passerelle instanceof SimulePasserelle
+        return $this->estSimule()
             ? $this->debiter($reservation)
             : $this->preparer($reservation);
     }
@@ -112,7 +123,7 @@ class PaiementService
     {
         $jours = today()->diffInDays($reservation->date_debut->copy()->startOfDay(), false);
 
-            return match (true) {
+        return match (true) {
             $jours >= Parametre::valeur('remboursement_total_jours')   => 100,
             $jours >= Parametre::valeur('remboursement_partiel_jours') => Parametre::valeur('remboursement_partiel_pct'),
             default                                                    => 0,
@@ -131,7 +142,7 @@ class PaiementService
             return 0.0;
         }
 
-                $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
+        $montant = round((float) $paiement->montant * $pourcentage / 100, 2);
         $this->passerelle->rembourser($paiement->transaction_id ?? $paiement->reference, $montant);
 
         // La commission ne porte que sur la part que le partenaire garde.
@@ -148,14 +159,20 @@ class PaiementService
         return $montant;
     }
 
-        /**
+    /**
      * Point unique pour enregistrer un paiement réussi (page de retour ET webhook).
-     * Retourne 'paye', 'deja' (déjà traité) ou 'rembourse' (réservation annulée entre-temps).
+     * Retourne 'paye', 'deja' (déjà traité) ou 'rembourse' (réservation annulée entre-temps,
+     * ou annonce premium devenue non éligible).
      */
     public function enregistrerPaiementRecu(Paiement $paiement, string $transactionId): string
     {
         if ($paiement->statut === 'paye') {
             return 'deja';
+        }
+
+        // Paiement d'un premium : pas de réservation, on active l'annonce.
+        if ($paiement->type === 'premium') {
+            return app(PremiumService::class)->finaliser($paiement, $transactionId);
         }
 
         $reservation = $paiement->reservation;

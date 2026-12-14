@@ -19,16 +19,21 @@ class EvaluationController extends Controller
         $user = $request->user();
 
         // Avis visibles qui me concernent
-        $recues = Evaluation::with(['auteur', 'reservation.annonce'])
-            ->where('visible', true)
-            ->where(function ($q) use ($user) {
-                $q->where(fn ($q) => $q->where('cible', 'partenaire')
-                        ->whereHas('reservation.annonce.objet', fn ($o) => $o->where('proprietaire_id', $user->id)))
-                  ->orWhere(fn ($q) => $q->where('cible', 'client')
-                        ->whereHas('reservation', fn ($r) => $r->where('client_id', $user->id)));
-            })
-            ->latest()
-            ->get();
+       $recues = Evaluation::with([
+        'auteur',
+        'reservation.annonce',
+        'contestations',
+    ])
+    ->where('visible', true)
+    ->where('masque', false)
+    ->where(function ($q) use ($user) {
+        $q->where(fn ($q) => $q->where('cible', 'partenaire')
+                ->whereHas('reservation.annonce.objet', fn ($o) => $o->where('proprietaire_id', $user->id)))
+          ->orWhere(fn ($q) => $q->where('cible', 'client')
+                ->whereHas('reservation', fn ($r) => $r->where('client_id', $user->id)));
+    })
+    ->latest()
+    ->get();
 
         // Avis que j'ai donnés
         $donnees = Evaluation::with('reservation.annonce')
@@ -91,28 +96,31 @@ class EvaluationController extends Controller
         try {
             if ($estClient) {
                 $this->service->creer(
-                    $reservation,
-                    $user,
-                    'objet',
-                    (int) $d['note_objet'],
-                    $d['commentaire_objet'] ?? null
-                );
+    $reservation,
+    $user,
+    'objet',
+    (int) $d['note_objet'],
+    $d['commentaire_objet'] ?? null,
+    $d['reponses_objet']
+);
 
                 $this->service->creer(
-                    $reservation,
-                    $user,
-                    'partenaire',
-                    (int) $d['note_partenaire'],
-                    $d['commentaire_partenaire'] ?? null
-                );
+    $reservation,
+    $user,
+    'partenaire',
+    (int) $d['note_partenaire'],
+    $d['commentaire_partenaire'] ?? null,
+    $d['reponses_partenaire']
+);
             } else {
                 $this->service->creer(
-                    $reservation,
-                    $user,
-                    'client',
-                    (int) $d['note_client'],
-                    $d['commentaire_client'] ?? null
-                );
+    $reservation,
+    $user,
+    'client',
+    (int) $d['note_client'],
+    $d['commentaire_client'] ?? null,
+    $d['reponses_client']
+);
             }
         } catch (DomainException $e) {
             return back()->withInput()->withErrors(['evaluation' => $e->getMessage()]);
