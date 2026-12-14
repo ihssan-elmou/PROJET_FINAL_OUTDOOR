@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             AnnonceSeeder::class,
             ReservationSeeder::class,
             EvaluationSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }

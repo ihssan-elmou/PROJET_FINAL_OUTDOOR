@@ -30,5 +30,31 @@ class UtilisateurSeeder extends Seeder
             'surnom'  => 'admin_test',
             'email'   => 'admin@example.com',
         ]);
+
+                // Comptes supplémentaires pour la démonstration
+        Utilisateur::factory()->create([
+            'nom' => 'Client', 'prenom' => 'Bloque', 'surnom' => 'client_bloque',
+            'email' => 'client.bloque@example.com',
+            'reservations_bloquees_jusqua' => now()->addDays(10),
+        ]);
+
+        $suspendu = Utilisateur::factory()->create([
+            'nom' => 'Client', 'prenom' => 'Suspendu', 'surnom' => 'client_suspendu',
+            'email' => 'client.suspendu@example.com',
+        ]);
+        $suspendu->statut = 'suspendu';
+        $suspendu->save();
+
+        Utilisateur::factory()->partenaire()->create([
+            'nom' => 'Partenaire', 'prenom' => 'Deux', 'surnom' => 'partenaire_deux',
+            'email' => 'partenaire2@example.com',
+        ]);
+
+        Utilisateur::factory()->create([
+            'nom' => 'Client', 'prenom' => 'Deux', 'surnom' => 'client_deux',
+            'email' => 'client2@example.com',
+        ]);
     }
+
+
 }
