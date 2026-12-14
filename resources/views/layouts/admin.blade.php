@@ -22,6 +22,9 @@
         .admin-personne { display: flex; align-items: center; gap: .7rem; }
         .admin-personne .avatar { width: 36px; height: 36px; flex-shrink: 0; }
         .ep-contenu .alerte { max-width: none; margin: 0 0 1rem; }
+
+        .admin-droite { display: flex; align-items: center; gap: .8rem; }
+        .admin-droite form { margin: 0; }
     </style>
 </head>
 <body>
@@ -31,7 +34,25 @@
                 <a href="{{ route('admin.tableau') }}" class="ep-logo">OutDoor</a>
                 <span class="ep-pastille">ADMINISTRATION</span>
             </div>
-            <span class="menu-nom">{{ auth()->user()->prenom }}</span>
+
+            <div class="admin-droite">
+                <span class="menu-nom">{{ auth()->user()->prenom }}</span>
+
+                {{-- Déconnexion --}}
+                <form method="POST" action="{{ route('deconnexion') }}">
+                    @csrf
+                    <button type="submit"
+                            class="nav-deconnexion"
+                            aria-label="Déconnexion"
+                            title="Déconnexion">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10 17l5-5-5-5"/>
+                            <path d="M15 12H3"/>
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
         </header>
 
         <div class="ep-corps">
@@ -47,12 +68,12 @@
                         Utilisateurs
                     </a>
                     <a href="{{ route('admin.categories.index') }}"
-                    class="ep-lien {{ request()->routeIs('admin.categories.*') ? 'actif' : '' }}">
-                    Catégories
+                       class="ep-lien {{ request()->routeIs('admin.categories.*') ? 'actif' : '' }}">
+                        Catégories
                     </a>
                     <a href="{{ route('admin.parametres.edit') }}"
-                    class="ep-lien {{ request()->routeIs('admin.parametres.*') ? 'actif' : '' }}">
-                    Paramètres
+                       class="ep-lien {{ request()->routeIs('admin.parametres.*') ? 'actif' : '' }}">
+                        Paramètres
                     </a>
                     <a href="{{ route('admin.comptes-bloques.index') }}"
                        class="ep-lien {{ request()->routeIs('admin.comptes-bloques.*') ? 'actif' : '' }}">
