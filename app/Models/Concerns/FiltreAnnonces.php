@@ -92,4 +92,18 @@ public function scopeActives(Builder $query): Builder
               ->orWhere('premium_fin', '<', today());
         });
     }
+
+        /** Annonces sans demande de réservation en attente (non expirée) : seules celles-ci sont proposées au public */
+    public function scopeSansDemandeEnAttente(Builder $query): Builder
+    {
+        return $query->whereNotIn($query->getModel()->getTable() . '.id', function ($sous) {
+            $sous->select('annonce_id')
+                 ->from('reservations')
+                 ->where('statut', 'en_attente')
+                 ->where(function ($q) {
+                     $q->whereNull('date_expiration')
+                       ->orWhere('date_expiration', '>', now());
+                 });
+        });
+    }
 }
