@@ -30,7 +30,7 @@
                 $nom = trim(($client->prenom ?? '') . ' ' . ($client->nom ?? ''));
 
                 $initiale = mb_strtoupper(mb_substr(
-                    $client->prenom ?: $client->nom ?: '?',
+                    $client->surnom ?: $client->prenom ?: $client->nom ?: '?',
                     0,
                     1
                 ));
@@ -50,7 +50,7 @@
                         </div>
 
                         <div class="fc-nom">
-                            <h2>{{ $nom ?: 'Client' }}</h2>
+                           <h2>{{ $client->surnom ?: ($nom ?: 'Client') }}</h2>
 
                             @if ($evaluation)
                                 <div class="fc-note">

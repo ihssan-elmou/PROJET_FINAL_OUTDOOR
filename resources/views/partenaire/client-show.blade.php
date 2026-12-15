@@ -38,7 +38,7 @@
                 <div class="fc-avatar">{{ $initiale }}</div>
 
                 <div class="fc-nom">
-                    <h2>{{ $nomClient ?: 'Client' }}</h2>
+                    <h2>{{ $utilisateur->surnom ?: ($nomClient ?: 'Client') }}</h2>
                     <span class="fc-sans-note">Client</span>
                 </div>
             </div>
@@ -69,6 +69,26 @@
                 <span>Membre depuis</span>
             </div>
 
+            {{-- Note moyenne reçue --}}
+<div class="fc-stat">
+    <strong>
+        {{ $noteMoyenne !== null ? number_format($noteMoyenne, 1) . '/5' : '—' }}
+    </strong>
+    <span>Note moyenne</span>
+</div>
+
+{{-- Nombre d'avis reçus --}}
+<div class="fc-stat">
+    <strong>{{ $nbAvis }}</strong>
+    <span>Avis reçus</span>
+</div>
+
+{{-- Nombre d'objets différents loués --}}
+<div class="fc-stat">
+    <strong>{{ $nbObjetsLoues }}</strong>
+    <span>Objets loués</span>
+</div>
+
         </div>
 
         <div class="fc-commentaire">
@@ -95,7 +115,7 @@
     {{-- Dernière évaluation --}}
     <article class="fc-carte" style="margin-top: 24px;">
 
-        <h2>Votre évaluation du client</h2>
+        <h2>Dernier avis reçu</h2>
 
         @if ($evaluation)
 
@@ -116,7 +136,7 @@
         @else
 
             <p class="fc-commentaire-vide" style="margin-top: 15px;">
-                Vous n'avez pas encore publié d'évaluation pour ce client.
+               Aucun avis publié pour ce client.
             </p>
 
         @endif
