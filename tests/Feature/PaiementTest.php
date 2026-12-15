@@ -46,9 +46,9 @@ class PaiementTest extends TestCase
         return $r;
     }
 
-    private function paiement(Reservation $r): ?Paiement
+        private function paiement(Reservation $r): ?Paiement
     {
-        return Paiement::where('reservation_id', $r->id)->first();
+        return Paiement::where('reservation_id', $r->id)->where('type', 'location')->first();
     }
 
     public function test_confirmation_debite_le_client(): void
