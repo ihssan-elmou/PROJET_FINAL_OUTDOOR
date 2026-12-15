@@ -221,6 +221,27 @@
     const total = document.getElementById('total-prix');
     const bouton = formulaire.querySelector('button[type=submit]');
 
+    // Vérification : la période choisie est-elle déjà réservée ?
+    let verif = 0;
+
+    async function verifierDisponibilite() {
+        const n = ++verif;
+        const url = '{{ route("reservations.disponibilite", $annonce) }}'
+                  + '?date_debut=' + debut.value + '&date_fin=' + fin.value;
+        try {
+            const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const data = await r.json();
+            if (n !== verif) return; // une réponse plus récente existe
+            if (!data.disponible) {
+                detail.textContent = data.message;
+                detail.style.color = '#c0392b';
+                detail.style.fontWeight = '600';
+                total.textContent = '—';
+                bouton.disabled = true;
+            }
+        } catch (e) { /* en cas d'erreur, le serveur revérifiera à la soumission */ }
+    }
+
     function mettreAJour() {
         fin.min = debut.value || '{{ today()->toDateString() }}';
 
@@ -229,12 +250,14 @@
         bouton.disabled = false;
 
         if (!debut.value || !fin.value) {
+            verif++;
             detail.textContent = 'Choisissez vos dates';
             total.textContent = '—';
             return;
         }
 
         if (fin.value < debut.value) {
+            verif++;
             detail.textContent = 'Dates invalides : le retour ne peut pas être avant l\'arrivée.';
             detail.style.color = '#c0392b';
             detail.style.fontWeight = '600';
@@ -247,6 +270,8 @@
         const livraison = mode.value === 'livraison' ? frais : 0;
         detail.textContent = prixJour + ' MAD × ' + jours + ' jour(s)';
         total.textContent = (prixJour * jours + livraison) + ' MAD';
+
+        verifierDisponibilite();
     }
 
     debut.addEventListener('change', mettreAJour);
