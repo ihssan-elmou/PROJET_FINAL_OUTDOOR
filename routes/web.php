@@ -1,5 +1,6 @@
 <?php
 
+require __DIR__.'/suivis.php';
 require __DIR__.'/recherche.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/annonces.php';
