@@ -13,7 +13,7 @@ class CatalogueController extends Controller
 {
         public function index(Request $request)
     {
-        $requete = Annonce::actives()
+        $requete = Annonce::actives()->sansDemandeEnAttente()
             ->dansVille($request->input('ville'))
             ->deCategorie($request->input('categorie'))
             ->parPrix($request->input('prix_min'), $request->input('prix_max'))
@@ -99,7 +99,7 @@ class CatalogueController extends Controller
 
         $annonce->load(['photos', 'categorie', 'partenaire']);
 
-        $offresPremium = Annonce::actives()->premium()
+        $offresPremium = Annonce::actives()->sansDemandeEnAttente()->premium()
     ->where('id', '!=', $annonce->id)
     ->whereHas('objet', fn ($q) => $q->where('categorie_id', $annonce->categorie_id))
     ->with('objet')

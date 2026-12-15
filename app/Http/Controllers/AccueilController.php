@@ -9,7 +9,7 @@ class AccueilController extends Controller
 {
     public function index()
 {
-    $premium = Annonce::actives()
+    $premium = Annonce::actives()->sansDemandeEnAttente()
         ->premium()
         ->with(['photos', 'categorie', 'partenaire'])
         ->latest('id')
@@ -18,7 +18,7 @@ class AccueilController extends Controller
     // Annonces de secours : seulement s'il n'y a aucune premium
     $recentes = collect();
     if ($premium->isEmpty()) {
-        $recentes = Annonce::actives()
+        $recentes = Annonce::actives()->sansDemandeEnAttente()
             ->with(['photos', 'categorie', 'partenaire'])
             ->latest('id')
             ->take(6)
