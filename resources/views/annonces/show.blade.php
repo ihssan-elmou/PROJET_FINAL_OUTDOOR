@@ -157,7 +157,7 @@
                     <span id="detail-prix">Choisissez vos dates</span><br>
                     <strong>Total estimé : <span id="total-prix">—</span></strong>
                 </p>
-                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} MAD (non débitée)</small>
+                <small class="texte-gris">Caution : {{ number_format($annonce->caution, 0, ',', ' ') }} MAD (bloquée sur votre carte à la confirmation)</small>
 
                 <button type="submit" class="btn btn-large">Réserver maintenant</button>
             </form>

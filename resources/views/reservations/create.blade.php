@@ -114,7 +114,7 @@
                     <div><dt>Récupération</dt><dd id="recap-mode">—</dd></div>
                     <div><dt>Total estimé</dt><dd id="recap-total">—</dd></div>
                     <div><dt>Caution</dt>
-                        <dd>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD, convenue avec le propriétaire à la remise du matériel</dd></div>
+                        <dd>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD, bloquée sur votre carte à la confirmation de la réservation, libérée après la location</dd></div>
                 </dl>
 
                 <label class="case">
