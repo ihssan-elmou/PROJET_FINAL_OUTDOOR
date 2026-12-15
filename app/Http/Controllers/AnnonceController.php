@@ -8,6 +8,7 @@ use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Objet;
 use App\Models\Photo;
+use App\Services\NotificationAnnonceService;
 use App\Services\UploadPhotoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
@@ -23,8 +24,10 @@ class AnnonceController extends Controller
 
     private const CHAMPS_OBJET = ['categorie_id', 'capacite', 'saison', 'poids_kg', 'marque', 'modele', 'etat'];
 
-    public function __construct(private UploadPhotoService $photos)
-    {
+    public function __construct(
+        private UploadPhotoService $photos,
+        private NotificationAnnonceService $suivis,
+    ) {
     }
 
     public function create()
@@ -42,7 +45,7 @@ class AnnonceController extends Controller
     {
         $v = $request->validated();
 
-        DB::transaction(function () use ($v, $request) {
+        $annonce = DB::transaction(function () use ($v, $request) {
             // Objet existant du partenaire, ou création d'un nouvel objet depuis le formulaire
             $objet = ! empty($v['objet_id'])
                 ? Objet::findOrFail($v['objet_id'])
@@ -61,13 +64,18 @@ class AnnonceController extends Controller
 
             $annonce = Annonce::create(Arr::only($v, self::CHAMPS_ANNONCE) + [
                 'objet_id' => $objet->id,
-                 'statut'   => StatutAnnonce::Disponible->value,
-             ]);
+                'statut'   => StatutAnnonce::Disponible->value,
+            ]);
 
             $this->enregistrerJours($annonce, $v['jours'] ?? []);
 
             $this->photos->store($objet, $request->file('photos', []));
+
+            return $annonce;
         });
+
+        // Prévient les clients qui suivent ce partenaire
+        $this->suivis->nouvelleAnnonce($annonce);
 
         return redirect()->route('partenaire.tableau')->with('succes', 'Annonce publiée.');
     }
@@ -87,6 +95,9 @@ class AnnonceController extends Controller
         Gate::authorize('update', $annonce);
         $v = $request->validated();
 
+        // État des champs importants avant la modification (pour savoir s'il faut prévenir les abonnés)
+        $avant = $this->suivis->etatImportant($annonce);
+
         DB::transaction(function () use ($v, $request, $annonce) {
             $annonce->update(Arr::only($v, self::CHAMPS_ANNONCE));
             $annonce->objet->update(Arr::only($v, self::CHAMPS_OBJET));
@@ -98,6 +109,9 @@ class AnnonceController extends Controller
                 $this->enregistrerJours($annonce, $v['jours'] ?? []);
             }
         });
+
+        // Prévient les clients qui suivent ce partenaire, seulement si un champ important a changé
+        $this->suivis->annonceModifiee($annonce->refresh(), $avant);
 
         return redirect()->route('partenaire.tableau')->with('succes', 'Annonce modifiée.');
     }
@@ -122,12 +136,11 @@ class AnnonceController extends Controller
         return back()->with('succes', 'Photo supprimée.');
     }
 
-
-        private function enregistrerJours(Annonce $annonce, array $jours): void
+    private function enregistrerJours(Annonce $annonce, array $jours): void
     {
-            $annonce->disponibilites()->delete();
-            $annonce->disponibilites()->createMany(
-             array_map(fn ($j) => ['jour_semaine' => (int) $j], $jours)
-    );
+        $annonce->disponibilites()->delete();
+        $annonce->disponibilites()->createMany(
+            array_map(fn ($j) => ['jour_semaine' => (int) $j], $jours)
+        );
     }
 }
