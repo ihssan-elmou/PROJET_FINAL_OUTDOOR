@@ -37,6 +37,8 @@
     @endif
 </p>
         </div>
+
+        
         <div class="fiche-badges">
             @if ($annonce->est_premium)
                 <span class="badge-premium badge-fixe">Premium</span>
@@ -46,6 +48,8 @@
             </span>
         </div>
     </header>
+
+    
 
     <div class="fiche-colonnes">
 
@@ -87,6 +91,8 @@
     <small>PROPRIÉTAIRE</small>
     <strong>{{ $annonce->partenaire->surnom }}</strong>
 
+    
+
     <div class="note-partenaire">
         @if ($nbAvisPartenaire > 0)
             @include('partials.etoiles', ['note' => $notePartenaire])
@@ -99,6 +105,22 @@
         @endif
     </div>
 </div>
+
+@if (auth()->check() && auth()->id() !== $annonce->partenaire->id)
+    <form action="{{ route('suivis.basculer', $annonce->partenaire) }}"
+          method="POST"
+          style="margin-top: 10px;">
+        @csrf
+
+        <button type="submit" class="btn btn-contour">
+            {{ $estSuivi ? 'Ne plus suivre' : 'Suivre' }}
+        </button>
+    </form>
+@elseif (!auth()->check())
+    <a href="{{ route('connexion') }}" class="btn btn-contour">
+        Connectez-vous pour suivre
+    </a>
+@endif
 
     <div class="proprietaire-contact">
         @auth

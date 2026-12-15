@@ -122,7 +122,7 @@
                             <span>Évaluation globale de l'objet</span>
 
                             <div class="evaluation-etoiles">
-                                @for ($i = 1; $i <= 5; $i++)
+                                @for ($i = 5; $i >= 1; $i--)
                                     <input
                                         type="radio"
                                         id="objet-{{ $r->id }}-{{ $i }}"
@@ -165,7 +165,7 @@
                             <span>Évaluation globale du partenaire</span>
 
                             <div class="evaluation-etoiles">
-                                @for ($i = 1; $i <= 5; $i++)
+                                @for ($i = 5; $i >= 1; $i--)
                                     <input
                                         type="radio"
                                         id="partenaire-{{ $r->id }}-{{ $i }}"
@@ -213,7 +213,7 @@
                             <span>Évaluation globale du client</span>
 
                             <div class="evaluation-etoiles">
-                                @for ($i = 1; $i <= 5; $i++)
+                                @for ($i = 5; $i >= 1; $i--)
                                     <input
                                         type="radio"
                                         id="client-{{ $r->id }}-{{ $i }}"
@@ -308,8 +308,8 @@
                 </div>
 
                 <p class="evaluation-avis-commentaire">
-                    {{ $e->commentaire ?: 'Aucun commentaire.' }}
-                </p>
+    {{ $e->commentaire ?: 'Aucun commentaire.' }}
+</p>
 
                 {{-- Bouton et formulaire de contestation --}}
                 @if ($e->contestations->where('auteur_id', auth()->id())->isEmpty())
@@ -437,6 +437,29 @@
                 <p class="evaluation-avis-commentaire">
                     {{ $e->commentaire ?: 'Aucun commentaire.' }}
                 </p>
+
+                @if (!empty($e->reponses))
+    @php
+        $questionnaire = config('questionnaires.' . $e->cible, []);
+    @endphp
+
+    <div class="evaluation-reponses">
+        <h4>Vos réponses au questionnaire</h4>
+
+        @foreach ($questionnaire as $question)
+            @php
+                $valeur = $e->reponses[$question['code']] ?? null;
+            @endphp
+
+            @if ($valeur !== null)
+                <p>
+                    <strong>{{ $question['libelle'] }}</strong>
+                    {{ $question['valeurs'][$valeur] ?? $valeur }}
+                </p>
+            @endif
+        @endforeach
+    </div>
+@endif
 
                 <p class="evaluation-statut">
                     {{ $e->visible ? 'Avis publié' : 'En attente de publication' }}

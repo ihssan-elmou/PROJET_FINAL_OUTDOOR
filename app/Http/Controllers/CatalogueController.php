@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Annonce;
 use App\Models\Categorie;
 use App\Models\Evaluation;
+use App\Models\SuiviPartenaire;
 use Illuminate\Http\Request;
+
 
 class CatalogueController extends Controller
 {
@@ -18,6 +20,12 @@ class CatalogueController extends Controller
             ->disponible($request->input('date_debut'), $request->input('date_fin'))
             ->avecLivraison($request->boolean('livraison'))
             ->with(['photos', 'categorie', 'partenaire']);
+                    // Filtrer par partenaire
+        if ($request->filled('partenaire')) {
+            $requete->whereHas('objet', function ($q) use ($request) {
+                $q->where('proprietaire_id', $request->input('partenaire'));
+            });
+        }
                     $requete->addSelect([
             'note_moyenne' => Evaluation::query()
                 ->selectRaw('AVG(evaluations.note)')
@@ -114,8 +122,14 @@ class CatalogueController extends Controller
         $notePartenaire = $avisPartenaire->avg('note');
         $nbAvisPartenaire = $avisPartenaire->count();
 
+        $estSuivi = auth()->check()
+    && auth()->id() !== $annonce->partenaire->id
+    && SuiviPartenaire::where('client_id', auth()->id())
+        ->where('partenaire_id', $annonce->partenaire->id)
+        ->exists();
+
         return view('annonces.show', compact(
-            'annonce', 'offresPremium', 'avisObjet', 'noteObjet', 'notePartenaire', 'nbAvisPartenaire'
+            'annonce', 'offresPremium', 'avisObjet', 'noteObjet', 'notePartenaire', 'nbAvisPartenaire' ,'estSuivi'
         ));
     }
 
