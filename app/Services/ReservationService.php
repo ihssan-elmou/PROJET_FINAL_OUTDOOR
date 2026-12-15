@@ -65,12 +65,7 @@ class ReservationService
             
             Annonce::whereKey($annonce->id)->lockForUpdate()->firstOrFail();
 
-            $conflit = Reservation::where('annonce_id', $annonce->id)
-                ->bloquantes()
-                ->chevauchant($debut, $fin)
-                ->exists();
-
-            if ($conflit) {
+            if (! $this->estDisponible($annonce, $debut, $fin)) {
                 throw new ChevauchementException('Cette période est déjà réservée pour cet objet.');
             }
 
@@ -91,6 +86,14 @@ class ReservationService
         });
     }
 
+    /** Vrai si aucune réservation bloquante ne chevauche la période demandée. */
+    public function estDisponible(Annonce $annonce, Carbon $debut, Carbon $fin): bool
+    {
+        return ! Reservation::where('annonce_id', $annonce->id)
+            ->bloquantes()
+            ->chevauchant($debut, $fin)
+            ->exists();
+    }
     
     public function calculerPrix(Annonce $annonce, Carbon $debut, Carbon $fin, ModeRecuperation $mode): array
     {
