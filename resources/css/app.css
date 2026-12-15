@@ -3299,7 +3299,6 @@ main:has(.messages-page) {
     outline-offset: 4px;
     border-radius: 3px;
 }
-
 /* Questions à choix multiples du questionnaire */
 
 .evaluation-choix-options {

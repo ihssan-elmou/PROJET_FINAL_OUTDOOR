@@ -54,13 +54,37 @@ L'application est accessible sur `http://127.0.0.1:8000`.
 
 ## Comptes de test
 
+**En local** (après `php artisan migrate:fresh --seed`) :
+
 | Rôle | Email | Mot de passe |
 |---|---|---|
-| Client | à compléter | à compléter |
-| Partenaire | à compléter | à compléter |
-| Admin | à compléter | à compléter |
+| Client | client@example.com | password |
+| Partenaire | partenaire@example.com | password |
+| Admin | admin@example.com | password |
 
 Les codes 2FA se lisent dans `storage/logs/laravel.log`.
+
+**En ligne** (https://outdoor.alwaysdata.net) : les comptes sont `outdoor+client@alwaysdata.net`, `outdoor+partenaire@alwaysdata.net` et `outdoor+admin@alwaysdata.net`. Le mot de passe est communiqué séparément à l'encadrant (il n'est volontairement pas écrit ici, le dépôt est public). Les codes 2FA arrivent dans la boîte `outdoor@alwaysdata.net` (webmail : https://webmail.alwaysdata.com).
+
+## Mise en ligne (alwaysdata)
+
+Site : https://outdoor.alwaysdata.net (PHP 8.3, racine `public/`, base MySQL, accès SSH).
+
+Mise à jour du site (en SSH, dans `~/outdoor-app`) :
+
+```bash
+git pull origin develop
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+npm run build
+php artisan optimize:clear
+```
+
+Tâche planifiée (panel alwaysdata, Avancé > Tâches planifiées), toutes les minutes :
+
+```bash
+cd /home/outdoor/outdoor-app && php artisan schedule:run
+```
 
 ## Commandes utiles
 
@@ -166,4 +190,4 @@ tests/                 tests PHPUnit
 ## Règles
 
 - Ne jamais envoyer sur GitHub : `.env`, mots de passe, clés, photos téléversées.
-- Le code est écrit et relu par l'équipe. L'usage d'outils d'IA respecte la consigne de l'encadrant (à compléter avec la règle exacte).
+- Le code est écrit et relu par l'équipe.
