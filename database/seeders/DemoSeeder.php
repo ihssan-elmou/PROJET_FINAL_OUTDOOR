@@ -12,6 +12,7 @@ use App\Models\Paiement;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use App\Models\Reclamation;
+use App\Models\Objet;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,13 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+                // Le partenaire de démonstration reprend les objets de deux partenaires du seed,
+        // avec leurs annonces, réservations et avis.
+        $demo = Utilisateur::where('email', 'partenaire@example.com')->first();
+        if ($demo) {
+            $anciens = Utilisateur::whereIn('surnom', ['youssef.benali', 'salma.elidrissi'])->pluck('id');
+            Objet::whereIn('proprietaire_id', $anciens)->update(['proprietaire_id' => $demo->id]);
+        }
         $annonces = Annonce::actives()->take(3)->get();
         $client2  = Utilisateur::where('email', 'client2@example.com')->first();
         $client   = Utilisateur::where('email', 'client@example.com')->first();
@@ -78,7 +86,7 @@ class DemoSeeder extends Seeder
         $pay($r2, 'paye');
 
         // 3. Location en cours, payée
-        $r3 = $res($b, $client2, -1, 2, StatutReservation::Confirmee);
+        $r3 = $res($a, $client2, -1, 2, StatutReservation::Confirmee);
         $pay($r3, 'paye');
 
         // 4. Expirée
@@ -168,5 +176,13 @@ class DemoSeeder extends Seeder
             'reponse'         => 'acceptee',
             'reponse_admin'   => 'Réclamation acceptée.',
         ]);
+
+                // Les réservations confirmées du seed initial n'avaient pas de paiement
+        Reservation::where('statut', StatutReservation::Confirmee)
+            ->whereNotIn('id', Paiement::pluck('reservation_id'))
+            ->get()
+            ->each(fn ($r) => $pay($r, 'paye'));
     }
+
+    
 }
