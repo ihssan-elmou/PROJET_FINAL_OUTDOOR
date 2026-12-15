@@ -15,10 +15,7 @@ use App\Models\Notification;
 
 class ReservationService
 {
-    /**
-     * Crée une demande de réservation (statut en attente).
-     * Règles :dates, chevauchement,pas sa propre annonce, expiration 48 h.
-     */
+    
     public function creerDemande(Utilisateur $client, Annonce $annonce, array $donnees): Reservation
     {
         $debut = Carbon::parse($donnees['date_debut'])->startOfDay();
@@ -65,8 +62,7 @@ class ReservationService
         }
 
         return DB::transaction(function () use ($client, $annonce, $debut, $fin, $mode, $donnees) {
-            // Verrou sur la ligne de l'annonce : deux demandes simultanées
-            // sur le même objet passent l'une après l'autre.
+            
             Annonce::whereKey($annonce->id)->lockForUpdate()->firstOrFail();
 
             $conflit = Reservation::where('annonce_id', $annonce->id)
@@ -95,7 +91,7 @@ class ReservationService
         });
     }
 
-    /** Prix = nombre de jours (bornes incluses) x prix par jour + frais de livraison. */
+    
     public function calculerPrix(Annonce $annonce, Carbon $debut, Carbon $fin, ModeRecuperation $mode): array
     {
         $jours = $debut->diffInDays($fin) + 1;
@@ -104,7 +100,7 @@ class ReservationService
         return [$frais, round($jours * (float) $annonce->prix_jour + $frais, 2)];
     }
 
-    /** Le partenaire confirme . */
+    
 public function confirmer(Reservation $reservation): Reservation
 {
     $r = DB::transaction(function () use ($reservation) {
@@ -120,7 +116,6 @@ public function confirmer(Reservation $reservation): Reservation
 
         $r->update(['statut' => StatutReservation::Confirmee]);
 
-        // R18 : débit à la confirmation
         app(PaiementService::class)->declencher($r);
 
         $r->update(['statut' => StatutReservation::Confirmee,
@@ -166,7 +161,7 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
 
         $etaitConfirmee = $r->statut === StatutReservation::Confirmee;
 
-        // R24 : tardive = confirmée et début dans moins de 2 jours
+        // tardive = confirmée et début dans moins de 2 jours
         $joursAvant = today()->diffInDays($r->date_debut->copy()->startOfDay(), false);
         $tardive = $etaitConfirmee && $joursAvant < Parametre::valeur('annulation_tardive_jours');
 
@@ -178,10 +173,11 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
             'date_annulation' => now(),
         ]);
 
-        // R31 : remboursement 100 / 50 / 0 %, seulement si le paiement a eu lieu
+        //  remboursement 100 / 50 / 0 %, seulement si le paiement a eu lieu
         if ($etaitConfirmee) {
             $paiements = app(PaiementService::class);
             $paiements->rembourser($r, $paiements->pourcentageClient($r));
+            $this->libererCaution($r);
         }
                 if ($etaitConfirmee) {
             $this->appliquerPaliers($client);
@@ -192,7 +188,7 @@ public function annuler(Reservation $reservation, Utilisateur $client): Reservat
 }
 
 
-//R32 : le partenaire annule une réservation confirmée, et le client est remboursé à 100 %
+// le partenaire annule une réservation confirmée, et le client est remboursé à 100 %
 public function annulerParPartenaire(Reservation $reservation, Utilisateur $partenaire): Reservation
 {
     return DB::transaction(function () use ($reservation, $partenaire) {
@@ -216,12 +212,24 @@ public function annulerParPartenaire(Reservation $reservation, Utilisateur $part
             'date_annulation' => now(),
         ]);
 
-        // R32 : remboursement intégral du client
-        app(PaiementService::class)->rembourser($r, 100);
+        // remboursement intégral du client
+                app(PaiementService::class)->rembourser($r, 100);
+        $this->libererCaution($r);
 
         return $r;
     });
 }
+
+     /** Lève le blocage de la caution sans jamais empêcher l'annulation */
+    private function libererCaution(Reservation $r): void
+    {
+        try {
+            app(CautionService::class)->liberer($r);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     /** Annulations par le client de réservations confirmées, sur les 90 derniers jours. */
     public function annulationsRecentes(Utilisateur $client): int
     {
