@@ -10,12 +10,12 @@ use App\Models\Reclamation;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\DB;
 
-/** L'agent : il décide les réclamations et applique l'argent. Aucun admin. */
+/** L'agent : il décide les réclamations et applique l'argent. */
 class AgentReclamationService
 {
     public const DELAI_REPONSE_HEURES = 48;
 
-    public function __construct(private PaiementService $paiements)
+    public function __construct(private PaiementService $paiements, private CautionService $cautions)
     {
     }
 
@@ -74,9 +74,15 @@ class AgentReclamationService
 
             $montant = 0.0;
             if ($acceptee) {
-                $montant = $r->espace_auteur === 'partenaire'
-                    ? $this->retenirCaution($reservation, (float) $r->montant_demande, $motif)
-                    : $this->rembourserClient($reservation, (float) $r->montant_demande);
+                if ($r->espace_auteur === 'partenaire') {
+                    $montant = $this->retenirCaution($reservation, (float) $r->montant_demande, $motif);
+
+                    if ($montant <= 0) {
+                        $motif .= " Mais le blocage de la caution a expiré : aucun montant n'a pu être retenu.";
+                    }
+                } else {
+                    $montant = $this->rembourserClient($reservation, (float) $r->montant_demande);
+                }
             }
 
             $r->update([
@@ -84,6 +90,11 @@ class AgentReclamationService
                 'montant_accorde' => $montant,
                 'reponse_admin'   => $motif,
             ]);
+
+            // Réclamation du partenaire rejetée : la caution redevient libérable.
+            if (! $acceptee && $r->espace_auteur === 'partenaire') {
+                $this->cautions->rouvrir($reservation);
+            }
 
             $message = 'Réclamation ' . ($acceptee ? "acceptée ({$montant} MAD). " : 'rejetée. ') . $motif;
             foreach ([$reservation->client_id, $reservation->annonce->partenaire_id] as $destinataire) {
@@ -94,22 +105,41 @@ class AgentReclamationService
         });
     }
 
+    /**
+     * Retient tout ou partie de la caution : capture le blocage bancaire puis note la décision.
+     * Renvoie le montant retenu (0 si le blocage a expiré avant la décision).
+     */
     private function retenirCaution(Reservation $reservation, float $montant, string $motif): float
     {
-        if ($reservation->caution_statut !== StatutCaution::NonDebitee) {
+        $statutsRetenables = [StatutCaution::NonDebitee, StatutCaution::EnLitige];
+
+        if (! in_array($reservation->caution_statut, $statutsRetenables, true)) {
             return 0.0;
         }
 
         $montant = min($montant, (float) $reservation->caution_montant);
 
+        // Une erreur de la passerelle remonte : la transaction est annulée et l'agent réessaiera.
+        $capture = $this->paiements->capturerCaution($reservation, $montant);
+
+        if ($capture <= 0) {
+            $reservation->update([
+                'caution_statut'         => StatutCaution::Liberee,
+                'caution_decision_motif' => "Le blocage bancaire a expiré avant la décision : rien à capturer.",
+                'caution_traitee_le'     => now(),
+            ]);
+
+            return 0.0;
+        }
+
         $reservation->update([
             'caution_statut'         => StatutCaution::Retenue,
-            'caution_montant_retenu' => $montant,
+            'caution_montant_retenu' => $capture,
             'caution_decision_motif' => $motif,
             'caution_traitee_le'     => now(),
         ]);
 
-        return $montant;
+        return $capture;
     }
 
     private function rembourserClient(Reservation $reservation, float $montant): float

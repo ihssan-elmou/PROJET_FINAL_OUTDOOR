@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Services\CautionService;
 
 class ReclamationController extends Controller
 {
@@ -125,6 +126,11 @@ class ReclamationController extends Controller
         }
 
         $reclamation = DB::transaction(function () use ($request, $reservation, $espace) {
+            // Réclamation du partenaire : 
+            if ($espace === 'partenaire' && ! app(CautionService::class)->bloquerPourLitige($reservation)) {
+                return null;
+            }
+
             $reclamation = Reclamation::create([
                 'reservation_id'      => $reservation->id,
                 'auteur_id'           => auth()->id(),
@@ -141,6 +147,13 @@ class ReclamationController extends Controller
             return $reclamation;
         });
 
+
+        if (! $reclamation) {
+            return redirect()
+                ->route('reclamations.index', ['espace' => $espace])
+                ->withErrors(['reclamation' => 'La caution vient d’être traitée : la réclamation n’est plus possible.']);
+        }
+        
         Notification::envoyer(
             $reclamation->destinataireId(),
             'Une réclamation a été déposée contre vous. Répondez dans les 48 h depuis « Réclamations ».'

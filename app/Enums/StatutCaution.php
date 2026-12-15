@@ -12,7 +12,7 @@ enum StatutCaution: string
     public function libelle(): string
     {
         return match ($this) {
-            self::NonDebitee => 'Non débitée',
+            self::NonDebitee => 'Bloquée',
             self::EnLitige   => 'En litige',
             self::Liberee    => 'Libérée',
             self::Retenue    => 'Retenue',
