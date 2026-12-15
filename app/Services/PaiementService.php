@@ -8,20 +8,27 @@ use App\Models\Paiement;
 use App\Models\Parametre;
 use App\Models\Reservation;
 use App\Notifications\PaiementRecu;
+use App\Services\Paiement\PasserelleCaution;
 use App\Services\Paiement\PasserellePaiement;
+use App\Services\Paiement\SimuleCautionPasserelle;
 use App\Services\Paiement\SimulePasserelle;
 use App\Services\Paiement\YouCanPayPasserelle;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PaiementService
 {
     private PasserellePaiement $passerelle;
+    private PasserelleCaution $passerelleCaution;
 
-    public function __construct(?PasserellePaiement $passerelle = null)
+    public function __construct(?PasserellePaiement $passerelle = null, ?PasserelleCaution $passerelleCaution = null)
     {
         $this->passerelle = $passerelle ?? (config('services.paiement.passerelle') === 'youcanpay'
             ? new YouCanPayPasserelle()
             : new SimulePasserelle());
+
+        // Tant qu'aucune vraie passerelle ne sait bloquer une caution, on utilise la simulation.
+        $this->passerelleCaution = $passerelleCaution ?? new SimuleCautionPasserelle();
     }
 
     /** Vrai si la passerelle est la passerelle simulée (tests, démo). */
@@ -62,12 +69,25 @@ class PaiementService
         ]);
     }
 
-    /** Paiement simulé : tout de suite. Vraie passerelle : on prépare un paiement en attente. */
+    /**
+     * Paiement simulé : tout de suite, avec blocage de la caution.
+     * Vraie passerelle : on prépare un paiement en attente (la caution n'est pas encore bloquée).
+     *
+     * @throws \App\Exceptions\CautionPaiementException si la banque refuse le blocage de la caution :
+     *         rien n'est alors débité (transaction annulée).
+     */
     public function declencher(Reservation $reservation): Paiement
     {
-        return $this->estSimule()
-            ? $this->debiter($reservation)
-            : $this->preparer($reservation);
+        if (! $this->estSimule()) {
+            return $this->preparer($reservation);
+        }
+
+        return DB::transaction(function () use ($reservation) {
+            $paiement = $this->debiter($reservation);
+            $this->autoriserCaution($reservation);
+
+            return $paiement;
+        });
     }
 
     /** Crée le paiement « en attente » : le client le règle ensuite sur la page de paiement. */
@@ -118,7 +138,7 @@ class PaiementService
         }
     }
 
-    /** R31 : 100 % à 7 jours ou plus, 50 % de 2 à 6 jours, 0 % en dessous. */
+    /** 100 % à 7 jours ou plus, 50 % de 2 à 6 jours, 0 % en dessous. */
     public function pourcentageClient(Reservation $reservation): int
     {
         $jours = today()->diffInDays($reservation->date_debut->copy()->startOfDay(), false);
@@ -154,6 +174,118 @@ class PaiementService
             'statut'            => $pourcentage >= 100 ? 'rembourse' : 'rembourse_partiel',
             'commission'        => round((float) $paiement->commission * $partGardee, 2),
             'net_partenaire'    => round((float) $paiement->net_partenaire * $partGardee, 2),
+        ]);
+
+        return $montant;
+    }
+
+    
+    //  Caution : blocage (préautorisation), libération, capture
+    
+
+    /** Le blocage de caution encore actif de la réservation, s'il existe. */
+    public function cautionBloquee(Reservation $reservation): ?Paiement
+    {
+        return Paiement::where('reservation_id', $reservation->id)
+            ->where('type', 'caution')
+            ->where('statut', 'autorise')
+            ->first();
+    }
+
+    /**
+     * Bloque la caution sur la carte du client (sans la débiter).
+     * Renvoie null si l'annonce n'a pas de caution.
+     *
+     * @throws \App\Exceptions\CautionPaiementException si la banque refuse
+     */
+    public function autoriserCaution(Reservation $reservation): ?Paiement
+    {
+        $montant = (float) $reservation->caution_montant;
+        if ($montant <= 0) {
+            return null;
+        }
+
+        $existant = Paiement::where('reservation_id', $reservation->id)->where('type', 'caution')->first();
+        if ($existant) {
+            return $existant; // évite un double blocage
+        }
+
+        $autorisation = $this->passerelleCaution->autoriser($reservation, $montant);
+
+        return Paiement::create([
+            'reservation_id'         => $reservation->id,
+            'annonce_id'             => $reservation->annonce_id,
+            'type'                   => 'caution',
+            'montant'                => $montant,
+            'commission'             => 0,      // aucune commission sur une caution
+            'net_partenaire'         => 0,      // sera égal au montant retenu si le partenaire l'obtient
+            'statut'                 => 'autorise',
+            'reference'              => $autorisation->reference,
+            'date_paiement'          => now(),
+            'autorisation_expire_le' => $autorisation->expireLe,
+        ]);
+    }
+
+    /**
+     * Lève le blocage : le client n'a jamais été débité.
+     * Si le blocage a déjà expiré, il n'y a rien à annuler auprès de la passerelle.
+     * Une erreur de la passerelle remonte : l'appelant réessaiera plus tard.
+     */
+    public function libererCaution(Reservation $reservation): void
+    {
+        $blocage = $this->cautionBloquee($reservation);
+        if (! $blocage) {
+            return;
+        }
+
+        if ($blocage->autorisation_expire_le?->isPast()) {
+            $blocage->update(['statut' => 'expire']);
+
+            return;
+        }
+
+        $this->passerelleCaution->annuler($blocage);
+        $blocage->update(['statut' => 'annule', 'montant_rembourse' => $blocage->montant]);
+    }
+
+    /**
+     * Débite tout ou partie de la caution (retenue acceptée). Renvoie le montant réellement capturé.
+     *
+     *  - Aucun blocage (ancienne réservation, ou vraie passerelle sans préautorisation) : la décision
+     *    seule compte, on renvoie le montant plafonné à la caution (comportement d'avant).
+     *  - Blocage expiré : rien à capturer, on renvoie 0.
+     *  - Passerelle sans capture partielle : on capture tout, puis on rend la différence au client.
+     */
+    public function capturerCaution(Reservation $reservation, float $montant): float
+    {
+        $montant = round(max(0.0, min($montant, (float) $reservation->caution_montant)), 2);
+
+        $blocage = $this->cautionBloquee($reservation);
+        if (! $blocage) {
+            return $montant;
+        }
+
+        if ($blocage->autorisation_expire_le?->isPast()) {
+            $blocage->update(['statut' => 'expire']);
+
+            return 0.0;
+        }
+
+        $total   = (float) $blocage->montant;
+        $montant = min($montant, $total);
+
+        if ($montant >= $total || $this->passerelleCaution->supporteCapturePartielle()) {
+            $this->passerelleCaution->capturer($blocage, $montant);
+        } else {
+            $this->passerelleCaution->capturer($blocage, $total);
+            $this->passerelleCaution->rembourser($blocage, round($total - $montant, 2));
+        }
+
+        $blocage->update([
+            'statut'            => 'capture',
+            'montant_capture'   => $montant,
+            'montant_rembourse' => round($total - $montant, 2),
+            'net_partenaire'    => $montant,   // montant à reverser au partenaire
         ]);
 
         return $montant;

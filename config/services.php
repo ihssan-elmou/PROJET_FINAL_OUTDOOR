@@ -43,6 +43,13 @@ return [
 
     'paiement' => [
         'passerelle' => env('PAIEMENT_PASSERELLE', 'simule'),
+
+        
+        'caution_simulee' => [
+            'validite_jours'    => 30,     // durée du blocage simulé 
+            'capture_partielle' => true,   // false = simule une passerelle qui capture tout ou rien
+            'montants_refuses'  => [],    
+        ],
     ],
 
 ];
