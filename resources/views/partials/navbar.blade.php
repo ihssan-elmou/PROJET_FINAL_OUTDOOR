@@ -59,6 +59,13 @@
                 </a>
             @endif
 
+            @if (Route::has('suivis.index'))
+                <a href="{{ route('suivis.index') }}"
+                    class="{{ request()->routeIs('suivis.*') ? 'actif' : '' }}">
+                    Mes partenaires suivis
+    </a>
+@endif
+
             @if ($utilisateur->est_partenaire)
                 @include('partials.lien-espace', ['vers' => 'partenaire'])
             @else
