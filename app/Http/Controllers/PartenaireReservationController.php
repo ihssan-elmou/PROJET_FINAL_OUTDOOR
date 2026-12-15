@@ -213,23 +213,43 @@ public function ficheClient(int $client)
     $nbReservations = $reservations->count();
     $totalDepense = $reservations->sum('prix_total');
 
-    // Dernière évaluation publiée par le partenaire sur ce client.
-    $evaluation = \App\Models\Evaluation::whereIn(
-        'reservation_id',
-        $reservations->pluck('id')
-    )
-        ->where('auteur_id', auth()->id())
-        ->where('cible', 'client')
-        ->where('visible', true)
-        ->latest('id')
-        ->first();
+    // Évaluations globales reçues par ce client.
+$evaluations = \App\Models\Evaluation::where('cible', 'client')
+    ->where('visible', true)
+    ->where('masque', false)
+    ->whereHas('reservation', function ($query) use ($client) {
+        $query->where('client_id', $client);
+    })
+    ->get();
 
-    return view('partenaire.client-show', compact(
-        'utilisateur',
-        'reservations',
-        'nbReservations',
-        'totalDepense',
-        'evaluation'
-    ));
-}
-}
+// Note moyenne et nombre d'avis.
+$noteMoyenne = $evaluations->avg('note');
+$nbAvis = $evaluations->count();
+
+// Dernière évaluation publiée.
+$evaluation = $evaluations->sortByDesc('id')->first();
+
+// Nombre d'objets distincts loués.
+$nbObjetsLoues = Reservation::where('client_id', $client)
+    ->whereIn('statut', [
+        StatutReservation::Confirmee,
+        StatutReservation::Terminee,
+    ])
+    ->with('annonce')
+    ->get()
+    ->pluck('annonce.objet_id')
+    ->filter()
+    ->unique()
+    ->count();
+
+return view('partenaire.client-show', compact(
+    'utilisateur',
+    'reservations',
+    'nbReservations',
+    'totalDepense',
+    'evaluation',
+    'noteMoyenne',
+    'nbAvis',
+    'nbObjetsLoues'
+));
+}}
