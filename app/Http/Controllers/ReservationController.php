@@ -14,6 +14,8 @@ use App\Models\Paiement;
 use App\Notifications\PaiementRecu;
 use App\Notifications\ReservationAnnuleeParPartenaire;
 use App\Models\Notification;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ReservationController extends Controller
 {
@@ -53,6 +55,26 @@ public function create(Annonce $annonce)
 
     return view('reservations.create', compact('annonce'));
 }
+
+    /** Vérification en direct (appelée en JavaScript quand le client choisit ses dates). */
+    public function disponibilite(Request $request, Annonce $annonce)
+    {
+        $d = $request->validate([
+            'date_debut' => ['required', 'date'],
+            'date_fin'   => ['required', 'date', 'after_or_equal:date_debut'],
+        ]);
+
+        $libre = $this->service->estDisponible(
+            $annonce,
+            Carbon::parse($d['date_debut'])->startOfDay(),
+            Carbon::parse($d['date_fin'])->startOfDay()
+        );
+
+        return response()->json([
+            'disponible' => $libre,
+            'message'    => $libre ? null : 'Cette période est déjà réservée pour cet objet.',
+        ]);
+    }
 
     public function store(StoreReservationRequest $request, Annonce $annonce)
     {
