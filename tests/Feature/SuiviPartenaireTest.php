@@ -22,7 +22,7 @@ class SuiviPartenaireTest extends TestCase
         return $this->actingAs($u)->withSession(['2fa_verifie' => true]);
     }
 
-
+    /** [partenaire, annonce] : annonce à 50 MAD, Casablanca, sans livraison (frais à 0 : la colonne n'accepte pas null). */
     private function partenaireAvecAnnonce(): array
     {
         $partenaire = Utilisateur::factory()->partenaire()->create(['surnom' => 'KarimTente']);
@@ -34,7 +34,7 @@ class SuiviPartenaireTest extends TestCase
             'ville'              => 'Casablanca',
             'date_dispo'         => today()->addDay()->toDateString(),
             'livraison_possible' => false,
-            'frais_livraison'    => null,
+            'frais_livraison'    => 0,
         ]);
 
         return [$partenaire, $annonce];
@@ -58,7 +58,7 @@ class SuiviPartenaireTest extends TestCase
         ], $en_plus);
     }
 
-
+    // ---------- Suivre / ne plus suivre ----------
 
     public function test_un_client_suit_puis_ne_suit_plus_un_partenaire(): void
     {
