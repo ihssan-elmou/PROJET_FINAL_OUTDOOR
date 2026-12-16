@@ -45,9 +45,9 @@ class FicheClientTest extends TestCase
         $moi = $this->annoncePour($p);
         $autre = $this->annoncePour(Utilisateur::factory()->partenaire()->create());
 
-        $client = Utilisateur::factory()->create(['prenom' => 'Karim']);
-        $enAttente = Utilisateur::factory()->create(['prenom' => 'Sofia']);
-        $chezAutre = Utilisateur::factory()->create(['prenom' => 'Youssef']);
+                $client = Utilisateur::factory()->create(['surnom' => 'karim.test']);
+        $enAttente = Utilisateur::factory()->create(['surnom' => 'sofia.test']);
+        $chezAutre = Utilisateur::factory()->create(['surnom' => 'youssef.test']);
 
         $this->reservation($moi, $client, StatutReservation::Confirmee);
         $this->reservation($moi, $enAttente, StatutReservation::EnAttente);
@@ -55,9 +55,9 @@ class FicheClientTest extends TestCase
 
         $this->agir($p)->get(route('partenaire.fiches-clients'))
             ->assertOk()
-            ->assertSee('Karim')
-            ->assertDontSee('Sofia')
-            ->assertDontSee('Youssef');
+             ->assertSee('karim.test')
+            ->assertDontSee('sofia.test')
+            ->assertDontSee('youssef.test');
     }
 
     public function test_la_fiche_detaillee_est_visible_pour_mon_client(): void
