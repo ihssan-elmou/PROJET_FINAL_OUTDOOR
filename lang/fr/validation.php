@@ -1,0 +1,100 @@
+<?php
+
+return [
+    'accepted'         => 'Vous devez accepter les :attribute.',
+    'array'            => 'Le champ :attribute doit être une liste.',
+    'between' => [
+        'array'   => 'Le champ :attribute doit contenir entre :min et :max éléments.',
+        'file'    => 'Le fichier :attribute doit faire entre :min et :max Ko.',
+        'numeric' => 'Le champ :attribute doit être compris entre :min et :max.',
+        'string'  => 'Le champ :attribute doit contenir entre :min et :max caractères.',
+    ],
+    'boolean'          => 'Le champ :attribute doit être vrai ou faux.',
+    'confirmed'        => 'La confirmation du champ :attribute ne correspond pas.',
+    'date'             => "Le champ :attribute n'est pas une date valide.",
+    'after_or_equal'   => 'Le champ :attribute doit être une date postérieure ou égale au champ :date.',
+    'digits'           => 'Le champ :attribute doit contenir :digits chiffres.',
+    'email'            => 'Le champ :attribute doit être une adresse email valide.',
+    'exists'           => "La valeur choisie pour le champ :attribute n'est pas valide.",
+    'gt' => [
+        'array'   => 'Le champ :attribute doit contenir plus de :value éléments.',
+        'file'    => 'Le fichier :attribute doit faire plus de :value Ko.',
+        'numeric' => 'Le champ :attribute doit être supérieur à :value.',
+        'string'  => 'Le champ :attribute doit contenir plus de :value caractères.',
+    ],
+    'image'            => 'Le fichier :attribute doit être une image.',
+    'in'               => "La valeur choisie pour le champ :attribute n'est pas valide.",
+    'integer'          => 'Le champ :attribute doit être un nombre entier.',
+    'max' => [
+        'array'   => 'Le champ :attribute ne peut pas contenir plus de :max éléments.',
+        'file'    => 'Le fichier :attribute ne doit pas dépasser :max Ko.',
+        'numeric' => 'Le champ :attribute ne peut pas dépasser :max.',
+        'string'  => 'Le champ :attribute ne peut pas dépasser :max caractères.',
+    ],
+    'mimes'            => 'Le fichier :attribute doit être de type : :values.',
+    'min' => [
+        'array'   => 'Le champ :attribute doit contenir au moins :min éléments.',
+        'file'    => 'Le fichier :attribute doit faire au moins :min Ko.',
+        'numeric' => 'Le champ :attribute doit être au moins égal à :min.',
+        'string'  => 'Le champ :attribute doit contenir au moins :min caractères.',
+    ],
+    'numeric'          => 'Le champ :attribute doit être un nombre.',
+    'required'         => 'Le champ :attribute est obligatoire.',
+    'string'           => 'Le champ :attribute doit être du texte.',
+    'unique'           => 'La valeur du champ :attribute est déjà utilisée.',
+    'uploaded'         => "Le téléversement du fichier :attribute a échoué.",
+
+    // Messages précis pour certains champs
+    'custom' => [
+        'surnom' => [
+            'unique' => 'Ce surnom est déjà pris.',
+        ],
+        'email' => [
+            'unique' => 'Cette adresse email est déjà utilisée.',
+        ],
+        'date_dispo' => [
+            'after_or_equal' => 'La date de début de disponibilité ne peut pas être dans le passé.',
+        ],
+        'date_fin_dispo' => [
+            'after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début.',
+        ],
+        'password' => [
+            'confirmed' => 'Les deux mots de passe ne sont pas identiques.',
+        ],
+    ],
+
+    // Noms lisibles des champs
+    'attributes' => [
+        'nom'                   => 'nom',
+        'prenom'                => 'prénom',
+        'surnom'                => 'surnom',
+        'email'                 => 'adresse email',
+        'password'              => 'mot de passe',
+        'password_confirmation' => 'confirmation du mot de passe',
+        'telephone'             => 'téléphone',
+        'adresse'               => 'adresse',
+        'ville'                 => 'ville',
+        'type_compte'           => 'type de compte',
+        'conditions'            => 'conditions générales',
+        'code'                  => 'code',
+        'categorie_id'          => 'catégorie',
+        'titre'                 => "nom de l'équipement",
+        'description'           => 'description',
+        'prix_jour'             => 'prix par jour',
+        'latitude'              => 'latitude',
+        'longitude'             => 'longitude',
+        'date_dispo'            => 'disponible à partir du',
+        'date_fin_dispo'        => "disponible jusqu'au",
+        'capacite'              => 'capacité',
+        'saison'                => 'saison',
+        'poids_kg'              => 'poids',
+        'caution'               => 'caution',
+        'livraison_possible'    => 'livraison',
+        'frais_livraison'       => 'frais de livraison',
+        'photos'                => 'photos',
+        'photos.*'              => 'photo',
+        'date_debut'            => 'date de début',
+        'date_fin'              => 'date de fin',
+        'mode_recuperation'     => 'mode de récupération',
+    ],
+];
