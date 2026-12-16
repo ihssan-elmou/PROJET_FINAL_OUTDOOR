@@ -46,7 +46,7 @@ class ConnexionController extends Controller{
             $request->session()->put('2fa_verifie', true);
 
             if ($utilisateur->est_admin) {
-            return redirect()->intended(route('admin.tableau'));
+            return redirect()->route('admin.tableau');
             }
 
             if ($utilisateur->est_partenaire) {
