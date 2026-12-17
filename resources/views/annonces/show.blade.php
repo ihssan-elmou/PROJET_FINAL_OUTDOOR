@@ -220,8 +220,8 @@
         <div style="display:flex; gap:1rem; flex-wrap:wrap;">
             @foreach ($offresPremium as $offre)
                 <a href="{{ route('annonces.show', $offre) }}"
-                   style="position:relative; display:block; width:220px; padding:1rem; border:1px solid #ddd; border-radius:12px; background:#fff; text-decoration:none; color:inherit;"
-                    <span class="badge-premium">Premium</span>
+   style="position:relative; display:block; width:220px; padding:1rem; border:1px solid #ddd; border-radius:12px; background:#fff; text-decoration:none; color:inherit;">
+    <span class="badge-premium">Premium</span>
                     <strong style="display:block; margin-top:.5rem;">{{ $offre->titre }}</strong>
                     <span>{{ $offre->ville }} · {{ $offre->prix_jour }} MAD / jour</span>
                 </a>
@@ -254,7 +254,7 @@
             const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
             const data = await r.json();
             if (n !== verif) return; // une réponse plus récente existe
-            if (!data.disponible) {
+            if (r.ok && data.disponible === false) {
                 detail.textContent = data.message;
                 detail.style.color = '#c0392b';
                 detail.style.fontWeight = '600';
