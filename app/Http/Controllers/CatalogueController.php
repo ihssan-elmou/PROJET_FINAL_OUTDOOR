@@ -99,10 +99,32 @@ class CatalogueController extends Controller
 
         $annonce->load(['photos', 'categorie', 'partenaire']);
 
-        $offresPremium = Annonce::actives()->sansDemandeEnAttente()->premium()
+       $offresPremium = Annonce::actives()
+    ->sansDemandeEnAttente()
+    ->premium()
     ->where('id', '!=', $annonce->id)
     ->whereHas('objet', fn ($q) => $q->where('categorie_id', $annonce->categorie_id))
-    ->with('objet')
+    ->with([
+        'objet',
+        'photos',
+        'categorie',
+        'partenaire',
+    ])
+    ->addSelect([
+        'note_moyenne' => Evaluation::query()
+            ->selectRaw('AVG(evaluations.note)')
+            ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+            ->whereColumn('reservations.annonce_id', 'annonces.id')
+            ->where('evaluations.cible', 'objet')
+            ->where('evaluations.visible', true),
+
+        'nb_avis' => Evaluation::query()
+            ->selectRaw('COUNT(*)')
+            ->join('reservations', 'reservations.id', '=', 'evaluations.reservation_id')
+            ->whereColumn('reservations.annonce_id', 'annonces.id')
+            ->where('evaluations.cible', 'objet')
+            ->where('evaluations.visible', true),
+    ])
     ->limit(4)
     ->get();
 
