@@ -23,4 +23,7 @@ Route::middleware(['auth', '2fa'])->group(function () {
         Route::post('/reservations/{reservation}/refuser', [ReservationController::class, 'refuser'])->name('reservations.refuser');
         Route::post('/reservations/{reservation}/annuler', [ReservationController::class, 'annulerParPartenaire'])->name('reservations.annuler');
     });
+
+    Route::view('/conditions-location', 'conditions.location')
+    ->name('conditions.location');
 });

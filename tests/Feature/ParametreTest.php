@@ -57,9 +57,12 @@ class ParametreTest extends TestCase
         $client = Utilisateur::factory()->create();
 
         $r = app(ReservationService::class)->creerDemande($client, $annonce, [
-            'date_debut' => today()->addDays(3)->toDateString(),
-            'date_fin'   => today()->addDays(3)->toDateString(),
-        ]);
+    'date_debut' => today()->addDays(3)->toDateString(),
+    'date_fin' => today()->addDays(3)->toDateString(),
+
+    'conditions' => '1',
+    'conditions_version' => config('conditions_location.version'),
+       ]);
 
         $this->assertTrue($r->date_expiration->between(now()->addHours(23), now()->addHours(25)));
     }

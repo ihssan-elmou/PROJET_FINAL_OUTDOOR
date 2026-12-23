@@ -29,12 +29,15 @@ class ReservationChevauchementTest extends TestCase
 }
 
     private function dates(int $d, int $f): array
-    {
-        return [
-            'date_debut' => now()->addDays($d)->toDateString(),
-            'date_fin'   => now()->addDays($f)->toDateString(),
-        ];
-    }
+{
+    return [
+        'date_debut' => now()->addDays($d)->toDateString(),
+        'date_fin' => now()->addDays($f)->toDateString(),
+
+        'conditions' => '1',
+        'conditions_version' => config('conditions_location.version'),
+    ];
+  }
 
     public function test_chevauchement_refuse(): void
     {
@@ -88,17 +91,23 @@ class ReservationChevauchementTest extends TestCase
 
         // Un lundi : accepté
         $r = $service->creerDemande($client, $annonce, [
-            'date_debut' => $lundi->toDateString(),
-            'date_fin'   => $lundi->toDateString(),
-        ]);
+    'date_debut' => $lundi->toDateString(),
+    'date_fin' => $lundi->toDateString(),
+
+    'conditions' => '1',
+    'conditions_version' => config('conditions_location.version'),
+]);
         $this->assertSame(StatutReservation::EnAttente, $r->statut);
 
         // Lundi + mardi : refusé
         $lundiSuivant = $lundi->copy()->addWeek();
         $this->expectException(\DomainException::class);
         $service->creerDemande($client, $annonce->fresh(), [
-            'date_debut' => $lundiSuivant->toDateString(),
-            'date_fin'   => $lundiSuivant->copy()->addDay()->toDateString(),
-        ]);
+    'date_debut' => $lundiSuivant->toDateString(),
+    'date_fin' => $lundiSuivant->copy()->addDay()->toDateString(),
+
+    'conditions' => '1',
+    'conditions_version' => config('conditions_location.version'),
+]);
     }
 }

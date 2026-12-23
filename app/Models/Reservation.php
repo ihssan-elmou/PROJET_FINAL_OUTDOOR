@@ -20,6 +20,9 @@ class Reservation extends Model
         // Caution
         'caution_montant', 'caution_statut', 'caution_montant_demande', 'caution_motif',
         'caution_demandee_le', 'caution_montant_retenu', 'caution_decision_motif', 'caution_traitee_le',
+
+        'conditions_acceptees_le',
+        'conditions_version',
     ];
 
     protected function casts(): array
@@ -40,6 +43,8 @@ class Reservation extends Model
             'caution_demandee_le' => 'datetime',
             'caution_montant_retenu'  => 'decimal:2',
             'caution_traitee_le' => 'datetime',
+
+            'conditions_acceptees_le' => 'datetime',
         ];
     }
 

@@ -18,6 +18,19 @@ class ReservationService
     
     public function creerDemande(Utilisateur $client, Annonce $annonce, array $donnees): Reservation
     {
+        $versionConditions = config('conditions_location.version');
+
+if (! in_array($donnees['conditions'] ?? null, [true, 1, '1', 'yes', 'on', 'true'], true)) {
+    throw new \DomainException(
+        'Vous devez lire et accepter les conditions de location'
+    );
+}
+
+if (($donnees['conditions_version'] ?? null) !== $versionConditions) {
+    throw new \DomainException(
+        'Les conditions ont changé. Veuillez les relire et les accepter.'
+    );
+}
         $debut = Carbon::parse($donnees['date_debut'])->startOfDay();
         $fin   = Carbon::parse($donnees['date_fin'])->startOfDay();
         $mode  = ModeRecuperation::from($donnees['mode_recuperation'] ?? 'retrait');
@@ -61,7 +74,7 @@ class ReservationService
              throw new \DomainException("L'objet n'est pas disponible certains jours de cette période.");
         }
 
-        return DB::transaction(function () use ($client, $annonce, $debut, $fin, $mode, $donnees) {
+        return DB::transaction(function () use ($client, $annonce, $debut, $fin, $mode, $donnees, $versionConditions) {
             
             Annonce::whereKey($annonce->id)->lockForUpdate()->firstOrFail();
 
@@ -82,6 +95,8 @@ class ReservationService
                 'frais_livraison'   => $frais,
                 'prix_total'        => $total,
                 'date_expiration'   => now()->addHours(Parametre::valeur('expiration_demande_heures')),
+                'conditions_acceptees_le' => now(),
+                'conditions_version' => $versionConditions,
             ]);
         });
     }
