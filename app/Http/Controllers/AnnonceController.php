@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 class AnnonceController extends Controller
 {
     private const CHAMPS_ANNONCE = [
-        'titre', 'description', 'prix_jour', 'ville', 'latitude', 'longitude',
+        'titre', 'description', 'prix_jour', 'duree_min','ville', 'latitude', 'longitude',
         'date_dispo', 'date_fin_dispo', 'caution', 'livraison_possible', 'frais_livraison',
     ];
 
