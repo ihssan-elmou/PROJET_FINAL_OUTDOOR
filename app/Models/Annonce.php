@@ -22,7 +22,7 @@ class Annonce extends Model
     protected $with = ['objet'];
 
     protected $fillable = [
-        'objet_id', 'titre', 'description', 'prix_jour',
+        'objet_id', 'titre', 'description', 'prix_jour', 'duree_min',
         'ville', 'latitude', 'longitude', 'date_dispo', 'date_fin_dispo',
         'caution', 'livraison_possible', 'frais_livraison',
         'premium_debut', 'premium_fin', 'statut',
@@ -40,6 +40,7 @@ class Annonce extends Model
         'premium_fin'        => 'date',
         'livraison_possible' => 'boolean',
         'statut'             => StatutAnnonce::class,
+        'duree_min' => 'integer',
     ];
 
     // ---------- Relations ----------
