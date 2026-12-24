@@ -75,13 +75,13 @@
                 </div>
 
                 <div class="champ">
-                    <label for="prix_max">
-                        Prix par jour : jusqu'à <output id="valeur-prix">{{ request('prix_max', 5000) }}</output> MAD
-                    </label>
-                    <input type="range" id="prix_max" name="prix_max" min="50" max="5000" step="50"
-                           value="{{ request('prix_max', 5000) }}"
-                           oninput="document.getElementById('valeur-prix').textContent = this.value">
-                </div>
+         <label for="prix_max">
+               Prix par jour : jusqu'à <output id="valeur-prix">{{ request('prix_max', 1000) }}</output> MAD
+         </label>
+         <input type="range" id="prix_max" name="prix_max" min="10" max="1000" step="10"
+           value="{{ request('prix_max', 1000) }}"
+           oninput="document.getElementById('valeur-prix').textContent = this.value">
+         </div>
 
                 <div class="champ">
                     <label for="date_debut">Du</label>
