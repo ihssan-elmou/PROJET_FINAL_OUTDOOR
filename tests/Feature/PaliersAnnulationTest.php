@@ -38,12 +38,15 @@ class PaliersAnnulationTest extends TestCase
     }
 
     private function demande(Utilisateur $client, Annonce $annonce, int $jours = 30): Reservation
-    {
-        return $this->service()->creerDemande($client, $annonce, [
-            'date_debut' => today()->addDays($jours)->toDateString(),
-            'date_fin'   => today()->addDays($jours)->toDateString(),
-        ]);
-    }
+{
+    return $this->service()->creerDemande($client, $annonce, [
+        'date_debut' => today()->addDays($jours)->toDateString(),
+        'date_fin' => today()->addDays($jours)->toDateString(),
+
+        'conditions' => '1',
+        'conditions_version' => config('conditions_location.version'),
+    ]);
+}
 
     public function test_une_annulation_ne_declenche_rien(): void
     {

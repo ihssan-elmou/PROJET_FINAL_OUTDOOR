@@ -117,10 +117,50 @@
                         <dd>{{ number_format($annonce->caution, 0, ',', ' ') }} MAD, bloquée sur votre carte à la confirmation de la réservation, libérée après la location</dd></div>
                 </dl>
 
-                <label class="case">
-                    <input type="checkbox" required>
-                    J'accepte les conditions de location et la politique d'annulation.
-                </label>
+                <div class="conditions-location">
+
+    <h3>Conditions de location</h3>
+
+    <ul>
+        @foreach (config('conditions_location.recapitulatif') as $condition)
+            <li>{{ $condition }}</li>
+        @endforeach
+    </ul>
+
+    <p>
+        <a href="{{ route('conditions.location') }}"
+           target="_blank"
+           rel="noopener">
+            Lire les conditions complètes
+        </a>
+    </p>
+
+    <input type="hidden"
+           name="conditions_version"
+           value="{{ config('conditions_location.version') }}">
+
+    <label class="case">
+
+        <input type="checkbox"
+               name="conditions"
+               value="1"
+               required
+               oninvalid="this.setCustomValidity('Vous devez lire et accepter les conditions de location')"
+               onchange="this.setCustomValidity('')">
+
+        J'ai lu et j'accepte les conditions de location.
+
+    </label>
+
+    @error('conditions')
+        <p class="erreur-champ">{{ $message }}</p>
+    @enderror
+
+    @error('conditions_version')
+        <p class="erreur-champ">{{ $message }}</p>
+    @enderror
+
+</div>
 
                 <div class="reservation-actions">
                     <button type="button" class="btn btn-contour btn-auto" id="btn-modifier">← Modifier</button>
