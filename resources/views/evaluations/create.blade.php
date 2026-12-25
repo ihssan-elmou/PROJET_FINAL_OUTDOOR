@@ -28,6 +28,7 @@
     </div>
 
     <div class="evaluation-onglets">
+
         <a href="{{ route('evaluations.index') }}"
            class="evaluation-onglet actif">
             À rédiger
@@ -42,6 +43,7 @@
            class="evaluation-onglet">
             Historique
         </a>
+
     </div>
 
     <div class="evaluation-carte">
@@ -70,17 +72,21 @@
                 <h2>{{ $annonce->titre }}</h2>
 
                 <p class="evaluation-proprietaire">
+
                     {{ $estClient ? 'Proposée par' : 'Location effectuée par' }}
 
                     @if ($estClient)
-                        {{ $partenaire?->prenom }} {{ $partenaire?->nom }}
+                        {{ $partenaire?->prenom }}
+                        {{ $partenaire?->nom }}
                     @else
                         {{ $reservation->client?->prenom }}
                         {{ $reservation->client?->nom }}
                     @endif
+
                 </p>
 
             </div>
+
         </div>
 
         @if ($errors->any())
@@ -102,61 +108,81 @@
 
             @if ($estClient)
 
-               {{-- Note globale de l'objet --}}
-<div class="evaluation-critere">
-    <span>Évaluation globale de l'objet</span>
+                {{-- Note globale de l'objet --}}
 
-    <div class="evaluation-etoiles">
-        @for ($i = 1; $i <= 5; $i++)
-            <input
-                type="radio"
-                id="objet-{{ $i }}"
-                name="note_objet"
-                value="{{ $i }}"
-                {{ old('note_objet') == $i ? 'checked' : '' }}
-                required
-            >
+                <div class="evaluation-critere">
 
-            <label for="objet-{{ $i }}" aria-label="{{ $i }} sur 5">
-                ★
-            </label>
-        @endfor
-    </div>
-</div>
-
-{{-- Questions dynamiques sur l'objet --}}
-@foreach (config('questionnaires.objet') as $question)
-
-    <div class="evaluation-critere">
-
-        <span>{{ $question['libelle'] }}</span>
-
-        <div class="evaluation-choix-options">
-
-            @foreach ($question['valeurs'] as $valeur => $libelle)
-
-                <label>
-                    <input
-                        type="radio"
-                        name="reponses_objet[{{ $question['code'] }}]"
-                        value="{{ $valeur }}"
-                        {{ old('reponses_objet.' . $question['code']) == $valeur ? 'checked' : '' }}
-                        required
-                    >
-
-                    {{ $libelle }}
-                </label>
-
-            @endforeach
-
-        </div>
-
-    </div>
-
-@endforeach
+                    <span>Évaluation globale de l'objet</span>
 
                     <div class="evaluation-etoiles">
-                        @for ($i = 1; $i <= 5; $i++)
+
+                        @for ($i = 5; $i >= 1; $i--)
+
+                            <input
+                                type="radio"
+                                id="objet-{{ $i }}"
+                                name="note_objet"
+                                value="{{ $i }}"
+                                {{ old('note_objet') == $i ? 'checked' : '' }}
+                                required
+                            >
+
+                            <label
+                                for="objet-{{ $i }}"
+                                aria-label="{{ $i }} sur 5"
+                            >
+                                ★
+                            </label>
+
+                        @endfor
+
+                    </div>
+
+                </div>
+
+                {{-- Questions dynamiques sur l'objet --}}
+
+                @foreach (config('questionnaires.objet') as $question)
+
+                    <div class="evaluation-critere">
+
+                        <span>{{ $question['libelle'] }}</span>
+
+                        <div class="evaluation-etoiles">
+
+                            @for ($i = 5; $i >= 1; $i--)
+
+                                <input
+                                    type="radio"
+                                    id="objet-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}"
+                                    name="reponses_objet[{{ $question['code'] }}]"
+                                    value="{{ $i }}"
+                                    @checked(old('reponses_objet.' . $question['code']) == $i)
+                                    required
+                                >
+
+                                <label for="objet-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}">
+                                    ★
+                                </label>
+
+                            @endfor
+
+                        </div>
+
+                    </div>
+
+                @endforeach
+
+                {{-- Note globale du partenaire --}}
+
+                <div class="evaluation-critere">
+
+                    <span>Évaluation globale du partenaire</span>
+
+                    <div class="evaluation-etoiles">
+
+                        @for ($i = 5; $i >= 1; $i--)
+
                             <input
                                 type="radio"
                                 id="partenaire-{{ $i }}"
@@ -166,55 +192,76 @@
                                 required
                             >
 
-                            <label for="partenaire-{{ $i }}"
-                                   aria-label="{{ $i }} sur 5">
+                            <label
+                                for="partenaire-{{ $i }}"
+                                aria-label="{{ $i }} sur 5"
+                            >
                                 ★
                             </label>
+
                         @endfor
+
                     </div>
+
                 </div>
 
                 {{-- Questions dynamiques sur le partenaire --}}
-@foreach (config('questionnaires.partenaire') as $question)
 
-    <div class="evaluation-critere">
+                @foreach (config('questionnaires.partenaire') as $question)
 
-        <span>{{ $question['libelle'] }}</span>
+                    <div class="evaluation-critere">
 
-        <div class="evaluation-choix-options">
+                        <span>{{ $question['libelle'] }}</span>
 
-            @foreach ($question['valeurs'] as $valeur => $libelle)
+                        <div class="evaluation-etoiles">
 
-                <label>
-                    <input
-                        type="radio"
-                        name="reponses_partenaire[{{ $question['code'] }}]"
-                        value="{{ $valeur }}"
-                        {{ old('reponses_partenaire.' . $question['code']) == $valeur ? 'checked' : '' }}
-                        required
-                    >
+                            @for ($i = 5; $i >= 1; $i--)
 
-                    {{ $libelle }}
-                </label>
+                                <input
+                                    type="radio"
+                                    id="partenaire-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}"
+                                    name="reponses_partenaire[{{ $question['code'] }}]"
+                                    value="{{ $i }}"
+                                    @checked(old('reponses_partenaire.' . $question['code']) == $i)
+                                    required
+                                >
 
-            @endforeach
+                                <label for="partenaire-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}">
+                                    ★
+                                </label>
 
-        </div>
+                            @endfor
 
-    </div>
+                        </div>
 
-@endforeach
+                    </div>
 
-                <input type="hidden" name="commentaire_objet" id="commentaire-objet">
-                <input type="hidden" name="commentaire_partenaire" id="commentaire-partenaire">
+                @endforeach
+
+                <input
+                    type="hidden"
+                    name="commentaire_objet"
+                    id="commentaire-objet"
+                >
+
+                <input
+                    type="hidden"
+                    name="commentaire_partenaire"
+                    id="commentaire-partenaire"
+                >
 
             @else
 
+                {{-- Note globale du client --}}
+
                 <div class="evaluation-critere">
+
                     <span>Évaluation globale du client</span>
 
                     <div class="evaluation-etoiles">
-                        @for ($i = 1; $i <= 5; $i++)
+
+                        @for ($i = 5; $i >= 1; $i--)
+
                             <input
                                 type="radio"
                                 id="client-{{ $i }}"
@@ -224,50 +271,62 @@
                                 required
                             >
 
-                            <label for="client-{{ $i }}"
-                                   aria-label="{{ $i }} sur 5">
+                            <label
+                                for="client-{{ $i }}"
+                                aria-label="{{ $i }} sur 5"
+                            >
                                 ★
                             </label>
+
                         @endfor
+
                     </div>
+
                 </div>
 
                 {{-- Questions dynamiques sur le client --}}
-@foreach (config('questionnaires.client') as $question)
 
-    <div class="evaluation-critere">
+                @foreach (config('questionnaires.client') as $question)
 
-        <span>{{ $question['libelle'] }}</span>
+                    <div class="evaluation-critere">
 
-        <div class="evaluation-choix-options">
+                        <span>{{ $question['libelle'] }}</span>
 
-            @foreach ($question['valeurs'] as $valeur => $libelle)
+                        <div class="evaluation-etoiles">
 
-                <label>
-                    <input
-                        type="radio"
-                        name="reponses_client[{{ $question['code'] }}]"
-                        value="{{ $valeur }}"
-                        {{ old('reponses_client.' . $question['code']) == $valeur ? 'checked' : '' }}
-                        required
-                    >
+                            @for ($i = 5; $i >= 1; $i--)
 
-                    {{ $libelle }}
-                </label>
+                                <input
+                                    type="radio"
+                                    id="client-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}"
+                                    name="reponses_client[{{ $question['code'] }}]"
+                                    value="{{ $i }}"
+                                    @checked(old('reponses_client.' . $question['code']) == $i)
+                                    required
+                                >
 
-            @endforeach
+                                <label for="client-{{ $reservation->id }}-{{ $question['code'] }}-{{ $i }}">
+                                    ★
+                                </label>
 
-        </div>
+                            @endfor
 
-    </div>
+                        </div>
 
-@endforeach
+                    </div>
 
-                <input type="hidden" name="commentaire_client" id="commentaire-client">
+                @endforeach
+
+                <input
+                    type="hidden"
+                    name="commentaire_client"
+                    id="commentaire-client"
+                >
 
             @endif
 
             <div class="evaluation-commentaire">
+
                 <label for="commentaire-commun">
                     VOTRE COMMENTAIRE
                 </label>
@@ -277,9 +336,10 @@
                     maxlength="1000"
                     placeholder="Partagez votre expérience avec la communauté..."
                 >{{ $commentaireInitial }}</textarea>
+
             </div>
 
-<button type="submit" class="evaluation-bouton">
+            <button type="submit" class="evaluation-bouton">
                 Envoyer mon évaluation
             </button>
 

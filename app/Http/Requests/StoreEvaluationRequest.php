@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreEvaluationRequest extends FormRequest
 {
@@ -47,10 +46,10 @@ class StoreEvaluationRequest extends FormRequest
             $champ = $nomChamp . '.' . $question['code'];
 
             $regles[$champ] = [
-                'required',
-                'string',
-                Rule::in(array_keys($question['valeurs'])),
-            ];
+    'required',
+    'integer',
+    'between:1,5',
+];
         }
     }
 
