@@ -13,18 +13,21 @@ class DureeMinimaleTest extends TestCase
     use RefreshDatabase;
 
     private function reserver(int $jours)
-    {
-        $annonce = Annonce::factory()->create(['duree_min' => 3]);
+{
+    $annonce = Annonce::factory()->create(['duree_min' => 3]);
 
-        return app(ReservationService::class)->creerDemande(
-            Utilisateur::factory()->create(),
-            $annonce,
-            [
-                'date_debut' => today()->addDay()->toDateString(),
-                'date_fin'   => today()->addDays($jours)->toDateString(),
-            ]
-        );
-    }
+    return app(ReservationService::class)->creerDemande(
+        Utilisateur::factory()->create(),
+        $annonce,
+        [
+            'date_debut' => today()->addDay()->toDateString(),
+            'date_fin' => today()->addDays($jours)->toDateString(),
+
+            'conditions' => '1',
+            'conditions_version' => config('conditions_location.version'),
+        ]
+    );
+}
 
     public function test_une_reservation_trop_courte_est_refusee(): void
     {
