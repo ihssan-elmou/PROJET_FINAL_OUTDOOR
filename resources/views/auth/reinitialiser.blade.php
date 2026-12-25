@@ -6,7 +6,7 @@
 <div class="auth">
     <div class="auth-visuel"
          style="background-image: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.65)), url('{{ asset('images/montagne.jpg') }}');">
-        <a href="{{ route('accueil') }}" class="auth-logo">OutDoor</a>
+        <a href="{{ route('accueil') }}" class="auth-logo"><img src="{{ asset('images/logo-navbar.png') }}" alt="OutDoor" style="height:70px; width:auto; display:block; filter:brightness(0) invert(1);"></a>
     </div>
 
     <div class="auth-formulaire">
