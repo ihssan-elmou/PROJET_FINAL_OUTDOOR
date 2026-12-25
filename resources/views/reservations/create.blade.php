@@ -196,6 +196,7 @@
     const f = document.getElementById('form-reservation');
     const prix = parseFloat(f.dataset.prix);
     const frais = parseFloat(f.dataset.frais);
+    const dureeMin = {{ max(1, (int) $annonce->duree_min) }};
     const debut = f.date_debut;
     const fin = f.date_fin;
     const adresse = f.adresse_livraison;
@@ -229,6 +230,13 @@
             btnContinuer.disabled = true;
         } else if (debut.value && fin.value) {
             jours = Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000) + 1;
+        }
+
+        if (jours && jours < dureeMin) {
+            erreurDates.textContent = 'La durée minimale de location est de ' + dureeMin + ' jours.';
+            erreurDates.hidden = false;
+            btnContinuer.disabled = true;
+            jours = 0;
         }
 
         total = jours ? prix * jours + (livraison ? frais : 0) : 0;

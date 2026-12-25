@@ -96,7 +96,7 @@
                         </form>
                     @endif
 
-                    @if (in_array($r->statut->value, ['confirmee', 'terminee']) && ! $r->date_debut->isFuture())
+                    @if ($r->etatDesLieuxAccessible())
                         <a href="{{ route('etats.show', $r) }}" class="btn btn-contour">État des lieux</a>
                     @endif
 

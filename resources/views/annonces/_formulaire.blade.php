@@ -167,6 +167,12 @@
     </div>
 
     <div class="champ">
+        <label for="duree_min">Durée minimale (jours) *</label>
+        <input id="duree_min" name="duree_min" type="number" min="1" max="30" step="1" required
+               value="{{ $val('duree_min', 1) }}">
+    </div>
+
+    <div class="champ">
         <label for="ville">Ville *</label>
         <input id="ville" name="ville" type="text" maxlength="60" required value="{{ $val('ville') }}">
     </div>
@@ -267,6 +273,45 @@
 
         debut.addEventListener('change', majDates);
         majDates();
+
+        // --- Caution : 10 fois le prix par jour au maximum ---
+        const prix = document.getElementById('prix_jour');
+        const caution = document.getElementById('caution');
+        const messageCaution = document.createElement('small');
+        messageCaution.style.color = '#c0392b';
+        caution.after(messageCaution);
+
+        function majCaution() {
+            const max = Math.round(1000 * Number(prix.value)) / 100;
+            const tropHaute = prix.value !== '' && Number(caution.value) > max;
+            const texte = tropHaute ? `La caution ne doit pas dépasser ${max} MAD .` : '';
+
+            messageCaution.textContent = texte;
+            caution.setCustomValidity(texte);
+        }
+
+        prix.addEventListener('input', majCaution);
+        caution.addEventListener('input', majCaution);
+        majCaution();
+
+        const duree = document.getElementById('duree_min');
+        const messagePeriode = document.createElement('small');
+         messagePeriode.style.color = '#c0392b';
+         fin.after(messagePeriode);
+
+       function majPeriode() {
+    const min = Number(duree.value);
+    const jours = (new Date(fin.value) - new Date(debut.value)) / 86400000 + 1;
+    const tropCourt = debut.value && fin.value && jours < min;
+    const texte = tropCourt ? `La période de disponibilité doit durer au moins ${min} jours.` : '';
+
+    messagePeriode.textContent = texte;
+    fin.setCustomValidity(texte);
+}
+
+     [debut, fin, duree].forEach(champ => champ.addEventListener('input', majPeriode));
+     majPeriode();
+
     })();
 </script>
 @endpush

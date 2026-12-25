@@ -58,6 +58,13 @@ if (($donnees['conditions_version'] ?? null) !== $versionConditions) {
         if ($fin->lt($debut)) {
             throw new \DomainException('La date de fin doit être postérieure ou égale à la date de début.');
         }
+
+        $dureeMin = max(1, (int) $annonce->duree_min);
+
+        if ($debut->diffInDays($fin) + 1 < $dureeMin) {
+             throw new \DomainException("La durée minimale de location est de {$dureeMin} jours.");
+        }
+
         if ($annonce->date_dispo && $debut->lt($annonce->date_dispo)) {
             throw new \DomainException("L'objet n'est disponible qu'à partir du {$annonce->date_dispo->format('d/m/Y')}.");
         }

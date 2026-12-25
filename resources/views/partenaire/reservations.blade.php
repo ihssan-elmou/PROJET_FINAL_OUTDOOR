@@ -131,9 +131,9 @@
                             <td>
                                 <div class="pr-actions">
 
-                                    @if (in_array($reservation->statut->value, ['confirmee', 'terminee']) && ! $reservation->date_debut->isFuture())
+                        @if ($reservation->etatDesLieuxAccessible())
                         <a href="{{ route('etats.show', $reservation) }}" class="btn btn-contour">État des lieux</a>
-                    @endif
+                        @endif
 
                     {{-- Signaler un problème --}}
                                     @if (
@@ -145,7 +145,8 @@
                                         && $reservation->reclamations->isEmpty()
                                     )
                                         <a href="{{ route('reclamations.create', ['reservation' => $reservation, 'espace' => 'partenaire']) }}"
-                                           title="Signaler un problème">
+                                            class="btn btn-contour"
+                                            title="Signaler un problème">
                                             Signaler un problème
                                         </a>
                                     @endif
@@ -192,7 +193,7 @@
                                             @csrf
 
                                             <button type="submit"
-                                                    class="pr-action pr-refuser"
+                                                    class="btn btn-contour" style="color:#c0392b;"
                                                     title="Annuler la réservation"
                                                     aria-label="Annuler la réservation">
                                                 Annuler

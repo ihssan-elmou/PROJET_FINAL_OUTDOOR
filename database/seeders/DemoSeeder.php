@@ -7,13 +7,19 @@ use App\Enums\StatutCaution;
 use App\Enums\StatutReservation;
 use App\Models\Annonce;
 use App\Models\ContestationAvis;
+use App\Models\EtatDesLieux;
 use App\Models\Evaluation;
+use App\Models\Message;
+use App\Models\Notification;
+use App\Models\Objet;
 use App\Models\Paiement;
+use App\Models\Parametre;
+use App\Models\Reclamation;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
-use App\Models\Reclamation;
-use App\Models\Objet;
+use App\Services\ReservationService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class DemoSeeder extends Seeder
@@ -259,7 +265,261 @@ class DemoSeeder extends Seeder
             ->whereNotIn('id', Paiement::pluck('reservation_id'))
             ->get()
             ->each(fn ($r) => $pay($r, 'paye'));
+
+        // ---------- Données de soutenance ----------
+        if ($demo) {
+            $this->cautionsRaisonnables();
+            $this->casDeDemonstration($client, $client2, $demo);
+            $this->dureesMinimales();
+            $this->montantsCoherents();
+            $this->messagerie();
+            $this->favorisSuivisAlertes($client, $client2, $demo);
+        }
     }
 
-    
+    /** Aucune caution au-dessus de 10 fois le prix par jour. */
+    private function cautionsRaisonnables(): void
+    {
+        foreach (Annonce::all() as $annonce) {
+            $max = 10 * (float) $annonce->prix_jour;
+
+            if ((float) $annonce->caution > $max) {
+                $annonce->update(['caution' => $max]);
+                Reservation::where('annonce_id', $annonce->id)->update(['caution_montant' => $max]);
+            }
+        }
+    }
+
+    /** Une réservation pour chaque situation à montrer au jury. */
+    private function casDeDemonstration(Utilisateur $client, Utilisateur $client2, Utilisateur $demo): void
+    {
+        $annonce = function (string $debutTitre) use ($demo) {
+            $a = Annonce::where('titre', 'like', $debutTitre . '%')->first();
+            $a?->objet->update(['proprietaire_id' => $demo->id]);
+
+            return $a?->fresh();
+        };
+
+        // Annonce sans réservation : sert à montrer la durée minimale en direct
+        $annonce('Caravane Adria');
+
+        $reserver = function (?Annonce $a, Utilisateur $u, int $d, int $f, StatutReservation $statut) {
+            if (! $a) {
+                return null;
+            }
+
+            $debut = today()->addDays($d);
+            $fin   = today()->addDays($f);
+            [$frais, $total] = app(ReservationService::class)->calculerPrix($a, $debut, $fin, ModeRecuperation::Retrait);
+
+            $r = Reservation::create([
+                'client_id'         => $u->id,
+                'annonce_id'        => $a->id,
+                'date_debut'        => $debut,
+                'date_fin'          => $fin,
+                'statut'            => $statut,
+                'mode_recuperation' => ModeRecuperation::Retrait,
+                'frais_livraison'   => $frais,
+                'prix_total'        => $total,
+                'date_expiration'   => $statut === StatutReservation::EnAttente
+                    ? now()->addHours(Parametre::valeur('expiration_demande_heures'))
+                    : null,
+            ]);
+
+            if ($statut !== StatutReservation::EnAttente) {
+                $this->payer($r);
+            }
+
+            return $r;
+        };
+
+        $etat = function (?Reservation $r, string $moment, int $auteur, ?string $reponse, array $plus = []) {
+            if (! $r) {
+                return;
+            }
+
+            EtatDesLieux::create(array_merge([
+                'reservation_id' => $r->id,
+                'moment'         => $moment,
+                'auteur_id'      => $auteur,
+                'endommage'      => false,
+                'manquant'       => false,
+                'non_conforme'   => false,
+                'commentaire'    => 'Matériel complet et propre.',
+                'photos'         => ['images/seed/1.jpg'],
+                'reponse'        => $reponse,
+                'repondu_le'     => $reponse ? now() : null,
+            ], $plus));
+        };
+
+        // 1. En cours : état des lieux de départ à valider par le client
+        $r = $reserver($annonce('Kit bivouac'), $client, -1, 3, StatutReservation::Confirmee);
+        $etat($r, 'depart', $demo->id, null);
+
+        // 2. Se termine aujourd'hui : état des lieux de retour à remplir en direct
+        $r = $reserver($annonce('Sac à dos'), $client2, -3, 0, StatutReservation::Confirmee);
+        $etat($r, 'depart', $demo->id, 'valide');
+
+        // 3. Finie hier : les deux états des lieux validés, réclamation encore possible
+        $r = $reserver($annonce('Bâtons'), $client, -5, -1, StatutReservation::Terminee);
+        $etat($r, 'depart', $demo->id, 'valide');
+        $etat($r, 'retour', $demo->id, 'valide');
+
+        // 4. Désaccord sur l'état des lieux de retour
+        $r = $reserver($annonce('Auvent'), $client2, -9, -6, StatutReservation::Terminee);
+        $etat($r, 'depart', $demo->id, 'valide');
+        $etat($r, 'retour', $demo->id, 'desaccord', [
+            'endommage'   => true,
+            'commentaire' => 'Déchirure constatée sur une paroi latérale.',
+        ]);
+
+        // 5. Demande en attente : à confirmer ou refuser en direct
+        $reserver($annonce('Bivy'), $client, 5, 8, StatutReservation::EnAttente);
+    }
+
+    private function payer(Reservation $r): void
+    {
+        $montant    = (float) $r->prix_total;
+        $commission = round($montant * 0.10, 2);
+
+        Paiement::create([
+            'reservation_id' => $r->id,
+            'annonce_id'     => $r->annonce_id,
+            'type'           => 'location',
+            'montant'        => $montant,
+            'commission'     => $commission,
+            'net_partenaire' => round($montant - $commission, 2),
+            'statut'         => 'paye',
+            'reference'      => 'PAY-' . strtoupper(Str::random(10)),
+            'transaction_id' => 'demo_' . Str::random(8),
+            'date_paiement'  => now(),
+        ]);
+    }
+
+    /** La durée minimale ne dépasse jamais une réservation déjà enregistrée. */
+    private function dureesMinimales(): void
+    {
+        $souhaits = [2, 3, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 1, 3, 5, 2, 3, 2, 1, 2, 2];
+
+        foreach (Annonce::with('disponibilites')->orderBy('id')->get() as $i => $annonce) {
+            $min = $souhaits[$i % count($souhaits)];
+
+            foreach (Reservation::where('annonce_id', $annonce->id)->get() as $r) {
+                $min = min($min, (int) $r->date_debut->diffInDays($r->date_fin) + 1);
+            }
+
+            // Annonces ouvertes seulement certains jours (week-end) : 2 jours au plus
+            if ($annonce->disponibilites->isNotEmpty()) {
+                $min = min($min, 2);
+            }
+
+            $annonce->update(['duree_min' => max(1, $min)]);
+        }
+    }
+
+    /** Aligne les anciens montants (500 DH fixes) sur les nouveaux prix. */
+    private function montantsCoherents(): void
+    {
+        foreach (Reservation::with('annonce')->get() as $r) {
+            [, $total] = app(ReservationService::class)
+                ->calculerPrix($r->annonce, $r->date_debut, $r->date_fin, $r->mode_recuperation);
+
+            foreach (Paiement::where('reservation_id', $r->id)->where('type', 'location')->get() as $p) {
+                $part       = $p->montant > 0 ? (float) $p->montant_rembourse / (float) $p->montant : 0;
+                $commission = round($total * 0.10, 2);
+
+                $p->update([
+                    'montant'           => $total,
+                    'commission'        => $commission,
+                    'net_partenaire'    => round($total - $commission, 2),
+                    'montant_rembourse' => round($total * $part, 2),
+                ]);
+            }
+
+            $r->update(['prix_total' => $total]);
+        }
+    }
+
+    /** Des conversations liées aux réservations existantes. */
+    private function messagerie(): void
+    {
+        $dialogues = [
+            [
+                ['c', 'Bonjour, le matériel est-il disponible aux dates demandées ?'],
+                ['p', 'Bonjour, oui il est disponible. Vous pouvez venir le récupérer le matin.'],
+                ['c', 'Parfait. Est-ce que la caution est rendue après la location ?'],
+                ['p', 'Oui, après le retour et l\'état des lieux, s\'il n\'y a pas de dégât.'],
+            ],
+            [
+                ['c', 'Salam, quelle est la durée minimale de location ?'],
+                ['p', 'Salam, elle est affichée sur la page de l\'annonce.'],
+                ['c', 'D\'accord, merci. Je fais la demande aujourd\'hui.'],
+            ],
+            [
+                ['c', 'Bonjour, proposez-vous la livraison ?'],
+                ['p', 'Bonjour, cela dépend de l\'annonce. Le choix apparaît à la réservation.'],
+                ['c', 'Très bien. Où se fait le retrait sinon ?'],
+                ['p', 'L\'adresse exacte est communiquée après confirmation.'],
+            ],
+            [
+                ['c', 'Bonsoir, le matériel est-il facile à monter ? C\'est ma première fois.'],
+                ['p', 'Bonsoir, oui. Je vous montre le montage au moment de la remise.'],
+                ['c', 'Merci beaucoup, à bientôt !'],
+                ['p', 'Avec plaisir, bon séjour !'],
+                ['c', 'Petite question : à quelle heure pour le retour ?'],
+            ],
+        ];
+
+        // Les comptes de démonstration d'abord, puis les autres clients
+        $couples = Reservation::with('annonce', 'client')->latest('id')->get()
+            ->unique(fn ($r) => $r->annonce_id . '-' . $r->client_id)
+            ->sortByDesc(fn ($r) => str_starts_with($r->client->email, 'client') ? 1 : 0)
+            ->take(14)
+            ->values();
+
+        foreach ($couples as $i => $r) {
+            $lignes = $dialogues[$i % count($dialogues)];
+            $date   = now()->subDays(($i % 6) + 1)->setTime(10, 0);
+
+            foreach ($lignes as $n => [$qui, $contenu]) {
+                Message::create([
+                    'annonce_id'    => $r->annonce_id,
+                    'client_id'     => $r->client_id,
+                    'expediteur_id' => $qui === 'c' ? $r->client_id : $r->annonce->partenaire_id,
+                    'contenu'       => $contenu,
+                    'date_envoi'    => $date->copy()->addMinutes($n * 17),
+                    'lu'            => $n < count($lignes) - 1,   // le dernier reste non lu
+                ]);
+            }
+        }
+    }
+
+    private function favorisSuivisAlertes(Utilisateur $client, Utilisateur $client2, Utilisateur $demo): void
+    {
+        $dates = ['created_at' => now(), 'updated_at' => now()];
+        $annonces = Annonce::actives()->orderBy('id')->take(6)->get();
+
+        foreach ($annonces as $i => $annonce) {
+            DB::table('favoris')->insertOrIgnore([
+                'utilisateur_id' => $i % 2 ? $client2->id : $client->id,
+                'annonce_id'     => $annonce->id,
+            ] + $dates);
+        }
+
+        foreach ([$client, $client2] as $c) {
+            DB::table('suivis_partenaires')->insertOrIgnore([
+                'client_id' => $c->id, 'partenaire_id' => $demo->id,
+            ] + $dates);
+        }
+
+        DB::table('abonnements')->insert([
+            ['client_id' => $client->id, 'ville' => 'Tétouan'] + $dates,
+            ['client_id' => $client->id, 'ville' => 'Chefchaouen'] + $dates,
+        ]);
+
+        Notification::envoyer($demo->id, 'Nouvelle demande de réservation à traiter.');
+        Notification::envoyer($demo->id, 'Vous avez un nouveau message.');
+        Notification::envoyer($client->id, 'Un état des lieux attend votre validation.');
+        Notification::envoyer($client->id, 'Votre réservation a été confirmée.');
+    }
 }

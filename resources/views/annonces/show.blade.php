@@ -152,6 +152,10 @@
         <aside class="reservation-bloc">
             <p class="prix-jour"><strong>{{ number_format($annonce->prix_jour, 0, ',', ' ') }} MAD</strong> / jour</p>
 
+            @if ($annonce->duree_min > 1)
+                <p>Minimum {{ $annonce->duree_min }} jours de location.</p>
+            @endif
+
             <form id="form-reservation" method="GET" action="{{ route('reservations.create', $annonce) }}"
                   data-prix="{{ $annonce->prix_jour }}"
                   data-frais="{{ $annonce->frais_livraison ?? 0 }}">
@@ -240,6 +244,7 @@
     const detail = document.getElementById('detail-prix');
     const total = document.getElementById('total-prix');
     const bouton = formulaire.querySelector('button[type=submit]');
+    const dureeMin = {{ max(1, (int) $annonce->duree_min) }};
 
     // Vérification : la période choisie est-elle déjà réservée ?
     let verif = 0;
@@ -287,6 +292,16 @@
         }
 
         const jours = Math.round((new Date(fin.value) - new Date(debut.value)) / 86400000) + 1;
+        if (jours < dureeMin) {
+            verif++;
+            detail.textContent = 'La durée minimale de location est de ' + dureeMin + ' jours.';
+            detail.style.color = '#c0392b';
+            detail.style.fontWeight = '600';
+            total.textContent = '—';
+            bouton.disabled = true;
+            return;
+        }
+
         const livraison = mode.value === 'livraison' ? frais : 0;
         detail.textContent = prixJour + ' MAD × ' + jours + ' jour(s)';
         total.textContent = (prixJour * jours + livraison) + ' MAD';
@@ -297,5 +312,6 @@
     debut.addEventListener('change', mettreAJour);
     fin.addEventListener('change', mettreAJour);
     mode.addEventListener('change', mettreAJour);
+    mettreAJour();
 </script>
 @endpush

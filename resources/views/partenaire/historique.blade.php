@@ -132,7 +132,7 @@
                             </td>
 
                             <td>
-                    @if (in_array($reservation->statut->value, ['confirmee', 'terminee']) && ! $reservation->date_debut->isFuture())
+                    @if ($reservation->etatDesLieuxAccessible())
                         <a href="{{ route('etats.show', $reservation) }}" class="btn btn-contour">État des lieux</a>
                     @endif
 
@@ -146,7 +146,7 @@
                                     && $reservation->reclamations->isEmpty()
                                 )
                                     <a href="{{ route('reclamations.create', ['reservation' => $reservation, 'espace' => 'partenaire']) }}"
-                                       class="pr-action"
+                                       class="btn btn-contour"
                                        title="Signaler un problème">
                                         Signaler un problème
                                     </a>

@@ -125,5 +125,15 @@ public function reclamations(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->finDeLocation()->addHours(Parametre::valeur('caution_delai_heures'));
     }
+   
+    public function etatDesLieuxAccessible(): bool
+   {
+    if (! in_array($this->statut->value, ['confirmee', 'terminee'], true)) {
+        return false;
+    }
 
+    return $this->etatsDesLieux()->exists()
+        || now()->between($this->date_debut->copy()->startOfDay(), $this->finDeLocation())
+        || now()->between($this->date_fin->copy()->startOfDay(), $this->limiteReclamation());
+   }
 }
