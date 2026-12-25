@@ -12,7 +12,7 @@
 <header class="entete">
 
     <div class="entete-gauche">
-        <a href="{{ route('accueil') }}" class="logo">OutDoor</a>
+        <a href="{{ route('accueil') }}" class="logo"><img src="{{ asset('images/logo-navbar.png') }}" alt="OutDoor" style="height:50px; width:auto; display:block;"></a>
 
         @auth
             <span class="pastille-espace">ESPACE CLIENT</span>

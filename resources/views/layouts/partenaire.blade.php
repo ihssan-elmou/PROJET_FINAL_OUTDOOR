@@ -4,7 +4,7 @@
 <div class="ep">
     <header class="ep-haut">
         <div class="ep-marque">
-            <a href="{{ route('accueil') }}" class="ep-logo">OutDoor</a>
+            <a href="{{ route('accueil') }}" class="ep-logo"><img src="{{ asset('images/logo-navbar.png') }}" alt="OutDoor" style="height:50px; width:auto; display:block;"></a>
             <span class="ep-pastille">ESPACE PARTENAIRE</span>
         </div>
 

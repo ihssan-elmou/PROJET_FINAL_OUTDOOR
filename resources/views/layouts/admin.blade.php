@@ -31,7 +31,7 @@
     <div class="ep">
         <header class="ep-haut">
             <div class="ep-marque">
-                <a href="{{ route('admin.tableau') }}" class="ep-logo">OutDoor</a>
+                <a href="{{ route('admin.tableau') }}" class="ep-logo"><img src="{{ asset('images/logo-navbar.png') }}" alt="OutDoor" style="height:50px; width:auto; display:block;"></a>
                 <span class="ep-pastille">ADMINISTRATION</span>
             </div>
 
