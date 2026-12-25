@@ -2,43 +2,53 @@
 
 return [
 
-    'version' => '2026-12-23-v1',
+    'version' => '2026-12-25-v2',
 
     'recapitulatif' => [
-        'Annulation possible uniquement avant le début de la location.',
-        'Paiement débité après confirmation du partenaire.',
-        'Respect de la caution convenue et responsabilité en cas de dommage.',
-        'Réclamation possible sous 48 heures.',
-        'Coordonnées partagées après confirmation.',
+        'Annulation possible uniquement avant le jour du début de la location.',
+        'Paiement effectué après confirmation du partenaire.',
+        'Caution enregistrée et dommages traités sur présentation de preuves.',
+        'Réclamation possible pendant la location et jusqu’à 48 heures après sa fin par défaut.',
+        'Coordonnées du client accessibles au partenaire après confirmation.',
     ],
 
     'articles' => [
 
         'Annulation' =>
             'Le client peut annuler sa réservation uniquement
-            avant le début de la location, conformément à
-            la politique d’annulation de la plateforme.',
+            avant le jour du début de la location, conformément
+            à la politique de remboursement de la plateforme.',
 
         'Paiement' =>
-            'Le paiement est débité après la confirmation
-            de la réservation par le partenaire.',
+            'Aucun paiement de location n’est déclenché avant
+            la confirmation de la réservation par le partenaire.
+            En mode paiement en ligne, le client doit effectuer
+            son paiement dans le délai indiqué.',
 
         'Caution' =>
-            'La caution convenue entre les parties doit
-            être respectée lors de la remise du matériel.',
+            'Le montant de la caution est indiqué dans l’annonce
+            et enregistré lors de la réservation.
+            La caution peut faire l’objet d’une retenue en cas
+            de réclamation acceptée.
+            La préautorisation bancaire est actuellement simulée.',
 
         'Responsabilité et dommages' =>
-            'Le client est responsable des dommages causés
-            au matériel pendant la location. En cas de
-            désaccord, la plateforme assure une médiation.',
+            'Les dommages causés au matériel peuvent faire
+            l’objet d’une réclamation accompagnée de justificatifs.
+            En cas de désaccord, la plateforme traite
+            automatiquement le litige selon les preuves
+            et les réponses des parties.',
 
         'Réclamations' =>
-            'Toute réclamation doit être déposée dans
-            un délai de 48 heures après la fin de la location.',
+            'Une réclamation peut être déposée pendant la location
+            et jusqu’à 48 heures après sa fin par défaut.
+            Ce délai peut être modifié par l’administrateur.',
 
         'Partage des coordonnées' =>
-            'Les coordonnées du client et du partenaire
-            sont partagées après confirmation de la réservation.',
+            'Après confirmation de la réservation, le partenaire
+            peut accéder aux coordonnées renseignées par le client.
+            Les deux parties peuvent communiquer
+            via la messagerie interne de la plateforme.',
 
     ],
 
