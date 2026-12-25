@@ -151,4 +151,73 @@ class EvaluationTest extends TestCase
             ->get(route('evaluations.index'))
             ->assertOk();
     }
+
+    public function test_client_enregistre_des_reponses_par_etoiles(): void
+{
+    $r = $this->reservation();
+
+    $this->actingAs($r->client)
+        ->withSession(['2fa_verifie' => true])
+        ->post(route('evaluations.store', $r), [
+            'note_objet' => 5,
+            'note_partenaire' => 4,
+
+            'reponses_objet' => [
+                'conforme' => 5,
+                'etat' => 4,
+                'propre' => 5,
+                'prix_justifie' => 4,
+            ],
+
+            'reponses_partenaire' => [
+                'rapidite' => 5,
+                'remise_heure' => 4,
+                'courtois' => 5,
+                'recommandation' => 4,
+            ],
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('evaluations.index'));
+
+    $evaluation = Evaluation::where('reservation_id', $r->id)
+        ->where('cible', 'objet')
+        ->firstOrFail();
+
+    $this->assertEquals(5, $evaluation->reponses['conforme']);
+    $this->assertEquals(4, $evaluation->reponses['etat']);
+}
+public function test_reponses_invalides_refusees(): void
+{
+    $r = $this->reservation();
+
+    $this->actingAs($r->client)
+        ->withSession(['2fa_verifie' => true])
+        ->post(route('evaluations.store', $r), [
+            'note_objet' => 5,
+            'note_partenaire' => 4,
+
+            'reponses_objet' => [
+                'conforme' => 'oui',
+                'etat' => 6,
+                'propre' => 0,
+                'prix_justifie' => 4,
+            ],
+
+            'reponses_partenaire' => [
+                'rapidite' => 5,
+                'remise_heure' => 4,
+                'courtois' => 5,
+                'recommandation' => 4,
+            ],
+        ])
+        ->assertSessionHasErrors([
+            'reponses_objet.conforme',
+            'reponses_objet.etat',
+            'reponses_objet.propre',
+        ]);
+
+    $this->assertDatabaseMissing('evaluations', [
+        'reservation_id' => $r->id,
+    ]);
+}
 }
